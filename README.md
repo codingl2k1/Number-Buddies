@@ -18,13 +18,13 @@ After Python, the package, and the model are cached, launch with `uv run --offli
 
 Choose a round length, pace, difficulty, and scene in Quick Setup. You can also switch scenes from Pause during a round. The language setting applies to both the interface and speech recognition. In Mandarin mode, voice answers must be recognized as Chinese number words. Select **Test Mic** to grant browser microphone permission and try saying a number.
 
-**Hands-free voice play** is on by default. Allow microphone access when the round starts. The game reads the question aloud when a matching local voice is available, then shows **Listening** and plays the microphone cue if sound effects are enabled. Say one number. A correct answer advances the round automatically. A wrong answer brings up counting blocks and another try. Unclear speech leaves the score alone. **Automatic read-aloud** follows the hands-free setting until you choose a separate preference in Setup or Pause.
+**Hands-free voice play** is on by default. Allow microphone access when the round starts. Read the equation on screen, wait for **Listening**, then say one number. With sound effects enabled, a short chime cues each turn. A correct answer advances the round automatically. A wrong answer brings up counting blocks and another try. Unclear speech gets a retry cue and leaves the score alone.
 
 Older profiles switch to the new voice defaults once. Any voice settings you choose afterward are saved.
 
 | What you want | English | Mandarin |
 | --- | --- | --- |
-| Hear the same question | Repeat | 再说一遍 |
+| Replay the equation animation | Repeat | 再看一遍 |
 | Get a counting hint and keep first-try credit | Give me a hint | 提示 |
 | Reveal the answer and move on | Show answer | 看答案 |
 | Take a break | Pause | 暂停 |

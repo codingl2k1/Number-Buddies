@@ -70,8 +70,8 @@
   .sound-toggle[aria-pressed="false"] { background: #fffaf1; border-color: #e7d8be; color: #6e6455; }
   .sound-toggle .icon { width: 16px; height: 16px; }
   input[type="range"] { width: 100%; min-width: 25px; margin: 0; accent-color: #367950; cursor: pointer; }
-  .read-toggle { display: flex; align-items: center; justify-content: space-between; gap: 6px; font-weight: 800; font-size: .74rem; padding-top: 3px; cursor: pointer; }
-  .read-toggle input { accent-color: #367950; width: 18px; height: 18px; margin: 2px; }
+  .hands-free-toggle { display: flex; align-items: center; justify-content: space-between; gap: 6px; font-weight: 800; font-size: .74rem; padding-top: 3px; cursor: pointer; }
+  .hands-free-toggle input { accent-color: #367950; width: 18px; height: 18px; margin: 2px; }
   .voice-check { display: flex; align-items: center; gap: 8px; justify-content: space-between; margin-top: 11px; }
   .state-pill { display: flex; align-items: center; gap: 7px; border-radius: 20px; padding: 6px 9px; background: #faf1d9; color: #66512d; font-size: .72rem; font-weight: 850; }
   .state-pill::before { content: ""; width: 8px; height: 8px; flex: none; border-radius: 50%; background: #c79335; }
@@ -184,6 +184,7 @@
   .game-voice-status[data-state="unavailable"] { color: #43574f; background: #f1f4e9; }
   .game-voice-status[data-state="unavailable"]::before { background: #62786d; }
   .mic-label { font-size: .8rem; color: #264e3f; font-weight: 800; }
+  .mic-button[hidden] + .mic-readout .mic-label { font-size: 1rem; }
   .mic-label span { display: block; }
   .game[data-voice="listening"] .mic-label { color: #53351f; }
   .voice-meter { width: min(100%, 126px); height: 24px; flex: 0 0 104px; display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); align-items: end; gap: 3px; padding: 3px 6px; border: 1px solid #bdcfb5; border-radius: 8px; background: #fffdf2; }
@@ -502,7 +503,7 @@ const SETTINGS_KEY = "number-buddies.settings";
 const REWARDS_KEY = "number-buddies.rewards";
 const defaults = {
   duration: "10", pace: "normal", difficulty: "seedling", language: "zh", scene: defaultScene.id,
-  music: .18, sfx: .55, musicEnabled: true, sfxEnabled: true, read: null, handsFree: true,
+  music: .18, sfx: .55, musicEnabled: true, sfxEnabled: true, handsFree: true,
 };
 const pace = {
   relaxed: {hint: 8000, feedback: 2400, scale: 4 / 3},
@@ -534,10 +535,10 @@ const savedSettings = readStorage(SETTINGS_KEY);
 const settings = {...defaults, voiceSettingsVersion: 1};
 const updateVoiceDefaults = savedSettings.voiceSettingsVersion !== settings.voiceSettingsVersion;
 for (const key of Object.keys(defaults)) {
-  if (updateVoiceDefaults && (key === "handsFree" || key === "read")) continue;
+  if (updateVoiceDefaults && key === "handsFree") continue;
   const value = savedSettings[key];
   if (key in options && options[key][2].some(choice => choice[0] === value)) settings[key] = value;
-  if ((key === "read" || typeof defaults[key] === "boolean") && typeof value === "boolean") settings[key] = value;
+  if (typeof defaults[key] === "boolean" && typeof value === "boolean") settings[key] = value;
   if (typeof defaults[key] === "number" && Number.isFinite(value)) settings[key] = clamp(value, 0, 1);
 }
 if (updateVoiceDefaults) writeStorage(SETTINGS_KEY, settings);
@@ -566,8 +567,7 @@ function soundSettings(location) {
       <label for="${location}-${key}"><span data-en="${label}" data-zh="${translation}"></span><span class="sr-only" data-en=" volume" data-zh="音量"></span></label>
       <input id="${location}-${key}" type="range" min="0" max="100" data-setting="${key}">
     </div>`).join("")}
-    <label class="read-toggle"><span data-en="Automatic read-aloud" data-zh="自动朗读"></span><input type="checkbox" data-setting="read"></label>
-    <label class="read-toggle"><span data-en="Hands-free voice play" data-zh="免按键语音游戏"></span><input type="checkbox" data-setting="handsFree"></label>
+    <label class="hands-free-toggle"><span data-en="Hands-free voice play" data-zh="免按键语音游戏"></span><input type="checkbox" data-setting="handsFree"></label>
   </div>`;
 }
 
@@ -607,15 +607,11 @@ function renderLanguage() {
   renderScene();
 }
 
-function readAloudEnabled() {
-  return settings.read ?? settings.handsFree;
-}
-
 function syncSettings() {
   for (const input of settingInputs) {
     const value = settings[input.dataset.setting];
     if (input.type === "radio") input.checked = input.value === value;
-    if (input.type === "checkbox") input.checked = input.dataset.setting === "read" ? readAloudEnabled() : value;
+    if (input.type === "checkbox") input.checked = value;
     if (input.type === "range") input.value = Math.round(value * 100);
   }
   for (const button of soundButtons) button.setAttribute("aria-pressed", settings[button.dataset.audio]);
@@ -701,7 +697,7 @@ const voiceCommands = {
   zh: new Map([
     ["暂停", "pause"], ["暂停游戏", "pause"], ["继续", "resume"], ["继续游戏", "resume"],
     ["结束本轮", "finish"], ["结束游戏", "finish"], ["看答案", "reveal"], ["告诉我", "reveal"],
-    ["再说一遍", "repeat"], ["重复题目", "repeat"], ["提示", "hint"], ["给我提示", "hint"],
+    ["再看一遍", "repeat"], ["再说一遍", "repeat"], ["重复题目", "repeat"], ["提示", "hint"], ["给我提示", "hint"],
   ]),
   en: new Map([
     ["pause", "pause"], ["pause game", "pause"], ["resume", "resume"], ["continue", "resume"],
@@ -748,7 +744,6 @@ function unlockAudio() {
 function delayHandsFreeForCue(name, scale = 1) {
   const duration = audio.cueDuration(name, scale);
   if (game && duration) game.micRetryAt = Math.max(game.micRetryAt, performance.now() + duration + 25);
-  return duration;
 }
 
 function playUiTap() {
@@ -765,7 +760,6 @@ const messages = {
   listening: ["Listening…", "正在听…"],
   starting: ["Getting the microphone ready…", "正在准备麦克风…"],
   recognizing: ["Checking what you said…", "正在识别你说的数字…"],
-  reading: ["Reading aloud…", "正在朗读…"],
   testRetry: ["Try saying one number from 0 to 18.", "请用普通话说一个 0 到 18 的数字。"],
   testNoSpeech: ["No speech recognized", "未识别到语音"],
   testFailed: ["Voice recognition failed. Try again.", "语音识别失败，请重试。"],
@@ -789,7 +783,6 @@ let micProblem = null;
 let voicePoll = null;
 let statusRequest = null;
 let voice = null;
-let reading = null;
 
 function switchScreen(next) {
   screen = next;
@@ -872,7 +865,6 @@ function startSession() {
   cancelVoice();
   releaseRoundMicrophone();
   clearTestResult();
-  stopReading();
   closeDialog(false);
   audio.cutEffects();
   const session = {
@@ -897,22 +889,30 @@ function startSession() {
   refreshVoice({showLoading: false});
   audioReady.then(() => {
     if (game === session && !modal && game.number === 1 && game.phase === "open"
-        && game.elapsed < 900 && !reading?.spoken && !voice) {
+        && game.elapsed < 900 && !voice) {
       playUiTap();
+      delayHandsFreeForCue("arrival", game.question.pace.scale);
       audio.cue("arrival", game.question.pace.scale);
     }
   });
   $("question").focus({preventScroll: true});
 }
 
-function newQuestion(afterCorrect = false) {
+function animateQuestionArrival() {
+  const card = $("question");
+  card.classList.remove("arrival");
+  void card.offsetWidth;
+  card.classList.add("arrival");
+}
+
+function newQuestion() {
   if (!game || game.wrapping || game.elapsed >= game.duration) {
     if (game) endSession();
     return;
   }
   game.tasks.clear();
   const pair = game.deck.next(++game.number);
-  const question = {...pair, sum: pair.a + pair.b, wrong: 0, retryPrompted: false, pace: pace[settings.pace]};
+  const question = {...pair, sum: pair.a + pair.b, wrong: 0, pace: pace[settings.pace]};
   game.question = question;
   game.phase = "open";
   game.typed = "";
@@ -934,23 +934,14 @@ function newQuestion(afterCorrect = false) {
   showFeedback(localText(...messages.ready));
   renderAnswer();
   renderControls();
-  const card = $("question");
-  card.classList.remove("arrival");
-  void card.offsetWidth;
-  card.classList.add("arrival");
+  animateQuestionArrival();
   schedule("hint", question.pace.hint, () => {
     game.hintWaiting = true;
     maybeHint();
   });
   if (game.number === 1) game.anchor = performance.now();
-  const arrivalDuration = delayHandsFreeForCue("arrival", question.pace.scale);
+  delayHandsFreeForCue("arrival", question.pace.scale);
   if (game.number > 1) audio.cue("arrival", question.pace.scale);
-  if (readAloudEnabled()) {
-    let intro = "";
-    if (settings.handsFree && game.number === 1) intro = localText("Say your answer or say hint. ", "可以说出答案，也可以说提示。");
-    else if (settings.handsFree && afterCorrect) intro = localText("That's right! ", "答对了！");
-    speakPrompt(intro + questionPhrase(question), arrivalDuration + 25);
-  }
 }
 
 function renderScore() {
@@ -1019,10 +1010,6 @@ function startCounting({revealAll = false} = {}) {
   let index = 0;
   let countedBlocks = 0;
   const step = () => {
-    if (reading && !revealAll) {
-      schedule("count", 100, step);
-      return;
-    }
     tiles[index - 1]?.classList.remove("active");
     const tile = tiles[index];
     if (!tile) {
@@ -1034,10 +1021,7 @@ function startCounting({revealAll = false} = {}) {
       return;
     }
     tile.classList.add("active", "counted");
-    if (tile.classList.contains("token")) {
-      if (!reading) audio.count(countedBlocks);
-      countedBlocks++;
-    }
+    if (tile.classList.contains("token")) audio.count(countedBlocks++);
     index++;
     schedule("count", interval, step);
   };
@@ -1046,7 +1030,7 @@ function startCounting({revealAll = false} = {}) {
 
 function maybeHint() {
   const waitingForSpeech = voice?.automatic && voice.phase === "listening" && !voice.voicedFrames;
-  if (!game || modal || game.deadline || game.phase !== "open" || !game.hintWaiting || (voice && !waitingForSpeech) || reading) return;
+  if (!game || modal || game.deadline || game.phase !== "open" || !game.hintWaiting || (voice && !waitingForSpeech)) return;
   game.hintWaiting = false;
   startCounting();
 }
@@ -1121,15 +1105,13 @@ function animateCelebration(earned) {
 }
 
 function nextOrSummary() {
-  if (reading) schedule("feedback", 100, nextOrSummary);
-  else if (game.wrapping || game.elapsed >= game.duration) endSession();
-  else newQuestion(game.phase === "correct");
+  if (game.wrapping || game.elapsed >= game.duration) endSession();
+  else newQuestion();
 }
 
-function reveal({requestedByVoice = false} = {}) {
+function reveal() {
   if (!game || modal || !["open", "wrong"].includes(game.phase)) return;
   cancelVoice();
-  stopReading();
   stopCounting();
   game.tasks.clear();
   audio.cutEffects();
@@ -1146,10 +1128,6 @@ function reveal({requestedByVoice = false} = {}) {
   renderControls();
   showFeedback(localText(`The answer is ${game.result}. Let's count!`, `答案是 ${game.result}。一起数一数！`), "good");
   audio.cue("flip", game.question.pace.scale);
-  if (requestedByVoice || (settings.handsFree && readAloudEnabled())) {
-    const answer = localText(englishNumbers[game.result], mandarinNumbers[game.result]);
-    speakPrompt(localText(`The answer is ${answer}.`, `答案是${answer}。`), audio.cueDuration("flip", game.question.pace.scale) + 25);
-  }
   startCounting({revealAll: true});
   schedule("feedback", game.question.pace.feedback, nextOrSummary);
 }
@@ -1162,7 +1140,6 @@ function submit(number, attempt = null) {
   // Lock the question before side effects so only one submission can commit.
   game.phase = correct ? "correct" : "wrong";
   cancelVoice();
-  stopReading();
   stopCounting();
   game.tasks.clear();
   audio.cutEffects();
@@ -1195,10 +1172,8 @@ function submit(number, attempt = null) {
       renderAnswer();
       renderControls();
       showFeedback(localText(...messages.almost), "try");
+      delayHandsFreeForCue("poof");
       audio.cue("poof");
-      if (settings.handsFree && readAloudEnabled()) {
-        speakPrompt(localText("Almost! Let's count and try again.", "差一点点！数一数，再试一次。"), audio.cueDuration("poof") + 25);
-      }
       startCounting();
     });
     return;
@@ -1257,7 +1232,6 @@ function endSession() {
   closeDialog(false);
   cancelVoice();
   releaseRoundMicrophone();
-  stopReading();
   game = null;
   audio.cutEffects();
   audio.cue("finale");
@@ -1273,16 +1247,12 @@ function endSession() {
   stopVoiceStatusCheck();
   switchScreen("summary");
   $("summary-title").focus();
-  if (settings.handsFree && readAloudEnabled()) {
-    speakPrompt(localText(`Round complete. You answered ${summary.solved} correctly!`, `本轮结束。你答对了${summary.solved}题！`), audio.cueDuration("finale") + 25);
-  }
 }
 
 function returnToTitle() {
   closeDialog(false);
   cancelVoice();
   releaseRoundMicrophone();
-  stopReading();
   game = null;
   audio.cutEffects();
   document.body.classList.remove("round-ending");
@@ -1305,7 +1275,6 @@ function openDialog(kind, {listenForCommands = false} = {}) {
     document.body.classList.add("paused");
     cancelVoice();
     if (!listenForCommands) releaseRoundMicrophone();
-    stopReading();
     audio.cutEffects();
     renderControls();
   } else {
@@ -1325,7 +1294,6 @@ function closeDialog(resume = true) {
   if (!modal) return;
   const {dialog, focus} = modal;
   if (voice?.owner === modal) cancelVoice();
-  stopReading();
   modal = null;
   dialog.close();
   document.body.classList.remove("paused");
@@ -1379,6 +1347,8 @@ function renderVoice() {
   setText("test-mic", test ? localText("Stop Test", "停止测试") : localText("Test Mic", "测试麦克风"));
   if (test) setText("test-result", voiceMessage(test.phase));
   if (!game) return;
+  const autoReady = settings.handsFree && status === "ready";
+  $("game-voice-status").hidden = autoReady;
   $("game-voice-status").dataset.state = status;
   setText("game-voice-status", localText(...gameVoiceStateText[status]));
   const run = voice?.owner === game.question ? voice : null;
@@ -1388,14 +1358,13 @@ function renderVoice() {
   $("pause-voice").hidden = !voicePause;
   showMeter(pauseMeter, pausedRun?.phase === "listening");
   if (voicePause) {
-    const message = pausedRun ? voiceMessage(pausedRun.phase) : localText(...(reading ? messages.reading : gameVoiceStateText[status]));
+    const message = pausedRun ? voiceMessage(pausedRun.phase) : localText(...gameVoiceStateText[status]);
     setText("pause-voice-status", message);
   }
   const mic = $("mic");
   $("game").dataset.voice = phase;
   mic.dataset.state = phase;
   const canStart = game.phase === "open" && !game.deadline && !modal && testAvailable;
-  const autoReady = settings.handsFree && status === "ready";
   const hideMic = (!testAvailable && !run) || (settings.handsFree && !micProblem);
   if (hideMic && !modal && document.activeElement === mic) $("question").focus({preventScroll: true});
   mic.hidden = hideMic;
@@ -1404,7 +1373,7 @@ function renderVoice() {
   if (!$("voice-help").hidden) {
     setText("voice-help", localText(
       "Say a number, “Repeat”, “Give me a hint” or “Show answer”. You can also say “Pause” or “Finish round”.",
-      "说出数字，或说“再说一遍”“提示”“看答案”。也可以说“暂停”或“结束本轮”。",
+      "说出数字，或说“再看一遍”“提示”“看答案”。也可以说“暂停”或“结束本轮”。",
     ));
   }
   if (settings.handsFree) {
@@ -1421,8 +1390,6 @@ function renderVoice() {
   let label = "";
   if (run) {
     label = voiceMessage(phase);
-  } else if (reading) {
-    label = localText(...messages.reading);
   } else if (micProblem && !mic.hidden && settings.handsFree) {
     label = localText("Tap to retry the microphone", "点按重试麦克风");
   } else if (status === "unavailable") {
@@ -1489,70 +1456,7 @@ function refreshVoice({showLoading = true} = {}) {
 }
 
 function syncDucking() {
-  audio.duck(Boolean(reading || (voice && ["preparing", "listening"].includes(voice.phase))));
-}
-
-function stopReading() {
-  if (!reading) return;
-  const attempt = reading;
-  reading = null;
-  clearTimeout(attempt.start);
-  clearTimeout(attempt.limit);
-  if (attempt.spoken) speechSynthesis.cancel();
-  syncDucking();
-  renderVoice();
-}
-
-function questionPhrase(question) {
-  return localText(
-    `What is ${englishNumbers[question.a]} plus ${englishNumbers[question.b]}?`,
-    `${mandarinNumbers[question.a]}加${mandarinNumbers[question.b]}等于几？`,
-  );
-}
-
-function speakPrompt(phrase, delay = 0) {
-  if (document.hidden || !("speechSynthesis" in window) || !("SpeechSynthesisUtterance" in window)) return;
-  const language = settings.language;
-  const voices = speechSynthesis.getVoices().filter(candidate => {
-    const tag = candidate.lang.toLowerCase().replaceAll("_", "-");
-    return candidate.localService && (language === "zh"
-      ? /^zh(?:$|-(?:cn|hans|tw|hant)(?:-|$))/u.test(tag)
-      : /^en(?:-|$)/u.test(tag));
-  });
-  const desired = language === "zh" ? "zh-cn" : "en-us";
-  const local = voices.find(candidate => candidate.lang.toLowerCase().replaceAll("_", "-") === desired) ?? voices[0];
-  if (!local) return;
-  stopReading();
-  const attempt = {spoken: false, start: null, limit: null};
-  reading = attempt;
-  syncDucking();
-  renderVoice();
-  attempt.start = setTimeout(() => {
-    tick();
-    if (reading !== attempt) return;
-    audio.cutEffects();
-    const done = () => {
-      if (reading !== attempt) return;
-      if (game) game.micRetryAt = Math.max(game.micRetryAt, performance.now() + 150);
-      stopReading();
-      maybeHint();
-    };
-    try {
-      const utterance = new SpeechSynthesisUtterance(phrase);
-      utterance.voice = local;
-      utterance.lang = local.lang;
-      utterance.rate = .84;
-      utterance.onend = utterance.onerror = () => {
-        attempt.spoken = false;
-        done();
-      };
-      attempt.spoken = true;
-      attempt.limit = setTimeout(done, 6000);
-      speechSynthesis.speak(utterance);
-    } catch {
-      done();
-    }
-  }, Math.max(155, delay));
+  audio.duck(Boolean(voice && ["preparing", "listening"].includes(voice.phase)));
 }
 
 const workletSource = `
@@ -1654,7 +1558,7 @@ function reportMicProblem(error) {
 
 function maybeStartHandsFree() {
   if (!game || !settings.handsFree || micProblem || document.hidden
-      || voice || reading || voiceState !== "ready" || performance.now() < game.micRetryAt) return;
+      || voice || voiceState !== "ready" || performance.now() < game.micRetryAt) return;
   if (modal) {
     if (modal.listenForCommands) beginVoice(modal, {automatic: true});
   } else if (game.phase === "open" && !game.deadline) {
@@ -1739,10 +1643,9 @@ function finishVoice(attempt, transcript = "") {
     reveal();
   } else {
     showFeedback(localText(...messages.retry));
-    if (attempt.automatic && transcript !== null && attempt.voicedFrames >= attempt.rate * .035
-        && readAloudEnabled() && !game.question.retryPrompted) {
-      game.question.retryPrompted = true;
-      speakPrompt(localText("I didn't catch that. Try again.", "我没听清楚。再试一次吧。"));
+    if (attempt.automatic && attempt.voicedFrames >= attempt.rate * .035) {
+      delayHandsFreeForCue("retry");
+      audio.cue("retry");
     }
     maybeHint();
   }
@@ -1756,28 +1659,24 @@ function handleVoiceCommand(attempt, transcript) {
     return true;
   }
   if (modal) {
-    if (command === "resume") {
-      closeDialog();
-      if (game?.phase === "open" && readAloudEnabled()) speakPrompt(questionPhrase(game.question));
-    }
+    if (command === "resume") closeDialog();
     return true;
   }
   if (command === "reveal") {
-    reveal({requestedByVoice: true});
+    reveal();
     return true;
   }
   if (game.deadline) return false;
   if (command === "pause") {
     openDialog("pause", {listenForCommands: true});
-    if (modal && readAloudEnabled()) speakPrompt(localText(
-      "Paused. Say resume when you're ready.",
-      "已暂停。准备好了就说继续。",
-    ));
     return true;
   }
   if (command === "repeat") {
-    showFeedback(localText(...messages.ready));
-    speakPrompt(questionPhrase(game.question));
+    const {a, b, pace: questionPace} = game.question;
+    showFeedback(localText(`What is ${a} + ${b}?`, `${a} + ${b} 等于几？`));
+    animateQuestionArrival();
+    delayHandsFreeForCue("arrival", questionPace.scale);
+    audio.cue("arrival", questionPace.scale);
     return true;
   }
   if (command === "hint") {
@@ -1788,7 +1687,6 @@ function handleVoiceCommand(attempt, transcript) {
       ? localText("Adding zero keeps your number the same.", "加零以后，数字不变。")
       : localText(`Start with ${englishNumbers[a]}. Count ${englishNumbers[b]} more.`, `从${mandarinNumbers[a]}开始，往后数${mandarinNumbers[b]}个数。`);
     showFeedback(hint);
-    speakPrompt(hint);
     startCounting();
     return true;
   }
@@ -1813,7 +1711,6 @@ function beginVoice(owner, {automatic = false} = {}) {
       finishVoice(attempt, null);
     }
   }, 15000);
-  stopReading();
   if (!automatic) stopCounting();
   audio.cutEffects();
   syncDucking();
@@ -2053,13 +1950,8 @@ function changeSetting(input) {
     else {
       if (voice?.automatic) cancelVoice();
       releaseRoundMicrophone();
-      stopReading();
     }
     renderVoice();
-  }
-  if (key === "read" && !value) {
-    stopReading();
-    maybeHint();
   }
 }
 
@@ -2171,14 +2063,12 @@ document.addEventListener("keydown", event => {
   }
 });
 document.addEventListener("visibilitychange", () => {
-  if (!document.hidden) return;
-  stopReading();
-  if (!game || !settings.handsFree) return;
+  if (!document.hidden || !game || !settings.handsFree) return;
   if (voice?.automatic) cancelVoice();
   releaseRoundMicrophone();
   if (game.deadline && game.phase === "open" && !modal) reveal();
 });
-window.addEventListener("pagehide", () => { cancelVoice(); releaseRoundMicrophone(); stopReading(); });
+window.addEventListener("pagehide", () => { cancelVoice(); releaseRoundMicrophone(); });
 
 switchScreen("setup");
 renderLanguage();
@@ -2186,8 +2076,6 @@ syncSettings();
 titleMusic.hidden = !(window.AudioContext || window.webkitAudioContext);
 if (musicRequested()) unlockAudio();
 refreshVoice();
-// Some browsers populate the list of installed voices after this first call.
-if ("speechSynthesis" in window) speechSynthesis.getVoices();
 requestAnimationFrame(frame);
 </script>
 </body>

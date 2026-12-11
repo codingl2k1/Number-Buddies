@@ -25,16 +25,15 @@ Before jumping into the first equation, the player/parent lands on a cheerful, a
   * **Fast (`🚀`):** Snappy transitions, `4s` hint delay, `1.2s` celebration window for confident kids.
 * **🎵 Sound & Audio Controls:**
   * Independent **BGM Volume** slider/toggle (`🎵`) and **SFX Volume** slider/toggle (`🔊`).
-  * **Voice Read-Aloud (TTS) Toggle (`🗣️`)** optionally reads each new equation aloud in the selected speech language using Web Speech Synthesis, for example *"三加四等于几？"* or *"Three plus four!"*.
 * **🌱 Difficulty & Language:**
   * **Difficulty:** `Seedling (Sum 0–10)` vs. `Explorer (Sum 0–18)`.
-  * **Speech Language** offers `中文（普通话）` (default) and `English`. The selection sets both the recognizer and the optional read-aloud language. Interface labels remain bilingual.
+  * **Speech Language** offers `中文（普通话）` (default) and `English`. The selection sets the recognizer and interface language.
 * **🎤 Live Mic & ASR Status Check** shows `Checking Voice`, `Local Voice Ready`, or `Use Keypad`. **Test Mic** requests microphone permission on demand and uses the same recording and parsing path as a game answer. Show the recognized number or a short retry message in Setup. A successful test confirms that both the microphone and recognizer work.
 * **Giant 3D "PLAY! / 开始游戏" Button:** Starts the session, unlocks Web Audio cleanly, and transitions smoothly into the Sunny Meadow stage.
 
 ### 2.2 Essential "Real Game" Features (What's Usually Missing)
 
-* **⏸️ Pause & Resume.** Pause dims the stage and freezes the session clock, the final-question grace period, and any pending hint or feedback animation. Cancel mic capture, pending voice requests, and read-aloud when entering Pause. Use the same behavior while the Sticker Book is open. **Resume** returns to the same equation and feedback phase, with the mic idle. Sound adjustments apply immediately and pace changes apply to the next question. **Finish Session** opens the summary, and **Return to Title** goes directly to Setup. Both retain rewards already earned.
+* **⏸️ Pause & Resume.** Pause dims the stage and freezes the session clock, the final-question grace period, and any pending hint or feedback animation. Cancel the current capture and any pending recognition when entering Pause or opening the Sticker Book. A spoken pause starts listening for resume and finish commands. **Resume** returns to the same equation and feedback phase. Hands-free listening picks up when the question accepts input. Sound adjustments apply immediately and pace changes apply to the next question. **Finish Session** opens the summary, and **Return to Title** goes directly to Setup. Both retain rewards already earned.
 * **🧠 Question Generator.** Draw from a shuffled pool of valid ordered pairs for the chosen difficulty, mixing in facts with a `0` or `1` addend. Refill the pool when exhausted and allow each exact pair at most once in a row. Keep scheduled reviews out of the ordinary draw until their turn. When an equation closes after an accepted wrong answer or a **Show Me** reveal, schedule one revisit after three intervening questions. Revisit it only if the session reaches that turn.
 * **🛟 Show Me / 告诉我.** Offer the glowing magic wand after three accepted wrong answers on the current equation. The wand reveals the correct answer and highlights the counting blocks. Move to the next equation after the reveal, or to the summary during the final-question wrap-up. Section 5 defines scoring and summary behavior.
 * **⌨️ Keyboard and Keypad.** Each on-screen button from `0` through `18` submits its value in one tap. Move focus to the equation area at the start of play. While answering, that area accepts `0–9` to enter up to two digits, `Backspace` to edit, and `Enter` to submit. An out-of-range entry prompts the child to choose a number from `0` to `18`. `Space` toggles the mic when focus is on the equation area. Focused buttons and controls retain their native keys, and a dialog owns the keyboard while open. `Esc` opens or closes Pause during play unless another dialog is open, in which case it closes the topmost dismissible dialog. Keep the keypad and typed input usable during capture or recognition.
@@ -97,7 +96,7 @@ Every digit is an expressive, unforgettable SVG mascot—not plain text. Giving 
 Directly beneath Number A and Number B, render a tidy **Ten-Frame** inspired grid (max 5 per row) of matching colored SVG tokens (rounded squares with tiny smiles, stars, or apples):
 
 * `0` shows an empty dotted cloud outline (teaching the concept of zero visually).
-* Once per question, the speed-adjusted wait (`8s / 6s / 4s`) triggers a **Counting Hint**. Start the wait when the question first accepts input. Defer an automatic hint due during mic capture, recognition, or read-aloud until that activity ends and the same question still needs an answer. After a wrong answer, cancel any pending automatic hint and start a counting cue when the wrong-answer feedback ends.
+* Once per question, the speed-adjusted wait (`8s / 6s / 4s`) triggers a **Counting Hint**. Start the wait when the question first accepts input. Defer an automatic hint during manual recording, active speech, or recognition until that activity ends and the same question still needs an answer. After a wrong answer, cancel any pending automatic hint and start a counting cue when the wrong-answer feedback ends.
 * The blocks gently light up one by one from left to right, with soft woodblock notes when SFX are available. The cue can continue while the question accepts input. Stop it when a new answer is submitted or the mic starts. These counting cues preserve first-try credit.
 
 ## 4. Result Display & Feedback Animation Choreography
@@ -154,12 +153,12 @@ Designed specifically for a 6-year-old: **100% positive reinforcement**, zero ga
 
 ## 6. Audio, Melodious BGM & Complete Sound Effects (SFX) Design
 
-Synthesize BGM and sound effects with the **Web Audio API** in **C major pentatonic** (`C, D, E, G, A`). The optional read-aloud uses a local browser speech synthesis voice for the selected language when one is available. The equation is always available on screen.
+Synthesize BGM and sound effects with the **Web Audio API** in **C major pentatonic** (`C, D, E, G, A`). Present equations and feedback on screen, with short sound effects at each turn.
 
 ### 6.1 Melodious Background Music (BGM) & Auto-Ducking
 
 * Soft **kalimba / marimba / music-box** plucks use low-pass filtered sine and triangle waves at `88–94 BPM`. A steady bass pulse and offbeat chords support the melody. Music defaults to `18%` and can be adjusted with the Pre-Game Setup volume slider.
-* **Auto-Ducking.** Fade BGM down to `0%` over `150ms` before capture or read-aloud. When the child starts the mic, stop read-aloud and any counting cue, play the mic-start cue, and wait until both the fade and the cue finish. Show **Listening** when recording begins. Mute game SFX throughout capture. Close capture before the mic-stop cue and fade BGM back up over `400ms` once capture and read-aloud are both idle and neither is queued.
+* **Auto-Ducking.** Fade BGM down to `0%` over `150ms` before capture. Play the mic-start cue and wait until both the fade and the cue finish. Show **Listening** when recording begins. Mute game SFX throughout capture. Close capture before the mic-stop cue and fade BGM back up over `400ms`.
 
 ### 6.2 Complete Sound Effects (SFX) Cue Map
 
@@ -220,7 +219,7 @@ Run the following checks through the normal game flow. On the target M2 Max, tes
 >    - Open on an animated Title Screen with waving Number Buddies and a clean Setup Card (persisted in `localStorage`) allowing the player/parent to tune:
 >      - **Round Time:** `5 min` | `10 min` (default) | `15 min` | `Unlimited`.
 >      - **Game Speed:** `🐢 Relaxed` (8s hint delay, 2.4s celebration) | `🐇 Normal` (6s / 1.8s) | `🚀 Fast` (4s / 1.2s).
->      - **Sound Controls:** BGM volume slider/toggle, SFX volume slider/toggle, and optional Voice Read-Aloud (TTS) toggle.
+>      - **Sound Controls:** BGM volume slider/toggle and SFX volume slider/toggle.
 >      - **Difficulty & Speech Language** offer `Seedling (Sum 0–10)` or `Explorer (Sum 0–18)`, with `中文（普通话）` as the default speech language and `English` as an option.
 >      - **Mic & ASR Status Pill** shows `Checking Voice`, `Local Voice Ready`, or `Use Keypad`, with a **Test Mic** button and a giant 3D **"PLAY! / 开始游戏"** button.
 > 2. **Real-Game Flow & Polish:**
@@ -238,7 +237,7 @@ Run the following checks through the normal game flow. On the target M2 Max, tes
 >    - Award 2 stars for a first accepted answer that is correct, 1 after a valid wrong answer, and 0 for a reveal. Timed hints preserve first-try credit. Celebrate each 5-star session threshold reached or crossed and unlock the next sticker at each 10-star lifetime threshold reached or crossed until the book is full.
 >    - At expiry, keep the last equation and offer **Show Me** and **Finish** with the 15-second grace period in section 5. Let in-flight voice or feedback settle within its normal limits. Follow the summary rules for solved, revealed, and unanswered questions.
 > 6. **Melodious BGM & Complete SFX (Web Audio API):**
->    - Soft C-Major Pentatonic kalimba/marimba looping BGM (~90 BPM, low default volume) that smoothly **auto-ducks to `0%` (150ms)** before mic capture or TTS. Finish the mic-start cue and TTS before capture, and mute game SFX during capture.
+>    - Soft C-Major Pentatonic kalimba/marimba looping BGM (~90 BPM, low default volume) that smoothly **auto-ducks to `0%` (150ms)** before mic capture. Finish the mic-start cue before capture, and mute game SFX during capture.
 >    - Musical C-Major Pentatonic SFX for every event: numbers hopping in (`boop-boop`), buddy tap (`bloop`), mic start/stop, speech bubble pop, 3D result flip, correct arpeggio + hop + confetti + flying star glass-bell `tink-tink`, incorrect `wobble-boing` + `poof`, ascending kalimba notes per pulsing counting block, streak glissando, balloon pops, sticker chime, session-end music-box fanfare, and soft wooden UI taps.
 > 7. **Local Mandarin and English Voice Input**
 >    - Use `sherpa-onnx` with SenseVoiceSmall INT8 and serve the frontend and local ASR on the loopback origin. Apply the capture limits, status and request contracts, attempt cancellation, and whole-answer parser in section 7. Verify normal play and the listed failure cases on the target Mac.
