@@ -44,6 +44,8 @@ Open [Number Buddies](http://127.0.0.1:8000). On the first run, uv sets up Pytho
 
 After Python, the package, and the model are cached, launch with `uv run --offline serve.py`. The game and speech recognizer share the same loopback address. Recordings are processed in memory on the Mac.
 
+To listen on another address or port, add `--host` or `--port`, as in `uv run serve.py --host 0.0.0.0 --port 8080`. The launcher prints the address it listens on. With `--host 0.0.0.0`, other devices on the network can open the game at this computer's network address, such as `http://192.168.1.5:8080`, and send speech to the recognizer, so share it only on a network you trust. Browsers allow the microphone only on secure pages, which over plain HTTP means loopback addresses such as `127.0.0.1` and `localhost`. Voice play therefore needs a browser on this computer, and other devices play with the keyboard.
+
 ## Play
 
 Choose a round length, pace, difficulty, and scene in Quick Setup. You can also switch scenes from Pause during a round. The language setting applies to both the interface and speech recognition. In Mandarin mode, voice answers must be recognized as Chinese number words. Select **Test Mic** to grant browser microphone permission and try saying a number.

@@ -5,6 +5,7 @@
 """Serve Number Buddies and its local, bilingual SenseVoice recognizers."""
 
 from array import array
+import argparse
 import hashlib
 from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -14,6 +15,8 @@ import math
 import os
 from pathlib import Path
 import shutil
+import socket
+import socketserver
 import struct
 import sys
 import tarfile
@@ -288,9 +291,27 @@ class Handler(BaseHTTPRequestHandler):
         self.json(HTTPStatus.OK, text=transcript)
 
 
+class Server(ThreadingHTTPServer):
+    def __init__(self, address, handler):
+        # An address with a colon is IPv6, which needs an IPv6 socket to bind.
+        self.address_family = socket.AF_INET6 if ":" in address[0] else socket.AF_INET
+        super().__init__(address, handler)
+
+    def server_bind(self):
+        # HTTPServer also looks up the host name, which stalls for seconds on a wildcard address.
+        socketserver.TCPServer.server_bind(self)
+        self.server_name, self.server_port = self.server_address[:2]
+
+
 def main():
-    with ThreadingHTTPServer(("127.0.0.1", 8000), Handler) as server:
-        print("Number Buddies is at http://127.0.0.1:8000", flush=True)
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--host", default="127.0.0.1", help="address to listen on (default: %(default)s)")
+    parser.add_argument("--port", type=int, default=8000, help="port to listen on (default: %(default)s)")
+    arguments = parser.parse_args()
+    with Server((arguments.host, arguments.port), Handler) as server:
+        host, port = server.server_address[:2]
+        url_host = f"[{host}]" if ":" in host else host
+        print(f"Number Buddies is at http://{url_host}:{port}", flush=True)
         Handler.voice.status("zh")
         try:
             server.serve_forever()
