@@ -1,0 +1,1945 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#d2f2f8">
+<title>Number Buddies · 数字好朋友</title>
+<style>
+  :root {
+    color-scheme: light;
+    --ink: #203b36; --muted: #50675d; --cream: #fffdf2; --navy: #2b2d42;
+    --green: #2e704c; --line: #dce4cf; --accent: #ffd865;
+    font-family: ui-rounded, "Avenir Next", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+    color: var(--ink);
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; min-width: 280px; min-height: 100vh; background: #eaf6e4; }
+  [hidden] { display: none !important; }
+  button, input { font: inherit; }
+  button { -webkit-tap-highlight-color: transparent; }
+  button, label:has(input) { touch-action: manipulation; }
+  button { cursor: pointer; color: inherit; }
+  button[aria-disabled="true"], button:disabled { cursor: default; }
+  :focus-visible { outline: 3px solid #1764a0; outline-offset: 4px; }
+  svg { display: block; overflow: visible; }
+  .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+  .zh { font-family: "PingFang SC", "Microsoft YaHei", system-ui, sans-serif; }
+  .landscape { position: fixed; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; }
+  .sky { position: absolute; inset: 0; background: linear-gradient(#a8e6ff 0%, #daf5ed 56%, #fff9db 79%); }
+  .sky::after { content: ""; position: absolute; inset: 0; background: linear-gradient(#bcecff 2%, #f9e5b7 61%, #ffd696 85%); opacity: 0; transition: opacity 1.5s; }
+  body.afternoon .sky::after { opacity: 1; }
+  .ground { position: absolute; width: 100%; height: clamp(146px, 26vh, 340px); bottom: 0; }
+  .scenery { position: absolute; width: 100%; height: 65%; top: 0; }
+  .sun-rays { transform-origin: 140px 109px; animation: spin 20s linear infinite; }
+  .cloud { animation: drift 24s ease-in-out infinite alternate; }
+  .cloud:nth-of-type(even) { animation-duration: 34s; animation-delay: -14s; }
+  @keyframes spin { to { transform: rotate(1turn); } }
+  @keyframes drift { from { transform: translateX(-18px); } to { transform: translateX(36px); } }
+  .screen { width: min(1180px, calc(100% - 64px)); margin-inline: auto; }
+  .setup { min-height: 100vh; min-height: 100svh; display: grid; grid-template-columns: minmax(0, 1fr) minmax(375px, 482px); align-items: center; gap: clamp(35px, 6vw, 94px); padding-block: 38px 54px; }
+  .intro { padding-top: 18px; position: relative; text-align: center; }
+  .intro-title { margin: 0; font-size: clamp(3.55rem, 7.4vw, 7.4rem); line-height: .88; letter-spacing: -.085em; font-weight: 950; color: #274837; text-shadow: 0 4px #fffde9, 0 8px 0 #60865b28; animation: logo-bob 5s ease-in-out infinite; }
+  .intro-title span { display: block; color: #35764e; }
+  .intro-cn { display: inline-block; margin: 19px 0 6px; padding: 6px 18px; color: #2b6246; border-radius: 30px; background: #faffecb0; font-size: clamp(1rem, 2vw, 1.25rem); font-weight: 800; letter-spacing: .18em; }
+  .intro-copy { margin: 5px 0 4px; color: #3f5e50; font-weight: 650; font-size: clamp(.89rem, 1.5vw, 1.02rem); }
+  .intro-copy span { display: block; margin-top: 3px; font-size: .85em; }
+  .parade { display: flex; justify-content: center; align-items: end; margin: 14px auto 0; width: min(100%, 490px); }
+  .parade .buddy { width: 30%; height: auto; }
+  .parade .buddy:nth-child(2) { width: 36%; margin-inline: -1.5%; }
+  .parade .buddy:first-child { rotate: -8deg; }
+  .parade .buddy:last-child { rotate: 8deg; }
+  .parade .hand { transform-box: fill-box; transform-origin: 80% 90%; animation: wave 2.5s ease-in-out infinite; }
+  @keyframes logo-bob { 50% { transform: translateY(-5px) rotate(-1deg); } }
+  @keyframes wave { 0%, 70%, 100% { rotate: 0deg; } 15%, 45% { rotate: 19deg; } 30%, 60% { rotate: -14deg; } }
+  .panel { background: var(--cream); border: 2px solid white; border-radius: 32px; box-shadow: 0 8px 0 #47785c36, 0 18px 45px #2b593429; }
+  .setup-card { padding: clamp(19px, 2.6vw, 31px); }
+  .card-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 15px; }
+  h1, h2, p { overflow-wrap: break-word; }
+  h2 { font-size: clamp(1.35rem, 2.5vw, 1.8rem); letter-spacing: -.035em; margin: 0; line-height: 1.13; font-weight: 850; }
+  h2 .zh { display: block; font-size: .57em; color: var(--muted); letter-spacing: .015em; margin-top: 4px; font-weight: 750; }
+  .soft, .close-button, .round, .key, .choice span { border: 1px solid #d4e0cf; background: #f3f7e9; border-radius: 13px; font-weight: 800; }
+  .soft, .close-button { min-height: 40px; padding: 6px 12px; box-shadow: 0 2px #d5e3d0; }
+  .soft:hover, .close-button:hover, .round:hover, .key:hover { background: #e9f4d9; }
+  .soft span { display: block; font-size: .76em; }
+  .book-link { display: flex; align-items: center; gap: 7px; text-align: left; font-size: .78rem; white-space: nowrap; }
+  .icon { width: 21px; height: 21px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .settings { display: grid; gap: 12px; }
+  .settings fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
+  .settings legend, .control-title { font-size: .82rem; font-weight: 850; margin: 0 0 5px; padding: 0; }
+  .settings legend .zh, .control-title .zh { margin-left: .4em; color: var(--muted); font-size: .88em; }
+  .choices { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 5px; }
+  .choice { position: relative; display: block; cursor: pointer; }
+  .choice > span { height: 100%; min-height: 40px; padding: 5px 2px; display: grid; place-content: center; justify-items: center; text-align: center; font-size: .76rem; line-height: 1.1; background: #f6f7ed; border-radius: 11px; }
+  .choice small { margin-top: 3px; color: #576a52; font-size: .82em; }
+  .choice input:checked + span { background: #ddefc8; border-color: #78a767; box-shadow: inset 0 0 0 1px #78a767; color: #254d36; }
+  .choice input:focus-visible + span { outline: 3px solid #1764a0; outline-offset: 2px; }
+  .choice:hover span { border-color: #78a767; }
+  .setting-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .sound-settings { padding: 9px 11px; border: 1px solid #efead6; border-radius: 15px; background: #faf6e6; }
+  .sound-row { display: grid; grid-template-columns: 29px minmax(84px, 1fr) 1.15fr; align-items: center; gap: 6px; font-size: .74rem; font-weight: 800; min-height: 29px; }
+  .sound-row .zh { color: var(--muted); margin-left: .25em; }
+  .sound-toggle { display: grid; place-items: center; width: 25px; height: 25px; padding: 0; border: 1px solid #c9dfbc; border-radius: 8px; background: #e7f1da; }
+  .sound-toggle[aria-pressed="false"] { background: #fffaf1; border-color: #e7d8be; color: #6e6455; }
+  .sound-toggle .icon { width: 16px; height: 16px; }
+  input[type="range"] { width: 100%; min-width: 25px; margin: 0; accent-color: #367950; cursor: pointer; }
+  .read-toggle { display: flex; align-items: center; justify-content: space-between; gap: 6px; font-weight: 800; font-size: .74rem; padding-top: 3px; cursor: pointer; }
+  .read-toggle span .zh { color: var(--muted); margin-left: .35em; }
+  .read-toggle input { accent-color: #367950; width: 18px; height: 18px; margin: 2px; }
+  .voice-check { display: flex; align-items: center; gap: 8px; justify-content: space-between; margin-top: 11px; }
+  .state-pill { display: flex; align-items: center; gap: 7px; border-radius: 20px; padding: 6px 9px; background: #faf1d9; color: #66512d; font-size: .72rem; font-weight: 850; }
+  .state-pill::before { content: ""; width: 8px; height: 8px; flex: none; border-radius: 50%; background: #c79335; }
+  .state-pill[data-state="ready"] { background: #e5f3d9; color: #315d43; }
+  .state-pill[data-state="ready"]::before { background: #519b57; }
+  .test-button { font-size: .73rem; min-height: 33px; box-shadow: none; }
+  .test-button[aria-disabled="true"] { opacity: .52; }
+  .test-result { margin: 4px 0 0; min-height: 17px; color: var(--muted); font-size: .72rem; font-weight: 650; }
+  .primary { border: 2px solid #d98c21; border-radius: 17px; padding: 9px 18px; background: linear-gradient(#ffe78c, #ffca56); box-shadow: 0 5px #c47a22, inset 0 1px #fff2c6; color: #51341b; font-weight: 950; }
+  .primary:hover { background: linear-gradient(#ffedaa, #ffd370); }
+  .primary:active, .soft:active, .key:active { transform: translateY(2px); }
+  .start { margin-top: 7px; width: 100%; min-height: 54px; display: flex; justify-content: center; align-items: center; gap: 12px; font-size: 1.38rem; letter-spacing: .03em; }
+  .start .zh { font-size: .76em; letter-spacing: .08em; }
+  .start .icon { width: 19px; height: 19px; fill: currentColor; }
+  .game { position: relative; width: min(1260px, calc(100% - 48px)); min-height: 100svh; padding-block: 21px 20px; }
+  .hud { display: grid; grid-template-columns: 1fr minmax(155px, 1.4fr) 1fr; align-items: center; gap: 13px; }
+  .score, .tools, .session-hud { display: flex; align-items: center; gap: 8px; }
+  .tools { justify-content: end; }
+  .hud-pill { display: flex; min-height: 49px; align-items: center; gap: 8px; border: 2px solid #ffffffce; border-radius: 17px; padding: 5px 11px; background: #fffdf0e8; box-shadow: 0 3px #5b9e761f; font-size: .76rem; font-weight: 800; }
+  .hud-pill .zh { font-size: .82em; }
+  .tally { display: grid; line-height: 1.04; white-space: nowrap; }
+  .tally strong { font-size: 1.32rem; }
+  #jar-icon { width: 29px; height: 35px; }
+  .streak-star { width: 28px; height: 29px; }
+  .streak.aura { background: #fff2b5; box-shadow: 0 0 18px #ffcf4b9c; }
+  .timer { justify-content: center; flex: 1; min-width: 0; }
+  .timer-track { flex: 1; height: 10px; border-radius: 20px; background: #e8e7ca; position: relative; min-width: 44px; margin-inline: 3px; }
+  .timer-fill { height: 100%; display: block; width: 0; border-radius: inherit; background: #edbb47; }
+  .timer-sun { position: absolute; top: 50%; left: 0; translate: -50% -50%; color: #754c21; background: #ffdc6b; width: 16px; height: 16px; border: 2px solid #d49b35; border-radius: 50%; }
+  .timer-value { width: 43px; font-size: .96rem; text-align: center; font-variant-numeric: tabular-nums; }
+  .round { display: inline-grid; place-items: center; width: 43px; height: 43px; padding: 0; border: 2px solid white; background: #fffdf0; box-shadow: 0 3px #68846635; }
+  .round[aria-pressed="false"] { color: #68746e; background: #edf0df; }
+  button[aria-pressed="false"] { --mute-mark: inline; }
+  .mute-mark { display: var(--mute-mark, none); }
+  .playfield { width: min(100%, 750px); margin: clamp(10px, 3.5vh, 35px) auto 0; }
+  .status-line { text-align: center; margin: 0 auto 8px; min-height: 24px; font-size: .83rem; color: #27533f; font-weight: 850; }
+  .cloud-card { position: relative; border: 4px solid #fff; border-radius: clamp(27px, 6vw, 59px); padding: 12px clamp(7px, 4vw, 40px) 12px; background: #ffffffb8; backdrop-filter: blur(8px); box-shadow: 0 7px #7ab1a541, 0 16px 38px #5176681a; }
+  .cloud-card:focus-visible { outline-offset: 5px; }
+  .equation { display: grid; grid-template-columns: 1fr .32fr 1fr .32fr 1.25fr; align-items: start; justify-items: center; gap: 2px; }
+  .operand { min-width: 0; width: 100%; display: grid; justify-items: center; }
+  .mascot-slot, .answer-box { height: clamp(97px, 17vh, 158px); width: 100%; display: flex; justify-content: center; align-items: center; }
+  .buddy { width: 100%; max-width: 100%; height: 100%; }
+  .buddy-art { transform-origin: 50% 81%; transform-box: fill-box; animation: float-buddy 3.4s ease-in-out infinite; }
+  .operand:nth-child(3) .buddy-art, .parade .buddy:nth-child(2) .buddy-art { animation-delay: -.65s; }
+  .buddy-shadow { transform-origin: center; transform-box: fill-box; animation: breathe-shadow 3.4s ease-in-out infinite; }
+  .eyes { transform-origin: center; transform-box: fill-box; animation: blink 4.3s ease infinite; }
+  .face-listen, .face-happy { display: none; }
+  .game[data-voice="listening"] .face-idle, .game[data-phase="correct"] .face-idle, .game[data-phase="reveal"] .answer-box .face-idle { display: none; }
+  .game[data-voice="listening"] .face-listen, .game[data-phase="correct"] .face-happy, .game[data-phase="reveal"] .answer-box .face-happy { display: initial; }
+  @keyframes float-buddy { 50% { transform: translateY(-4px) rotate(2deg); } }
+  @keyframes breathe-shadow { 50% { scale: .88 .84; opacity: .7; } }
+  @keyframes blink { 0%, 41%, 46%, 100% { scale: 1 1; } 43%, 44% { scale: 1 .07; } }
+  .operator { color: #ff8fab; width: min(100%, 47px); aspect-ratio: 1; align-self: start; margin-top: clamp(31px, 6vh, 66px); }
+  .operator.equal { color: #4ea8de; }
+  .answer-box { position: relative; align-self: start; isolation: isolate; }
+  .answer-box .result-digit { width: 100%; min-width: 0; z-index: 1; }
+  .answer-box .result-digit + .result-digit { margin-left: -9%; }
+  .question-mark { display: grid; place-items: center; width: 80%; height: 76%; background: #fff9df; border: 3px dashed #dbbc65; border-radius: 26px; color: #9a641f; font-size: clamp(2.45rem, 7.5vh, 4.65rem); font-weight: 950; line-height: 1; }
+  .typed-mark { font-size: clamp(2rem, 6vw, 4rem); color: #654117; }
+  .ghost { border: 3px dashed #f2a899; border-radius: 25px; background: #fff1eb92; padding: 1px; }
+  .ghost .buddy { opacity: .57; }
+  .tokens { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); width: min(100%, 127px); gap: 3px; min-height: 41px; align-content: start; padding-top: 2px; }
+  .tokens svg { width: 100%; max-height: 21px; }
+  .tokens .zero-token { grid-column: 1 / -1; width: 48px; max-width: 80%; max-height: 31px; justify-self: center; }
+  .zero-token.active path, .zero-token.counted path { fill: #fff0b5; stroke: #a77927; }
+  .token { color: var(--token); }
+  .token .tile { fill: currentColor; opacity: .72; }
+  .token.counted .tile, .token.active .tile { opacity: 1; stroke: #72541d; stroke-width: 1.9; }
+  .token.active { filter: drop-shadow(0 0 5px #e8ad2e); scale: 1.17; }
+  .token.active .tile { fill: #ffd65d; }
+  .token .tile, .token { transition: fill .13s, scale .13s; }
+  .equation-caption { min-height: 24px; text-align: center; margin: 3px 0 0; color: var(--muted); font-size: .73rem; font-weight: 800; letter-spacing: .01em; }
+  .echo { position: absolute; z-index: 3; top: 1px; left: 50%; translate: -50% -55%; max-width: 87%; white-space: nowrap; border: 2px solid #9fc4b9; border-radius: 20px; background: #f6fff3; box-shadow: 0 2px #599a7650; padding: 4px 14px; font-size: .84rem; text-align: center; font-weight: 850; animation: echo-pop .3s both; pointer-events: none; }
+  @keyframes echo-pop { from { scale: .5; } 68% { scale: 1.1; } to { scale: 1; } }
+  .controls { text-align: center; }
+  .feedback { margin: 13px 0 3px; min-height: 27px; font-weight: 850; font-size: clamp(.79rem, 2vw, .98rem); }
+  .feedback.good { color: #2b6d43; }
+  .feedback.try { color: #88463e; }
+  .assist { display: flex; justify-content: center; gap: 10px; margin: 2px 0 7px; }
+  .assist .soft { min-height: 33px; font-size: .78rem; }
+  #show-me { background: #fff2b4; border-color: #eec568; color: #67491e; box-shadow: 0 2px #e4ba66; }
+  #show-me:not([aria-disabled="true"]) { animation: wand-glow 1.8s ease-in-out infinite alternate; }
+  @keyframes wand-glow { to { box-shadow: 0 2px #e4ba66, 0 0 12px #ecb52595; } }
+  .mic-row { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 13px; }
+  .mic-button { grid-column: 2; background: radial-gradient(ellipse at 42% 14%, #ffad9d, #f07165 45%, #e85757 86%); border: 3px solid #913737; border-radius: 50%; width: clamp(69px, 11vh, 96px); height: clamp(69px, 11vh, 96px); color: #fffaf0; box-shadow: 0 7px #c33d42, inset 0 3px #ffb3a55e; display: grid; place-items: center; position: relative; }
+  .mic-button:active { translate: 0 4px; box-shadow: 0 3px #c33d42; }
+  .mic-button .icon { position: absolute; inset: 24.5%; width: 51%; height: 51%; stroke-width: 2.1; }
+  .mic-button[aria-disabled="true"] { filter: saturate(.5); opacity: .67; }
+  .mic-button[data-state="listening"] { animation: listening 1s ease-in-out infinite alternate; }
+  @keyframes listening { to { box-shadow: 0 7px #c33d42, 0 0 0 10px #f17a6b40; } }
+  .mic-label { justify-self: start; text-align: left; max-width: 180px; font-size: .73rem; color: #264e3f; font-weight: 800; }
+  .mic-label span { display: block; }
+  kbd { display: inline-block; padding: 1px 5px; border: 1px solid #a1ad8f; border-radius: 5px; background: #fffdf2; font: 750 .69rem ui-monospace, monospace; }
+  .keypad { width: min(100%, 600px); margin: 13px auto 0; padding: 8px; display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 5px; border: 2px solid #fffff3bb; background: #f1f9dfb8; border-radius: 19px; }
+  .key { min-height: 38px; min-width: 0; padding: 0; background: #fffcee; border-color: #cadcad; font-size: 1.06rem; box-shadow: 0 2px #bacf9e; font-variant-numeric: tabular-nums; }
+  .key[aria-disabled="true"] { opacity: .65; }
+  .key:last-child { grid-column: span 2; }
+  .keyboard-copy { margin: 7px 0 0; color: #2e4c35; font-size: .67rem; font-weight: 750; }
+  .celebration { position: absolute; pointer-events: none; inset: 0; overflow: hidden; z-index: 2; }
+  .confetti { position: absolute; width: 16px; height: 16px; left: 61%; top: var(--burst-top); animation: scatter calc(1.2s * var(--speed)) calc(.2s * var(--speed)) both; }
+  @keyframes scatter {
+    0% { opacity: 0; transform: translate(0, 0) rotate(0deg) scale(.4); }
+    16% { opacity: 1; }
+    50% { opacity: 1; transform: translate(var(--mid-x), var(--mid-y)) rotate(100deg) scale(1); }
+    85% { opacity: 1; }
+    100% { opacity: 0; transform: translate(var(--dx), var(--dy)) rotate(var(--turn)) scale(.7); }
+  }
+  .flight { position: absolute; width: 27px; height: 27px; left: 0; top: 0; animation: fly calc(.7s * var(--speed)) calc(.5s * var(--speed)) both; filter: drop-shadow(0 0 4px #ffd347); }
+  @keyframes fly {
+    0% { opacity: 0; transform: translate(var(--x0), var(--y0)) scale(.7); }
+    12% { opacity: 1; }
+    45% { transform: translate(var(--x1), var(--y1)) scale(1.15); }
+    100% { opacity: 1; transform: translate(var(--x2), var(--y2)) scale(.36); }
+  }
+  .jar-land #jar-icon { animation: jar-bump calc(.46s * var(--speed)) both; }
+  @keyframes jar-bump { 32% { rotate: -12deg; scale: 1.17; filter: drop-shadow(0 0 5px #ffd346); } 60% { rotate: 7deg; } }
+  .game[data-phase="correct"] .buddy-art { animation: victory calc(.86s * var(--speed)) calc(.15s * var(--speed)) both; }
+  .game[data-phase="correct"] .answer-box .buddy-art { animation-name: answer-victory; }
+  @keyframes victory { 0%, 100% { transform: none; } 18% { transform: translateY(2px) scale(1.12, .83); } 48% { transform: translateY(-15px) scale(.92, 1.11) rotate(-8deg); } 72% { transform: translateY(-4px) rotate(6deg); } }
+  @keyframes answer-victory { 0% { transform: none; } 22% { transform: translateY(-4px) scale(1.12, .85); } 60% { transform: translateY(-16px) rotate(265deg); } 100% { transform: rotate(360deg); } }
+  .game[data-phase="correct"] .answer-box, .game[data-phase="reveal"] .answer-box { animation: reveal calc(.35s * var(--speed)) both; }
+  .game[data-phase="correct"] .answer-box::before { content: ""; z-index: -1; position: absolute; width: 91%; aspect-ratio: 1; border-radius: 50%; background: repeating-conic-gradient(#ffd65b 0 13deg, transparent 13deg 26deg); mask-image: radial-gradient(#000 14%, transparent 65%); animation: halo calc(1.15s * var(--speed)) both; }
+  @keyframes reveal { 0% { transform: scale(.58) rotateY(-80deg); } 68% { transform: scale(1.11); } }
+  @keyframes halo { 0%, 100% { opacity: 0; scale: .52; } 35% { opacity: 1; scale: 1.35; rotate: 18deg; } }
+  .game[data-phase="wrong"] .answer-box { animation: ghost-in .25s both, wobble .4s .2s both; }
+  .game[data-phase="wrong"] .mascot-slot { animation: curious .6s both; }
+  @keyframes ghost-in { from { opacity: .28; scale: .8; } to { opacity: 1; scale: 1; } }
+  @keyframes wobble { 26% { transform: scale(1.06, .94) rotate(-6deg); } 53% { transform: scale(.96, 1.04) rotate(5deg); } 78% { transform: rotate(-3deg); } }
+  @keyframes curious { 45% { rotate: 5deg; } }
+  .arrival .mascot-slot { animation: enter-buddy calc(.33s * var(--speed)) both; }
+  .arrival .operand:nth-child(3) .mascot-slot { animation-delay: calc(.10s * var(--speed)); }
+  @keyframes enter-buddy { from { opacity: .35; transform: translateY(-10px) scale(.88); } 72% { transform: translateY(2px) scale(1.02, .92); } }
+  .reward-area { position: absolute; left: 10px; top: 69px; display: flex; align-items: center; gap: 3px; z-index: 4; }
+  .reward-area button { width: 35px; height: 47px; background: #fffdf0e6; border-radius: 12px; border: 1px solid white; padding: 4px; animation: hover-reward 1.8s ease-in-out infinite; }
+  .reward-area button:nth-child(2) { animation-delay: -.5s; }
+  .reward-area button:nth-child(3) { animation-delay: -1s; }
+  .reward-area svg { height: 100%; width: 100%; }
+  @keyframes hover-reward { 50% { translate: 0 -4px; } }
+  .rainbow { position: absolute; left: 50%; top: 0; width: min(610px, 72vw); translate: -50% 0; opacity: 0; }
+  .rainbow.bloom { animation: rainbow-bloom calc(1.3s * var(--speed, 1)) both; }
+  @keyframes rainbow-bloom { 0%, 100% { opacity: 0; scale: .7; } 36%, 64% { opacity: .84; scale: 1; } }
+  .paused .landscape *, .paused .game * { animation-play-state: paused !important; }
+  .paused .sky::after, .paused .token { transition-duration: 0s; }
+  .game.pausing .cloud-card { outline: none; }
+  dialog { width: min(92vw, 460px); max-height: 88svh; margin: auto; padding: 23px; color: var(--ink); overflow-y: auto; }
+  dialog::backdrop { background: #203b36a3; }
+  .close-button { min-width: 40px; display: grid; place-items: center; padding: 4px; font-size: 1.18rem; }
+  .dialog-actions { display: grid; gap: 9px; margin-top: 16px; }
+  .dialog-actions .primary { min-height: 43px; }
+  .dialog-actions .soft { text-align: center; }
+  .book-total { font-weight: 850; font-size: .84rem; color: var(--muted); }
+  .sticker-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-block: 12px 4px; }
+  .sticker { margin: 0; display: grid; justify-items: center; align-content: center; min-width: 0; min-height: 91px; border: 1px solid #e1e5ce; border-radius: 15px; background: #f9f2dd; padding: 5px; text-align: center; }
+  .sticker svg { width: 54px; max-width: 95%; height: 53px; }
+  .sticker figcaption { font-size: .67rem; font-weight: 800; }
+  .sticker.locked { background: #f0f1e5; color: #55665d; }
+  .summary-screen { width: min(94%, 540px); min-height: 100svh; margin-inline: auto; display: grid; place-items: center; padding-block: 25px; }
+  .summary { width: 100%; padding: clamp(19px, 4vw, 36px); text-align: center; }
+  .summary-emblem { width: 64px; height: 63px; margin: 0 auto 11px; }
+  .summary h2 { font-size: clamp(1.65rem, 4.3vw, 2.3rem); }
+  .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; margin: 17px 0 11px; }
+  .stats > div { background: #f2f6e5; padding: 7px 3px; border-radius: 12px; }
+  .stats dt { font-size: .73rem; color: var(--muted); font-weight: 800; }
+  .stats dd { font-size: 1.43rem; font-weight: 950; margin: 1px 0 0; }
+  .summary .sticker-grid { display: flex; flex-wrap: wrap; justify-content: center; }
+  .summary .sticker { width: 91px; }
+  .summary-copy { color: var(--muted); font-size: .85rem; font-weight: 800; }
+  .summary-copy span { display: block; }
+  @media (max-width: 820px) {
+    .screen { width: min(94%, 680px); }
+    .setup { grid-template-columns: minmax(0, 1fr); gap: 11px; justify-items: center; padding-block: 22px 31px; }
+    .intro { padding: 0; }
+    .intro-title { font-size: clamp(3.05rem, 10vw, 6.2rem); }
+    .intro-title span { display: inline; }
+    .intro-cn { margin-top: 12px; }
+    .parade { width: min(52vw, 254px); margin-top: 5px; }
+    .setup-card { width: min(100%, 500px); }
+  }
+  @media (max-width: 630px) {
+    .game { width: calc(100% - 20px); padding-top: 10px; }
+    .hud { grid-template-columns: 1fr auto; gap: 6px; }
+    .session-hud { grid-row: 2; grid-column: 1 / -1; }
+    .hud-pill { min-height: 38px; padding: 4px 7px; }
+    .tools { gap: 4px; }
+    .round { width: 35px; height: 36px; }
+    .round .icon { width: 18px; height: 18px; }
+    .reward-area { top: 98px; left: 3px; }
+    .keypad { grid-template-columns: repeat(7, minmax(0, 1fr)); }
+    .key:last-child { grid-column: auto; }
+    .mic-row { gap: 7px; }
+  }
+  @media (max-width: 370px) {
+    .setting-pair { gap: 6px; }
+    .setup-card { padding: 14px; }
+    .intro-title span { display: block; }
+    .score { gap: 3px; }
+    .tally { white-space: normal; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: 0s !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; transition-duration: 0s !important; }
+    .celebration, .rainbow, .answer-box::before { display: none !important; }
+    .token.active { scale: 1; }
+    .reward-area button, .intro-title, .buddy-art, .buddy-shadow, .eyes, .sun-rays, .cloud { animation: none !important; }
+  }
+</style>
+</head>
+<body>
+<svg class="sr-only" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 4.5 20 12 8 19.5z"/></symbol>
+    <symbol id="i-book" viewBox="0 0 24 24"><path d="M12 5c-3-2-7-2-9-.5v14C6 17 9 17 12 19c3-2 6-2 9-.5v-14C19 3 15 3 12 5Zm0 0v14M6 8h3m6 3h3m-3-3h3"/></symbol>
+    <symbol id="i-music" viewBox="0 0 24 24"><path d="M9 18V5l11-2v13M9 8l11-2"/><ellipse cx="6" cy="18" rx="3" ry="2.3"/><ellipse cx="17" cy="16" rx="3" ry="2.3"/><path class="mute-mark" d="m3 3 18 18" stroke-width="2.5"/></symbol>
+    <symbol id="i-sound" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3zm13 0a4 4 0 0 1 0 6m3-9a8 8 0 0 1 0 12"/><path class="mute-mark" d="m3 3 18 18" stroke-width="2.5"/></symbol>
+    <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="2.5" width="6" height="12" rx="3"/><path d="M6 10.5v1.5a6 6 0 0 0 12 0v-1.5M12 18v3.5m-3.5 0h7"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24"><path d="M8 5v14m8-14v14" stroke-width="4.5"/></symbol>
+    <symbol id="i-star" viewBox="0 0 30 30"><path d="m15 2 3.9 8.1 8.9 1.3-6.4 6.3 1.5 8.9-7.9-4.2-7.9 4.2 1.5-8.9-6.4-6.3 8.9-1.3Z" fill="#ffdc62" stroke="#a86b27" stroke-width="1.5" stroke-linejoin="round"/></symbol>
+    <symbol id="i-jar" viewBox="0 0 32 39"><path d="M9 9h14v4c5 2 6 5 6 9v9c0 4-3 6-7 6H10c-4 0-7-2-7-6v-9c0-4 1-7 6-9Z" fill="#bbebdf" stroke="#41766d" stroke-width="2"/><rect x="7" y="3" width="18" height="7" rx="3" fill="#e4b674" stroke="#7c5c3c" stroke-width="2"/><use href="#i-star" x="7" y="15" width="18" height="18"/><path d="M7 22v6" stroke="white" stroke-width="2" stroke-linecap="round"/></symbol>
+    <symbol id="i-rainbow" viewBox="0 0 32 30"><path d="M3 24a13 13 0 0 1 26 0" stroke="#ee887b" stroke-width="4" fill="none"/><path d="M7 24a9 9 0 0 1 18 0" stroke="#f5bd60" stroke-width="4" fill="none"/><path d="M11 24a5 5 0 0 1 10 0" stroke="#72b3aa" stroke-width="4" fill="none"/><path d="M3 24h5m16 0h5" stroke="#417568" stroke-width="3" stroke-linecap="round"/></symbol>
+    <symbol id="i-balloon" viewBox="0 0 32 42"><path d="M16 28c-8-2-12-8-12-15a12 12 0 0 1 24 0c0 7-4 13-12 15Z" fill="var(--balloon,#f8a093)" stroke="#744950" stroke-width="1.7"/><path d="m16 28-2 4h4zm0 4c-6 3 5 3 0 9" fill="none" stroke="#744950" stroke-width="1.7" stroke-linecap="round"/><path d="M9 12c.4-3 1.6-4.3 4-5" fill="none" stroke="#fff3d9" stroke-width="2.8" stroke-linecap="round"/></symbol>
+    <symbol id="i-flower" viewBox="0 0 36 48"><path d="M17 48c2-12 3-17 1-30m0 24C9 43 7 35 6 34c9-.5 10 4 12 8Zm2-5c4-8 9-7 12-8-1 6-6 9-12 8" stroke="#428956" stroke-width="2" fill="#77b766"/><path d="M18 11c-7-11-15 0-6 4-10 4-2 14 5 7 7 8 15-2 6-6 10-3 3-15-5-5Z" fill="var(--petal,#fffcec)"/><circle cx="18" cy="16" r="4.6" fill="#ffce5d"/></symbol>
+  </defs>
+</svg>
+<div class="landscape" aria-hidden="true">
+  <div class="sky"></div>
+  <svg class="scenery" viewBox="0 0 1440 540" preserveAspectRatio="xMidYMin slice">
+    <g opacity=".97">
+      <g class="sun-rays" stroke="#ffd86a" stroke-width="8" stroke-linecap="round">
+        <path d="M140 42v-11m0 156v-11M73 109H62m156 0h-11M92 61l-8-8m112 112-8-8m0-96 8-8M84 165l8-8"/>
+      </g>
+      <circle cx="140" cy="109" r="52" fill="#ffd93d"/>
+      <circle cx="140" cy="109" r="46" fill="#ffe47a"/>
+      <path d="M123 111q5-8 10 0m14 0q5-8 10 0m-23 8q6 9 12 0" fill="none" stroke="#765329" stroke-width="2.7" stroke-linecap="round"/>
+      <ellipse cx="120" cy="118" rx="5" ry="3" fill="#f7a46c"/><ellipse cx="159" cy="118" rx="5" ry="3" fill="#f7a46c"/>
+    </g>
+    <g fill="white" opacity=".87">
+      <g class="cloud"><path d="M323 137c-25 0-27-28-6-33 3-21 35-28 47-8 28-8 50 5 46 22 17 4 13 19-5 19Z"/></g>
+      <g class="cloud"><path d="M637 73c-22 0-24-23-6-29 6-18 34-23 44-5 15-5 32 3 31 16 16-1 20 18 1 18Z"/></g>
+      <g class="cloud"><path d="M1069 131c-30 0-33-25-12-34 2-27 41-34 55-10 23-7 43 6 42 25 17 0 20 19 1 19Z"/></g>
+      <g class="cloud"><path d="M1284 72c-18 0-20-15-8-21 5-16 25-18 34-7 15-5 28 3 26 13 10 2 10 15-4 15Z"/></g>
+    </g>
+  </svg>
+  <svg id="sky-rainbow" class="rainbow" viewBox="0 0 600 250" aria-hidden="true">
+    <path d="M36 238a264 206 0 0 1 528 0" fill="none" stroke="#f5a288" stroke-width="13"/>
+    <path d="M51 238a249 191 0 0 1 498 0" fill="none" stroke="#f8c974" stroke-width="13"/>
+    <path d="M66 238a234 176 0 0 1 468 0" fill="none" stroke="#fff28c" stroke-width="13"/>
+    <path d="M81 238a219 161 0 0 1 438 0" fill="none" stroke="#9bddad" stroke-width="13"/>
+    <path d="M96 238a204 146 0 0 1 408 0" fill="none" stroke="#8ecbe9" stroke-width="13"/>
+  </svg>
+  <svg class="ground" viewBox="0 0 1440 270" preserveAspectRatio="none">
+    <path d="M0 126Q353-63 754 107T1440 61v209H0Z" fill="#b8f2a6"/>
+    <path d="M0 187Q404 260 761 151T1440 142v128H0Z" fill="#9bdf82"/>
+    <path d="M0 210Q305 122 630 216T1440 195v75H0Z" fill="#7ed957"/>
+    <g stroke="#57a85d" fill="none" stroke-width="3" stroke-linecap="round" opacity=".72">
+      <path d="M45 241q-2-12-7-16m8 16q3-12 8-13m191-28q1-8 8-12m-9 12q-1-9-6-13m460 46q-2-11-7-16m8 16q3-8 9-11m500 20q3-14 10-15m-11 15q-1-10-7-13m125 15q-3-12-8-16m9 16q2-9 8-10"/>
+      <path d="M102 177q-5-10-10-11m11 11q2-11 9-15m1213 14q1-11 6-14m-7 14q-3-8-10-10"/>
+    </g>
+    <g>
+      <use href="#i-flower" x="75" y="193" width="36" height="48"/>
+      <use href="#i-flower" x="102" y="214" width="25" height="34" style="--petal:#ffd1c7"/>
+      <use href="#i-flower" x="287" y="214" width="20" height="27"/>
+      <use href="#i-flower" x="1105" y="201" width="29" height="39" style="--petal:#ffd1c7"/>
+      <use href="#i-flower" x="1282" y="191" width="37" height="50"/>
+      <use href="#i-flower" x="1391" y="206" width="24" height="34" style="--petal:#fff2a7"/>
+    </g>
+    <g fill="#caeca9" opacity=".8"><ellipse cx="135" cy="242" rx="9" ry="2"/><ellipse cx="177" cy="215" rx="5" ry="2"/><ellipse cx="331" cy="237" rx="8" ry="2"/><ellipse cx="1240" cy="223" rx="8" ry="2"/><ellipse cx="1360" cy="238" rx="10" ry="2"/></g>
+  </svg>
+</div>
+<main>
+  <section id="setup" class="screen setup" aria-labelledby="title">
+    <div class="intro">
+      <h1 class="intro-title" id="title">Number <span>Buddies</span></h1>
+      <p class="intro-cn zh" lang="zh-Hans">数字好朋友</p>
+      <p class="intro-copy">A little addition adventure. <span class="zh" lang="zh-Hans">一起来玩加法吧！</span></p>
+      <div id="parade" class="parade" aria-hidden="true"></div>
+    </div>
+    <div class="panel setup-card">
+      <div class="card-head">
+        <h2>Quick Setup <span class="zh" lang="zh-Hans">游戏设置</span></h2>
+        <button id="setup-book" class="soft book-link" type="button"><svg class="icon" aria-hidden="true"><use href="#i-book"/></svg><div>Sticker Book<span class="zh" lang="zh-Hans">贴纸册</span></div></button>
+      </div>
+      <div id="setup-settings" class="settings"></div>
+      <div class="voice-check">
+        <span id="voice-status" class="state-pill" role="status">Checking Voice · 正在检查语音</span>
+        <button id="test-mic" class="soft test-button" type="button">Test Mic · 测试麦克风</button>
+      </div>
+      <p id="test-result" class="test-result" role="status"></p>
+      <button id="play" class="primary start" type="button"><svg class="icon" aria-hidden="true"><use href="#i-play"/></svg> PLAY! <span class="zh" lang="zh-Hans">开始游戏</span></button>
+    </div>
+  </section>
+  <section id="game" class="screen game" aria-label="Sunny Meadow · 阳光草地" hidden>
+    <header class="hud">
+      <div class="score">
+        <div id="jar" class="hud-pill"><svg id="jar-icon" aria-hidden="true"><use href="#i-jar"/></svg><span class="tally"><strong id="stars">0</strong>Stars <span class="zh" lang="zh-Hans">星星</span></span></div>
+      </div>
+      <div class="session-hud">
+        <div id="streak" class="hud-pill streak"><svg class="streak-star" aria-hidden="true"><use href="#i-rainbow"/></svg><span class="tally"><strong id="streak-count">0</strong>Streak <span class="zh" lang="zh-Hans">连对</span></span></div>
+        <div class="hud-pill timer" role="timer" aria-label="Round time · 游戏时间"><div id="timer-track" class="timer-track" aria-hidden="true"><span id="timer-fill" class="timer-fill"></span><span id="timer-sun" class="timer-sun"></span></div><span id="timer-value" class="timer-value">10:00</span></div>
+      </div>
+      <div class="tools">
+        <button class="round" type="button" data-audio="musicEnabled" aria-pressed="true" aria-label="Music · 音乐"><svg class="icon" aria-hidden="true"><use href="#i-music"/></svg></button>
+        <button class="round" type="button" data-audio="sfxEnabled" aria-pressed="true" aria-label="Sound effects · 音效"><svg class="icon" aria-hidden="true"><use href="#i-sound"/></svg></button>
+        <button id="game-book" class="round" type="button" aria-label="Sticker Book · 贴纸册"><svg class="icon" aria-hidden="true"><use href="#i-book"/></svg></button>
+        <button id="pause-button" class="round" type="button" aria-label="Pause · 暂停"><svg class="icon" aria-hidden="true"><use href="#i-pause"/></svg></button>
+      </div>
+    </header>
+    <div id="reward-area" class="reward-area" aria-label="Celebration balloons · 庆祝气球"></div>
+    <div class="playfield">
+      <p id="question-label" class="status-line"></p>
+      <div id="question" class="cloud-card" tabindex="0" role="group" aria-labelledby="question-label" aria-describedby="equation-text keyboard-help">
+        <div id="voice-echo" class="echo" hidden></div>
+        <div class="equation" aria-hidden="true">
+          <div class="operand"><div id="left-buddy" class="mascot-slot"></div><div id="left-tokens" class="tokens"></div></div>
+          <svg class="operator" viewBox="0 0 50 50"><path d="M25 10v29M10 25h30" stroke="#bc5877" stroke-width="9" stroke-linecap="round" transform="translate(0 3)"/><path d="M25 10v29M10 25h30" stroke="currentColor" stroke-width="9" stroke-linecap="round"/></svg>
+          <div class="operand"><div id="right-buddy" class="mascot-slot"></div><div id="right-tokens" class="tokens"></div></div>
+          <svg class="operator equal" viewBox="0 0 50 50"><path d="M10 18h30M10 31h30" stroke="#347fab" stroke-width="8" stroke-linecap="round" transform="translate(0 3)"/><path d="M10 18h30M10 31h30" stroke="currentColor" stroke-width="8" stroke-linecap="round"/></svg>
+          <div id="answer" class="answer-box"></div>
+        </div>
+        <p id="equation-text" class="equation-caption"></p>
+      </div>
+      <div class="controls">
+        <p id="feedback" class="feedback" aria-live="polite" aria-atomic="true"></p>
+        <div class="assist">
+          <button id="show-me" type="button" class="soft" hidden>✧ Show Me · 告诉我</button>
+          <button id="finish" type="button" class="soft" hidden>Finish · 结束</button>
+        </div>
+        <div class="mic-row">
+          <button id="mic" class="mic-button" type="button" aria-label="Use microphone · 使用麦克风"><svg class="icon" aria-hidden="true"><use href="#i-mic"/></svg></button>
+          <div id="mic-label" class="mic-label" role="status"></div>
+        </div>
+        <div id="keypad" class="keypad" role="group" aria-label="Number keypad · 数字键盘"></div>
+        <p id="keyboard-help" class="keyboard-copy"><kbd>0–9</kbd> + <kbd>Enter</kbd> on the equation · 在算式上输入数字再按回车</p>
+      </div>
+    </div>
+    <div id="celebration" class="celebration" aria-hidden="true"></div>
+    <div id="question-announcement" class="sr-only" aria-live="polite" aria-atomic="true"></div>
+  </section>
+  <section id="summary-screen" class="summary-screen" aria-labelledby="summary-title" hidden>
+    <div class="panel summary">
+      <svg class="summary-emblem" aria-hidden="true" viewBox="0 0 65 65"><circle cx="32.5" cy="32.5" r="30" fill="#fff0b1"/><use href="#i-star" x="11" y="10" width="44" height="44"/></svg>
+      <h2 id="summary-title" tabindex="-1">Adventure Complete! <span class="zh" lang="zh-Hans">今日大冒险完成！</span></h2>
+      <dl class="stats">
+        <div><dt>Solved · 答对</dt><dd id="summary-solved">0</dd></div>
+        <div><dt>Revealed · 看答案</dt><dd id="summary-revealed">0</dd></div>
+        <div><dt>Stars earned · 获得星星</dt><dd id="summary-stars">0</dd></div>
+        <div><dt>Best Rainbow Streak · 最长连对</dt><dd id="summary-streak">0</dd></div>
+      </dl>
+      <p id="summary-sticker-count" class="book-total"></p>
+      <div id="summary-stickers" class="sticker-grid" hidden></div>
+      <p class="summary-copy">Great job! Time to rest your eyes! <span class="zh" lang="zh-Hans">做得真棒！休息一下眼睛吧！</span></p>
+      <div class="dialog-actions"><button id="again" class="primary" type="button">Play Another Round · 再玩一轮</button><button id="summary-title-button" class="soft" type="button">Back to Title · 返回首页</button></div>
+    </div>
+  </section>
+</main>
+<dialog id="pause-dialog" class="panel" aria-labelledby="pause-title">
+  <div class="card-head"><h2 id="pause-title">Pause <span class="zh" lang="zh-Hans">暂停</span></h2><button id="close-pause" class="close-button" type="button" aria-label="Resume · 继续">×</button></div>
+  <div id="pause-settings" class="settings"></div>
+  <div class="dialog-actions">
+    <button id="resume" class="primary" type="button" autofocus>Resume · 继续</button>
+    <button id="pause-finish" class="soft" type="button">Finish Session · 结束本轮</button>
+    <button id="pause-title-button" class="soft" type="button">Return to Title · 返回首页</button>
+  </div>
+</dialog>
+<dialog id="book-dialog" class="panel" aria-labelledby="book-title">
+  <div class="card-head"><h2 id="book-title">Sticker Book <span class="zh" lang="zh-Hans">贴纸册</span></h2><button id="close-book" class="close-button" type="button" aria-label="Close Sticker Book · 关闭贴纸册" autofocus>×</button></div>
+  <p id="book-total" class="book-total"></p>
+  <div id="stickers" class="sticker-grid"></div>
+</dialog>
+<script>
+"use strict";
+
+const $ = id => document.getElementById(id);
+const setText = (id, text) => {
+  if ($(id).textContent !== text) $(id).textContent = text;
+};
+const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
+const icon = name => `<svg class="icon" aria-hidden="true"><use href="#i-${name}"/></svg>`;
+const zh = text => `<span class="zh" lang="zh-Hans">${text}</span>`;
+const pairText = (english, chinese) => `${english} · ${chinese}`;
+const star = (className = "") => `<svg viewBox="0 0 30 30" class="${className}" aria-hidden="true"><use href="#i-star" width="30" height="30"/></svg>`;
+const colours = ["#f8f9fa", "#ff595e", "#ff924c", "#ffca3a", "#8ac926", "#1982c4", "#7b2cbf", "#ff6b9d", "#00bbf9", "#ff7f50"];
+const pen = 'stroke="#2b2d42" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"';
+const paths = [
+  "M60 35C36 35 30 54 30 77s8 42 30 42 30-18 30-42S84 35 60 35Z",
+  "M40 51 62 35v83M42 118h42",
+  "M35 54c5-29 55-28 54 2-1 15-29 32-53 62h55",
+  "M37 42c20-15 50-8 50 12 0 14-12 22-27 22 18 0 31 5 31 20 0 23-33 30-55 14",
+  "M73 35 32 88h60M77 59v59",
+  "M87 36H41l-7 40c25-14 57-6 57 17 0 23-26 32-54 18",
+  "M82 37c-33-4-52 21-52 54 0 18 12 29 30 29 19 0 30-10 30-27 0-25-37-34-55-10",
+  "M32 36h56l-37 83",
+  "M60 33c-18 0-28 8-28 21 0 15 18 21 28 25 16 5 31 11 31 24 0 13-13 20-31 20s-31-7-31-20c0-14 17-20 31-24 13-4 28-10 28-25 0-13-10-21-28-21Z",
+  "M39 117c32 4 51-20 51-54 0-17-11-29-30-29-18 0-30 11-30 26 0 25 36 35 56 11",
+];
+const shines = [
+  "M49 36q-9 4-13 12", "M43 46l10-7", "M39 47q4-7 12-9", "M39 39q5-4 11-4", "M62 47l7-10",
+  "M49 36h12", "M49 48q5-5 12-6", "M37 35h12", "M43 37q6-4 14-4", "M42 39q6-4 14-5",
+];
+const faces = [[60, 111], [62, 64], [61, 115], [67, 104], [76, 84], [67, 110], [62, 109], [58, 99], [60, 113], [61, 71]];
+const accessories = [
+  `<path d="M34 32q-6-12 6-16 1-11 13-10 9 0 12 10 13-2 15 9 1 8-9 10Z" fill="#fff" ${pen}/><path d="M49 60q-7 21 0 37m22-37q7 21 0 37" fill="none" stroke="#9fd1e8" stroke-width="2" stroke-linecap="round" stroke-dasharray="2 5"/>`,
+  `<path d="m46 34-5-18 12 5 8-13 9 13 13-4-5 18z" fill="#ffdb57" ${pen}/><path d="M62 85v18" fill="none" stroke="#ffb6ab" stroke-width="4" stroke-linecap="round"/><circle cx="62" cy="25" r="3" fill="#fff6c6"/>`,
+  `<path d="M75 75q-16-13-15-2l1 9q0 8 14 0 14 11 15 2l1-10q1-10-16 1Z" fill="#42d7c1" ${pen}/><circle cx="76" cy="79" r="3.6" fill="#64e5d4" ${pen}/><circle cx="36" cy="110" r="3" fill="#ffb981"/><circle cx="89" cy="123" r="3.5" fill="#ffb981"/>`,
+  `<path d="M42 34q-6-12-1-20 3-3 17 11m10-1q11-14 15-11 6 6-1 20" fill="#ffca3a" ${pen}/><path d="m44 20 8 7-9 3Zm36 1-7 7 8 2Z" fill="#f99190"/><path d="M47 109h.1m3 3h.1m-5 0h.1m41-3h.1m-3 3h.1m5 0h.1" stroke="#a95f39" stroke-width="1.8" stroke-linecap="round"/>`,
+  `<path d="M75 29q-18-1-23-17 16-3 23 11 2-21 20-18 1 16-20 24" fill="#72c378" ${pen}/><path d="M76 21v14" stroke="#2b2d42" stroke-width="2.5" stroke-linecap="round"/><path d="M44 77h5v5h-5zm5 5h5v5h-5zm29 21h5v5h-5zm-5 5h5v5h-5z" fill="#c0ec77"/>`,
+  `<path d="m45 61 3.8 7.8 8.6 1.2-6.2 6.1 1.5 8.6-7.7-4.1-7.7 4.1 1.5-8.6-6.2-6.1 8.6-1.2Z" fill="#ffdd63" ${pen}/><path d="M42 38h18" stroke="#91d1ed" stroke-width="3" stroke-linecap="round"/>`,
+  `<path d="M56 35 82 8l6 22 11 5q6 7-5 10l-35 2q-15-4-3-12Z" fill="#59468d" ${pen}/><path d="m61 31 31 2-4 5-28-1Z" fill="#f6c458"/><path d="m39 88 2 5 5 1-5 2-2 5-2-5-5-2 5-1Zm39-7 2 4 5 2-5 1-2 5-2-5-4-1 4-2Z" fill="#f2caff"/>`,
+  `<path d="M51 30h25" stroke="#ffd476" stroke-width="3.4" stroke-linecap="round"/><path d="M51 35h25" stroke="#8beacb" stroke-width="3.4" stroke-linecap="round"/><path d="M51 40h25" stroke="#9fcfff" stroke-width="3.4" stroke-linecap="round"/><path d="m94 20-15 18 8 1-5 13 18-19-9-2Z" fill="#ffe26b" ${pen}/>`,
+  `<path d="M39 75q19 6 43-1l4 11q-17 8-44 1Z" fill="#ff776c" ${pen}/><path d="M82 77q16-5 25 4l-11 2 7 8q-16 1-21-10" fill="#ff776c" ${pen}/>`,
+  `<path d="M80 30c-13-5-10-18 1-15 0-11 13-13 15-2 9-6 17 4 10 11 7 9-4 17-12 10-4 11-16 9-14-4Z" fill="#fff2d5" ${pen}/><circle cx="91" cy="24" r="5" fill="#f6bd45"/><circle cx="35" cy="55" r="3.5" fill="#ffd5ac"/><circle cx="85" cy="55" r="3" fill="#ffd5ac"/><circle cx="79" cy="95" r="3.5" fill="#ffd5ac"/>`,
+];
+
+function face(digit) {
+  const [x, y] = faces[digit];
+  return `<g transform="translate(${x} ${y})">
+    <g fill="${digit === 0 ? "#8acdeb" : "#ffb3c6"}" opacity=".83"><ellipse cx="-14" cy="4" rx="4.6" ry="2.3"/><ellipse cx="14" cy="4" rx="4.6" ry="2.3"/></g>
+    <g class="face-idle">
+      <g class="eyes"><ellipse cx="-7.7" cy="-4.7" rx="5.1" ry="6.5" fill="white"/><ellipse cx="7.7" cy="-4.7" rx="5.1" ry="6.5" fill="white"/>
+        <g fill="#2b2d42"><ellipse cx="-6.7" cy="-3.8" rx="2.7" ry="3.8"/><ellipse cx="8.5" cy="-3.8" rx="2.7" ry="3.8"/></g><g fill="#fff"><circle cx="-6" cy="-5.2" r="1"/><circle cx="9.2" cy="-5.2" r="1"/></g>
+      </g><path d="M-4 4q4 6 8 0" fill="none" ${pen}/>
+    </g>
+    <g class="face-listen"><g fill="#fff"><ellipse cx="-8" cy="-5" rx="5.7" ry="7.3"/><ellipse cx="8" cy="-5" rx="5.7" ry="7.3"/></g>
+      <g fill="#2b2d42"><ellipse cx="-6" cy="-4" rx="2.9" ry="3.8"/><ellipse cx="10" cy="-4" rx="2.9" ry="3.8"/><ellipse cy="5.6" rx="3.2" ry="3.8"/></g>
+      <g fill="white"><circle cx="-5.4" cy="-5.5" r=".9"/><circle cx="10.7" cy="-5.5" r=".9"/></g>
+    </g>
+    <g class="face-happy"><path d="M-12-3q4-6 8 0m8 0q4-6 8 0" fill="none" ${pen}/><path d="M-6 3h12q-1 9-6 9t-6-9Z" fill="#2b2d42"/><path d="M-3 9q3-3 6 0-3 3-6 0Z" fill="#ff91a1"/></g>
+  </g>`;
+}
+
+function buddy(digit, extraClass = "") {
+  return `<svg class="buddy ${extraClass}" viewBox="0 0 120 154" aria-hidden="true">
+    <ellipse class="buddy-shadow" cx="60" cy="145" rx="37" ry="5" fill="#2b2d42" opacity=".15"/>
+    <g class="buddy-art">
+      <g fill="none" stroke="#2b2d42" stroke-width="3.4" stroke-linecap="round">
+        <path class="hand" d="M26 87q-13-1-16-13m0 0-4-5m4 5 1-7M90 87q12 1 18-10m0 0 4-4m-4 4 1-6"/>
+        <path d="M45 123q-4 17-12 17m42-17q4 17 12 17"/>
+      </g>
+      <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+        <path d="${paths[digit]}" stroke="#2b2d42" stroke-width="36"/>
+        <path d="${paths[digit]}" stroke="${colours[digit]}" stroke-width="29"/>
+        <path d="${shines[digit]}" stroke="white" stroke-width="4.5" opacity=".58"/>
+      </g>
+      ${accessories[digit]}
+      ${face(digit)}
+    </g>
+  </svg>`;
+}
+
+function tokens(digit) {
+  if (!digit) {
+    return '<svg class="zero-token" viewBox="0 0 48 31"><path d="M11 25c-11 0-11-10-4-12 0-8 11-10 15-5 6-6 14-3 15 3 10-1 12 14 2 14Z" fill="#fcfdf2" stroke="#74938b" stroke-width="2" stroke-dasharray="3 3"/></svg>';
+  }
+  return Array.from({length: digit}, (_, index) => `<svg class="token" viewBox="0 0 23 22" style="--token:${colours[digit]}"><rect class="tile" x="1" y="1" width="21" height="20" rx="6" stroke="#28352b" stroke-opacity=".53"/>
+     ${index % 3 === 0 ? '<path d="m11.5 5.5 1.5 3 3.2.4-2.3 2.3.5 3.2-2.9-1.5-2.9 1.5.6-3.2-2.4-2.3 3.2-.4Z" fill="#fff8dc"/>' : '<path d="M8.5 9v.1m6 0V9m-5.7 3q2.7 3 5.4 0" stroke="#2b2d42" stroke-width="1.2" stroke-linecap="round" fill="none"/>'}
+    </svg>`).join("");
+}
+
+const catalog = [
+  ["dinosaur", "Dinosaur", "恐龙", '<path d="M7 45c7 4 13 1 16-4 3-5 3-12 8-17l-2-7 7 2 6-7 2 6q12-1 12 11 0 7-15 7l-1 12q11-2 12 4H21Q10 53 7 45Z" fill="#83c889"/><path d="M41 27v.1m9 4v.1M26 44l6-2" stroke-width="3"/><path d="m18 40 3-6 6 2" fill="#e7ce63"/>'],
+  ["unicorn", "Unicorn", "独角兽", '<path d="m36 22 9-16 2 19" fill="#f7d16c"/><path d="M48 28 53 14l-13 6c-19-4-29 9-26 23l-6 7 22 7 8-14c17 3 23-1 19-8Z" fill="#fff0e5"/><path d="M37 21C19 9 8 28 12 42l-5 9 11 3c2-8 8-8 8-15-1-11 3-14 11-18Z" fill="#c2a8ea"/><path d="M43 32v.1m9 7v.1" stroke-width="3"/>'],
+  ["rocket", "Rocket", "火箭", '<path d="m25 36-13 8 4-14 10-4m10 14 7 7 5-13-4-6" fill="#ff967b"/><path d="M23 38C21 23 34 9 49 7c2 16-8 31-16 35Z" fill="#efefe4"/><circle cx="37" cy="23" r="5" fill="#78cbdc"/><path d="M28 45c5 4-2 10-10 12 1-6 3-12 10-12Z" fill="#ffd76e"/>'],
+  ["cat", "Cat", "小猫", '<path d="M14 34 11 12q0-4 4-2l15 9h6l13-9q5-2 5 3l-3 22c3 25-39 28-40 5Z" fill="#ffce69"/><path d="m15 16 9 6-8 5Zm34 0-8 6 8 5Z" fill="#f1978e" stroke="none"/><path d="M24 36v.1m16 0V36m-12 7q4 4 8 0m-25-5-6-2m6 6-6 1m48-5 6-2m-6 6 6 1" stroke-width="2.5"/>'],
+  ["ice-cream", "Ice Cream", "冰淇淋", '<path d="m19 32 10 24q3 6 6 0l11-24Z" fill="#e9bd79"/><path d="m23 40 15 10m-12-1 14-10" stroke="#bd8d4b"/><path d="M17 35c-11-7-3-27 7-27 13-10 24 0 26 10 9 4 9 21-2 21-5 2-10-1-13-4-5 6-14 5-18 0Z" fill="#f6aab8"/><path d="M25 21v.1m16 0V21m-11 6q3 4 6 0" stroke-width="2.5"/>'],
+  ["rainbow", "Rainbow", "彩虹", '<path d="M7 43a25 25 0 0 1 50 0" fill="none" stroke="#f3978e" stroke-width="7"/><path d="M13 43a19 19 0 0 1 38 0" fill="none" stroke="#ffd270" stroke-width="7"/><path d="M19 43a13 13 0 0 1 26 0" fill="none" stroke="#7cbfba" stroke-width="6"/><path d="M3 47q0-7 7-6 4-10 11-2 8 3 3 11H7q-4 0-4-3Zm36 1q-2-8 6-8 3-8 11-3 10 3 5 12H44q-4 1-5-1Z" fill="#f9f9ef"/>'],
+];
+
+function sticker(entry, locked = false) {
+  const [, english, chinese, art] = entry;
+  const drawing = locked ? '<rect x="20" y="29" width="24" height="19" rx="5" fill="#cad4c3"/><path d="M25 29v-7a7 7 0 0 1 14 0v7m-7 7v4" fill="none"/>' : art;
+  const name = locked ? `Locked · 未解锁 <span class="sr-only">${english} · ${chinese}</span>` : `${english} · ${zh(chinese)}`;
+  return `<figure class="sticker${locked ? " locked" : ""}"><svg aria-hidden="true" viewBox="0 0 64 64"><g stroke="#354841" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${drawing}</g></svg><figcaption>${name}</figcaption></figure>`;
+}
+
+const SETTINGS_KEY = "number-buddies.settings";
+const REWARDS_KEY = "number-buddies.rewards";
+const defaults = {duration: "10", pace: "normal", difficulty: "seedling", language: "zh", music: .14, sfx: .55, musicEnabled: true, sfxEnabled: true, read: false};
+const pace = {
+  relaxed: {hint: 8000, feedback: 2400, scale: 4 / 3},
+  normal: {hint: 6000, feedback: 1800, scale: 1},
+  fast: {hint: 4000, feedback: 1200, scale: 2 / 3},
+};
+const options = {
+  duration: ["Round Time", "游戏时长", [["5", "5 min", "5 分钟"], ["10", "10 min", "10 分钟"], ["15", "15 min", "15 分钟"], ["unlimited", "∞ Unlimited", "不限时"]]],
+  pace: ["Game Speed", "游戏节奏", [["relaxed", "🐢 Relaxed", "慢慢来"], ["normal", "🐇 Normal", "刚刚好"], ["fast", "🚀 Fast", "加速"]]],
+  difficulty: ["Difficulty", "难度", [["seedling", "🌱 Seedling", "和为 0–10"], ["explorer", "🧭 Explorer", "和为 0–18"]]],
+  language: ["Speech Language", "语音语言", [["zh", "Mandarin", "中文（普通话）"], ["en", "English", "英语"]]],
+};
+
+function readStorage(key) {
+  try { return JSON.parse(localStorage.getItem(key)) || {}; }
+  catch { return {}; }
+}
+
+function writeStorage(key, value) {
+  try { localStorage.setItem(key, JSON.stringify(value)); }
+  catch { /* Keep playing with in-memory settings and rewards. */ }
+}
+
+const settings = {...defaults};
+const savedSettings = readStorage(SETTINGS_KEY);
+for (const key of Object.keys(defaults)) {
+  const value = savedSettings[key];
+  if (key in options && options[key][2].some(choice => choice[0] === value)) settings[key] = value;
+  if (typeof defaults[key] === "boolean" && typeof value === "boolean") settings[key] = value;
+  if (typeof defaults[key] === "number" && Number.isFinite(value)) settings[key] = clamp(value, 0, 1);
+}
+const savedRewards = readStorage(REWARDS_KEY);
+const rewards = {
+  stars: Number.isSafeInteger(savedRewards.stars) && savedRewards.stars >= 0 ? savedRewards.stars : 0,
+  unlocked: Array.isArray(savedRewards.unlocked) ? catalog.map(([id]) => id).filter(id => savedRewards.unlocked.includes(id)) : [],
+};
+
+function choices(key, location) {
+  const [english, chinese, entries] = options[key];
+  return `<fieldset><legend>${english}${zh(chinese)}</legend><div class="choices">
+    ${entries.map(([value, label, translation]) => `<label class="choice"><input class="sr-only" type="radio" name="${location}-${key}" data-setting="${key}" value="${value}"><span>${label}<small class="zh" lang="zh-Hans">${translation}</small></span></label>`).join("")}
+  </div></fieldset>`;
+}
+
+function soundSettings(location) {
+  const rows = [["music", "Music", "音乐", "music"], ["sfx", "Effects", "音效", "sound"]];
+  return `<div class="sound-settings">
+    ${rows.map(([key, label, translation, symbol]) => `<div class="sound-row">
+      <button type="button" class="sound-toggle" data-audio="${key}Enabled" aria-pressed="true" aria-label="${label} · ${translation}">${icon(symbol)}</button>
+      <label for="${location}-${key}">${label}${zh(translation)}<span class="sr-only"> volume</span></label>
+      <input id="${location}-${key}" type="range" min="0" max="100" data-setting="${key}">
+    </div>`).join("")}
+    <label class="read-toggle"><span>Read equations aloud${zh("朗读算式")}</span><input type="checkbox" data-setting="read"></label>
+  </div>`;
+}
+
+$("setup-settings").innerHTML = choices("duration", "setup") + choices("pace", "setup")
+  + `<div class="setting-pair">${choices("difficulty", "setup")}${choices("language", "setup")}</div>` + soundSettings("setup");
+$("pause-settings").innerHTML = choices("pace", "pause") + soundSettings("pause");
+$("parade").innerHTML = [1, 3, 4].map(digit => buddy(digit)).join("");
+$("keypad").innerHTML = Array.from({length: 19}, (_, number) => `<button type="button" class="key" data-number="${number}">${number}</button>`).join("");
+const settingInputs = [...document.querySelectorAll("input[data-setting]")];
+const soundButtons = [...document.querySelectorAll("button[data-audio]")];
+const keys = [...$("keypad").children];
+
+function syncSettings() {
+  for (const input of settingInputs) {
+    const value = settings[input.dataset.setting];
+    if (input.type === "radio") input.checked = input.value === value;
+    if (input.type === "checkbox") input.checked = value;
+    if (input.type === "range") input.value = Math.round(value * 100);
+  }
+  for (const button of soundButtons) button.setAttribute("aria-pressed", settings[button.dataset.audio]);
+}
+
+function shuffled(items) {
+  for (let index = items.length - 1; index > 0; index--) {
+    const other = Math.floor(Math.random() * (index + 1));
+    [items[index], items[other]] = [items[other], items[index]];
+  }
+  return items;
+}
+
+class Deck {
+  constructor(maximum) {
+    this.pairs = [];
+    this.pool = [];
+    this.reviews = new Map();
+    this.last = null;
+    for (let a = 0; a <= 9; a++) {
+      for (let b = 0; b <= 9 && a + b <= maximum; b++) {
+        this.pairs.push({a, b, key: 10 * a + b});
+      }
+    }
+  }
+
+  revisit(pair, questionNumber) {
+    this.reviews.set(pair.key, {pair, due: questionNumber + 4});
+  }
+
+  refill() {
+    const present = new Set(this.pool.map(pair => pair.key));
+    const missing = this.pairs.filter(pair => !present.has(pair.key));
+    const smallFacts = shuffled(missing.filter(pair => Math.min(pair.a, pair.b) <= 1));
+    const otherFacts = shuffled(missing.filter(pair => Math.min(pair.a, pair.b) > 1));
+    // Distribute the zero and one facts across the deck with a random starting offset.
+    let offset = Math.random();
+    const share = smallFacts.length / missing.length;
+    while (smallFacts.length || otherFacts.length) {
+      offset += share;
+      if (!otherFacts.length || (smallFacts.length && offset >= 1)) {
+        this.pool.push(smallFacts.pop());
+        offset -= 1;
+      } else {
+        this.pool.push(otherFacts.pop());
+      }
+    }
+  }
+
+  next(number) {
+    const review = [...this.reviews.values()].find(({pair, due}) => due <= number && pair.key !== this.last);
+    let pair;
+    if (review) {
+      pair = review.pair;
+      this.reviews.delete(pair.key);
+    } else {
+      const available = candidate => candidate.key !== this.last && !this.reviews.has(candidate.key);
+      let index = this.pool.findIndex(available);
+      if (index < 0) {
+        this.refill();
+        index = this.pool.findIndex(available);
+      }
+      [pair] = this.pool.splice(index, 1);
+    }
+    this.last = pair.key;
+    return pair;
+  }
+}
+
+const mandarinNumbers = ["零", "一", "二", "三", "四", "五", "六", "七", "八", "九", "十", "十一", "十二", "十三", "十四", "十五", "十六", "十七", "十八"];
+const englishNumbers = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve", "thirteen", "fourteen", "fifteen", "sixteen", "seventeen", "eighteen"];
+const transcripts = {
+  zh: new Map([...mandarinNumbers.map((word, index) => [word, index]), ["〇", 0], ["两", 2], ["兩", 2], ["幺", 1], ["一十", 10], ...mandarinNumbers.slice(11).map((word, index) => ["一" + word, index + 11])]),
+  en: new Map([...englishNumbers.map((word, index) => [word, index]), ["oh", 0], ["won", 1], ["to", 2], ["too", 2], ["tree", 3], ["for", 4], ["fore", 4], ["ate", 8]]),
+};
+
+function parseAnswer(transcript, language) {
+  if (typeof transcript !== "string") return null;
+  const answer = transcript.normalize("NFKC").trim().toLowerCase().replace(/[.!?,;:。！？、，；…]+$/u, "").trimEnd();
+  if (/^(?:[0-9]|1[0-8])$/u.test(answer)) return Number(answer);
+  return transcripts[language].get(answer) ?? null;
+}
+
+// Pitches are MIDI notes from the C major pentatonic scale.
+const cueMap = {
+  tap: [[72, 0, .065, .17, 67]],
+  poke: [[62, 0, .18, .21, 72]],
+  arrival: [[60, 0, .14, .18, 67], [62, .10, .15, .18, 69]],
+  micStart: [[67, 0, .085, .2], [72, .065, .105, .18]],
+  micStop: [[64, 0, .07, .16], [60, .055, .09, .13]],
+  echo: [[76, 0, .085, .14, 84]],
+  flip: [[67, 0, .18, .14, 81], [76, .07, .10, .13]],
+  correct: [[72, 0, .16, .20], [76, .09, .16, .18], [79, .18, .2, .18], [84, .29, .24, .15], [55, .17, .17, .12, 67]],
+  confetti: [[84, 0, .07, .10, 88], [81, .045, .08, .08, 76], [86, .10, .08, .09, 91]],
+  flight: [[64, 0, .25, .10, 84]],
+  land: [[88, 0, .22, .12], [91, .08, .20, .11]],
+  wrong: [[64, 0, .25, .18, 55], [60, .10, .16, .10, 67]],
+  poof: [[79, 0, .13, .10, 67]],
+  streak: [[72, 0, .17, .15], [74, .055, .18, .13], [76, .11, .19, .12], [79, .17, .21, .12], [81, .23, .23, .13]],
+  balloon: [[67, 0, .13, .16, 84]],
+  sticker: [[72, 0, .19, .15], [79, .10, .24, .15], [84, .20, .24, .15], [88, .28, .25, .09]],
+  finale: [[72, 0, .27, .19], [76, .14, .27, .17], [79, .30, .28, .17], [84, .49, .56, .16], [60, .49, .44, .11]],
+};
+const musicLine = [72, 76, 79, null, 81, 79, 76, null, 74, 76, 79, null, 76, 74, 72, null,
+  76, 79, 84, null, 81, 76, 79, null, 74, 76, 81, 79, 76, 74, 72, null];
+const musicBass = [48, 55, 57, 55, 48, 52, 50, 55];
+
+class GameAudio {
+  constructor() {
+    this.context = null;
+    this.effects = new Set();
+    this.musicWanted = false;
+    this.ducked = false;
+    this.capturing = false;
+    this.beat = 0;
+  }
+
+  async unlock() {
+    if (!this.context) {
+      const Context = window.AudioContext || window.webkitAudioContext;
+      if (!Context) return;
+      this.context = new Context();
+      this.music = this.context.createGain();
+      this.sfx = this.context.createGain();
+      this.filter = this.context.createBiquadFilter();
+      this.filter.type = "lowpass";
+      this.filter.frequency.value = 1850;
+      this.filter.connect(this.music).connect(this.context.destination);
+      this.sfx.connect(this.context.destination);
+      this.music.gain.value = 0;
+      this.sfx.gain.value = 0;
+      this.update();
+    }
+    if (this.context.state !== "running") await this.context.resume();
+  }
+
+  ramp(gain, value, seconds) {
+    const now = this.context.currentTime;
+    if (typeof gain.cancelAndHoldAtTime === "function") gain.cancelAndHoldAtTime(now);
+    else {
+      const current = gain.value;
+      gain.cancelScheduledValues(now);
+      gain.setValueAtTime(current, now);
+    }
+    gain.linearRampToValueAtTime(value, now + seconds);
+  }
+
+  update(fade = .06) {
+    if (!this.context) return;
+    this.ramp(this.music.gain, this.musicWanted && settings.musicEnabled && !this.ducked ? settings.music : 0, fade);
+    this.ramp(this.sfx.gain, settings.sfxEnabled && !this.capturing ? settings.sfx : 0, .035);
+  }
+
+  duck(active) {
+    if (this.ducked === active) return;
+    this.ducked = active;
+    this.update(active ? .15 : .4);
+  }
+
+  capture(active) {
+    if (this.capturing === active) return;
+    this.capturing = active;
+    if (active) this.cutEffects();
+    this.update(this.ducked ? .01 : .4);
+  }
+
+  notes(notes, output, time, scale = 1, effect = false) {
+    const context = this.context;
+    if (!context || context.state !== "running") return;
+    for (const [pitch, delay, duration, volume, endPitch] of notes) {
+      const oscillator = context.createOscillator();
+      const envelope = context.createGain();
+      const start = time + delay * scale;
+      const end = start + duration * scale;
+      oscillator.type = pitch < 72 ? "sine" : "triangle";
+      oscillator.frequency.setValueAtTime(440 * 2 ** ((pitch - 69) / 12), start);
+      if (endPitch) oscillator.frequency.exponentialRampToValueAtTime(440 * 2 ** ((endPitch - 69) / 12), end);
+      envelope.gain.setValueAtTime(.0001, start);
+      envelope.gain.exponentialRampToValueAtTime(volume, start + .009);
+      envelope.gain.exponentialRampToValueAtTime(.0001, end);
+      oscillator.connect(envelope).connect(output);
+      if (effect) this.effects.add(oscillator);
+      oscillator.onended = () => {
+        this.effects.delete(oscillator);
+        oscillator.disconnect();
+        envelope.disconnect();
+      };
+      oscillator.start(start);
+      oscillator.stop(end + .01);
+    }
+  }
+
+  cue(name, scale = 1) {
+    if (this.capturing || !settings.sfxEnabled || !this.context) return;
+    this.notes(cueMap[name], this.sfx, this.context.currentTime, scale, true);
+  }
+
+  count(index) {
+    if (this.capturing || !settings.sfxEnabled || !this.context) return;
+    const pitches = [72, 74, 76, 79, 81, 84, 86, 88, 91, 93];
+    this.notes([[pitches[index % pitches.length], 0, .14, .16]], this.sfx, this.context.currentTime, 1, true);
+  }
+
+  cutEffects() {
+    if (!this.context) return;
+    for (const oscillator of this.effects) oscillator.stop(this.context.currentTime);
+    this.effects.clear();
+  }
+
+  playMusic(active) {
+    this.musicWanted = active;
+    this.update(.35);
+    if (active && !this.musicTimer && this.context) {
+      this.nextBeat = this.context.currentTime + .04;
+      this.musicTimer = setInterval(() => this.queueMusic(), 90);
+      this.queueMusic();
+    } else if (!active && this.musicTimer) {
+      clearInterval(this.musicTimer);
+      this.musicTimer = null;
+    }
+  }
+
+  queueMusic() {
+    if (this.context.state !== "running") return;
+    const now = this.context.currentTime;
+    if (this.nextBeat < now - .15) this.nextBeat = now + .015;
+    while (this.nextBeat < now + .18) {
+      const pitch = musicLine[this.beat % musicLine.length];
+      if (pitch !== null) this.notes([[pitch, 0, .51, .27]], this.filter, this.nextBeat);
+      if (this.beat % 4 === 0) {
+        const bass = musicBass[Math.floor(this.beat / 4) % musicBass.length];
+        this.notes([[bass, 0, .65, .2], [bass + 12, .07, .51, .08]], this.filter, this.nextBeat);
+      }
+      this.beat++;
+      this.nextBeat += 60 / 90;
+    }
+  }
+}
+
+const audio = new GameAudio();
+function unlockAudio() {
+  return audio.unlock().catch(() => { /* Visual feedback remains available. */ });
+}
+
+function playUiTap() {
+  if (audio.context?.state === "running") audio.cue("tap");
+  else if (settings.sfxEnabled) unlockAudio().then(() => audio.cue("tap"));
+}
+
+const message = {
+  ready: pairText("Say or pick the answer!", "说出或选出答案！"),
+  retry: pairText("Say the number again or choose it below.", "再说一次，或在下面选一个数字。"),
+  almost: pairText("Almost! Let's count!", "差一点点，数一数！"),
+  range: pairText("Choose a number from 0 to 18.", "请选择 0 到 18 之间的数字。"),
+  keypad: pairText("Choose a number below or type your answer.", "在下面选一个数字，也可以用键盘输入。"),
+  listening: pairText("Listening…", "正在听…"),
+  starting: pairText("Getting the microphone ready…", "正在准备麦克风…"),
+  recognizing: pairText("Checking what you said…", "正在识别你说的数字…"),
+  testRetry: pairText("Try saying one number from 0 to 18.", "请试着说出一个 0 到 18 的数字。"),
+};
+const voiceStateText = {
+  loading: pairText("Checking Voice", "正在检查语音"),
+  ready: pairText("Local Voice Ready", "本地语音已就绪"),
+  unavailable: pairText("Use Keypad", "请使用键盘"),
+};
+const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+let screen = "setup";
+let game = null;
+let modal = null;
+let voiceState = "loading";
+let micProblem = null;
+let voicePoll = null;
+let statusRequest = null;
+let voice = null;
+let reading = null;
+
+function switchScreen(next) {
+  screen = next;
+  $("setup").hidden = next !== "setup";
+  $("game").hidden = next !== "game";
+  $("summary-screen").hidden = next !== "summary";
+}
+
+function schedule(key, delay, run) {
+  game.tasks.set(key, {at: game.elapsed + delay, run});
+}
+
+function cancelTask(key) {
+  game?.tasks.delete(key);
+}
+
+function tick() {
+  if (!game || modal) return;
+  const now = performance.now();
+  const current = game;
+  current.elapsed += now - current.anchor;
+  current.anchor = now;
+  if (!current.wrapping && current.elapsed >= current.duration) beginWrap();
+  if (current.wrapping && !current.deadline && current.elapsed >= current.duration + 15000) expireGrace();
+  if (game !== current) return;
+  while (game === current && !modal) {
+    const due = [...current.tasks.entries()]
+      .filter(([, task]) => task.at <= current.elapsed)
+      .sort(([, a], [, b]) => a.at - b.at)[0];
+    if (!due) break;
+    current.tasks.delete(due[0]);
+    due[1].run();
+  }
+  if (game === current) renderClock();
+}
+
+function frame() {
+  tick();
+  requestAnimationFrame(frame);
+}
+
+function renderClock() {
+  const finite = Number.isFinite(game.duration);
+  $("timer-track").hidden = !finite;
+  if (!finite) {
+    setText("timer-value", "∞");
+    return;
+  }
+  const remaining = Math.max(0, game.duration - game.elapsed);
+  const seconds = Math.ceil(remaining / 1000);
+  const percent = `${100 * Math.min(1, game.elapsed / game.duration)}%`;
+  $("timer-fill").style.width = percent;
+  $("timer-sun").style.left = percent;
+  setText("timer-value", `${String(Math.floor(seconds / 60)).padStart(2, "0")}:${String(seconds % 60).padStart(2, "0")}`);
+  document.body.classList.toggle("afternoon", remaining <= 120000);
+}
+
+function beginWrap() {
+  game.wrapping = true;
+  setText("question-label", pairText("Last question", "最后一题"));
+  setText("question-announcement", pairText("Last question. You can answer, see the answer, or finish.", "最后一题。你可以作答、看答案或结束。"));
+  renderControls();
+}
+
+function expireGrace() {
+  game.deadline = true;
+  const active = voice && voice.owner === game.question && ["listening", "recognizing"].includes(voice.phase);
+  if (!active) {
+    cancelVoice();
+    if (game.phase === "open") reveal();
+  }
+  renderControls();
+}
+
+function startSession() {
+  cancelVoice();
+  stopReading();
+  closeDialog(false);
+  audio.cutEffects();
+  const session = {
+    duration: settings.duration === "unlimited" ? Infinity : Number(settings.duration) * 60000,
+    deck: new Deck(settings.difficulty === "seedling" ? 10 : 18),
+    elapsed: 0, anchor: performance.now(), number: 0, stars: 0, displayedStars: 0, streak: 0, best: 0,
+    solved: 0, revealed: 0, stickers: [], tasks: new Map(), wrapping: false, deadline: false,
+  };
+  game = session;
+  $("reward-area").replaceChildren();
+  $("sky-rainbow").classList.remove("bloom");
+  switchScreen("game");
+  renderScore();
+  renderClock();
+  const audioReady = unlockAudio();
+  newQuestion();
+  audio.playMusic(true);
+  audioReady.then(() => {
+    if (game === session && !modal && game.number === 1 && game.phase === "open") {
+      if (game.elapsed < 900 && !reading && !voice) audio.cue("arrival", game.question.pace.scale);
+    }
+  });
+  $("question").focus({preventScroll: true});
+}
+
+function newQuestion() {
+  if (!game || game.wrapping || game.elapsed >= game.duration) {
+    if (game) endSession();
+    return;
+  }
+  game.tasks.clear();
+  const pair = game.deck.next(++game.number);
+  const question = {...pair, sum: pair.a + pair.b, wrong: 0, pace: pace[settings.pace]};
+  game.question = question;
+  game.phase = "open";
+  game.typed = "";
+  game.hintWaiting = false;
+  game.counting = false;
+  game.result = null;
+  $("game").style.setProperty("--speed", question.pace.scale);
+  $("left-buddy").innerHTML = buddy(pair.a);
+  $("right-buddy").innerHTML = buddy(pair.b);
+  $("left-tokens").innerHTML = tokens(pair.a);
+  $("right-tokens").innerHTML = tokens(pair.b);
+  game.tiles = [...$("game").querySelectorAll(".token, .zero-token")];
+  $("voice-echo").hidden = true;
+  $("celebration").replaceChildren();
+  $("jar").classList.remove("jar-land");
+  const label = pairText(`Question ${game.number}`, `第 ${game.number} 题`);
+  setText("question-label", label);
+  setText("question-announcement", pairText(`${pair.a} plus ${pair.b} equals what?`, `${pair.a} 加 ${pair.b} 等于几？`));
+  showFeedback(message.ready);
+  renderAnswer();
+  renderControls();
+  const card = $("question");
+  card.classList.remove("arrival");
+  void card.offsetWidth;
+  card.classList.add("arrival");
+  schedule("hint", question.pace.hint, () => {
+    game.hintWaiting = true;
+    maybeHint();
+  });
+  if (game.number === 1) game.anchor = performance.now();
+  if (!readQuestion(question) && game.number > 1) audio.cue("arrival", question.pace.scale);
+}
+
+function renderScore() {
+  setText("stars", String(game.displayedStars));
+  setText("streak-count", String(game.streak));
+  $("streak").classList.toggle("aura", game.streak >= 5);
+}
+
+function showFeedback(text, tone = "") {
+  $("feedback").className = `feedback ${tone}`;
+  setText("feedback", text);
+}
+
+function renderEquationText() {
+  const {a, b} = game.question;
+  const right = game.result ?? (game.typed || "?");
+  const count = game.counting ? pairText(`Counting ${a} and ${b} blocks`, `数一数 ${a} 和 ${b} 个方块`) : "";
+  setText("equation-text", count ? `${a} + ${b} = ${right} · ${count}` : `${a} + ${b} = ${right}`);
+}
+
+function renderAnswer() {
+  $("game").dataset.phase = game.phase;
+  const box = $("answer");
+  box.classList.toggle("ghost", game.phase === "wrong");
+  if (game.result === null) {
+    const value = game.typed || "?";
+    box.innerHTML = `<span class="question-mark${game.typed ? " typed-mark" : ""}">${value}</span>`;
+  } else {
+    box.innerHTML = [...String(game.result)].map(digit => buddy(Number(digit), "result-digit")).join("");
+  }
+  renderEquationText();
+}
+
+function renderControls() {
+  if (!game) return;
+  const open = game.phase === "open" && !game.deadline && !modal;
+  for (const key of keys) key.setAttribute("aria-disabled", !open);
+  const offer = (game.phase === "open" && game.question?.wrong >= 3) || (game.wrapping && ["open", "wrong"].includes(game.phase));
+  const showMe = $("show-me");
+  const finish = $("finish");
+  if ((!offer && document.activeElement === showMe) || (!offer && document.activeElement === finish)) {
+    if (!modal) $("question").focus({preventScroll: true});
+  }
+  showMe.hidden = !offer;
+  finish.hidden = !offer || !game.wrapping;
+  renderVoice();
+}
+
+function stopCounting() {
+  if (!game) return;
+  cancelTask("count");
+  if (!game.counting) return;
+  game.counting = false;
+  game.tiles.forEach(tile => tile.classList.remove("active", "counted"));
+  renderEquationText();
+  audio.cutEffects();
+}
+
+function startCounting({revealAll = false} = {}) {
+  stopCounting();
+  game.counting = true;
+  renderEquationText();
+  const tiles = game.tiles;
+  const interval = revealAll ? Math.min(210, game.question.pace.feedback / (tiles.length + 1)) : 190;
+  if (revealAll) tiles.forEach(tile => tile.classList.add("counted"));
+  let index = 0;
+  const step = () => {
+    tiles[index - 1]?.classList.remove("active");
+    const tile = tiles[index];
+    if (!tile) {
+      if (!revealAll) {
+        game.counting = false;
+        tiles.forEach(block => block.classList.remove("counted"));
+        renderEquationText();
+      }
+      return;
+    }
+    tile.classList.add("active", "counted");
+    if (tile.classList.contains("token")) audio.count(index);
+    index++;
+    schedule("count", interval, step);
+  };
+  step();
+}
+
+function maybeHint() {
+  if (!game || modal || game.deadline || game.phase !== "open" || !game.hintWaiting || voice || reading) return;
+  game.hintWaiting = false;
+  startCounting();
+}
+
+function closeQuestion(needsReview) {
+  if (needsReview) game.deck.revisit(game.question, game.number);
+}
+
+function addStars(earned) {
+  const before = game.stars;
+  const beforeLifetime = rewards.stars;
+  game.stars += earned;
+  rewards.stars += earned;
+  const milestones = Math.floor(game.stars / 5) - Math.floor(before / 5);
+  const unlocks = Math.floor(rewards.stars / 10) - Math.floor(beforeLifetime / 10);
+  let unlocked = 0;
+  for (const [id] of catalog) {
+    if (unlocked >= unlocks) break;
+    if (rewards.unlocked.includes(id)) continue;
+    rewards.unlocked.push(id);
+    game.stickers.push(id);
+    unlocked++;
+  }
+  writeStorage(REWARDS_KEY, rewards);
+  return {milestones, unlocked};
+}
+
+function addBalloons(count) {
+  const area = $("reward-area");
+  const balloonColours = ["#f48d9e", "#87c8e7", "#ebbd5d"];
+  for (let index = 0; index < count * 3; index++) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.setAttribute("aria-label", "Pop celebration balloon · 戳破庆祝气球");
+    button.style.setProperty("--balloon", balloonColours[index % balloonColours.length]);
+    button.innerHTML = '<svg aria-hidden="true"><use href="#i-balloon"/></svg>';
+    button.addEventListener("click", () => {
+      audio.cue("balloon");
+      const next = button.nextElementSibling || button.previousElementSibling || $("question");
+      button.remove();
+      next.focus({preventScroll: true});
+    });
+    area.append(button);
+  }
+  while (area.children.length > 9) area.firstElementChild.remove();
+}
+
+function animateCelebration(earned) {
+  if (reducedMotion.matches) return;
+  const layer = $("celebration");
+  const box = $("answer").getBoundingClientRect();
+  const bounds = layer.getBoundingClientRect();
+  const jar = $("jar-icon").getBoundingClientRect();
+  const startX = box.left + box.width / 2 - bounds.left - 13;
+  const startY = box.top + box.height / 2 - bounds.top - 13;
+  const endX = jar.left + jar.width / 2 - bounds.left - 13;
+  const endY = jar.top + jar.height / 2 - bounds.top - 13;
+  const burstColours = ["#ffb75d", "#ef799c", "#91d79f", "#83bcf0", "#b98bdf"];
+  const confetti = Array.from({length: 30}, (_, index) => {
+    const angle = index / 30 * Math.PI * 2;
+    const distance = 86 + Math.random() * 137;
+    const dx = Math.cos(angle) * distance;
+    const dy = Math.sin(angle) * distance;
+    const shape = index % 3 === 0 ? '<circle cx="8" cy="8" r="4"/>' : index % 3 === 1 ? '<rect x="4" y="3" width="8" height="10" rx="2"/>' : '<path d="m8 1 2.1 4.8 5.1.5-3.8 3.4 1.1 5.2-4.5-2.7-4.5 2.7 1.1-5.2L.8 6.3l5.1-.5Z"/>';
+    return `<svg class="confetti" viewBox="0 0 16 16" fill="${burstColours[index % burstColours.length]}" style="left:${startX}px;--burst-top:${startY}px;--mid-x:${dx * .59}px;--mid-y:${dy * .65 - 53}px;--dx:${dx}px;--dy:${dy + 112}px;--turn:${index % 2 ? "-" : ""}${160 + index * 12}deg">${shape}</svg>`;
+  }).join("");
+  const stars = Array.from({length: earned}, (_, index) => {
+    const top = Math.min(startY, endY) - 42 - 26 * index;
+    return `<svg class="flight" viewBox="0 0 30 30" style="--x0:${startX + 11 * index}px;--y0:${startY}px;--x1:${(startX + endX) / 2}px;--y1:${top}px;--x2:${endX}px;--y2:${endY}px"><use href="#i-star" width="30" height="30"/></svg>`;
+  }).join("");
+  layer.innerHTML = confetti + stars;
+}
+
+function nextOrSummary() {
+  if (game.wrapping || game.elapsed >= game.duration) endSession();
+  else newQuestion();
+}
+
+function reveal() {
+  if (!game || modal || !["open", "wrong"].includes(game.phase)) return;
+  cancelVoice();
+  stopReading();
+  stopCounting();
+  game.tasks.clear();
+  audio.cutEffects();
+  game.hintWaiting = false;
+  game.phase = "reveal";
+  game.typed = "";
+  game.result = game.question.sum;
+  game.revealed++;
+  game.streak = 0;
+  closeQuestion(true);
+  renderScore();
+  $("voice-echo").hidden = true;
+  renderAnswer();
+  renderControls();
+  showFeedback(pairText(`The answer is ${game.result}. Let's count!`, `答案是 ${game.result}。一起数一数！`), "good");
+  audio.cue("flip", game.question.pace.scale);
+  startCounting({revealAll: true});
+  schedule("feedback", game.question.pace.feedback, nextOrSummary);
+}
+
+function submit(number, attempt = null, transcript = null) {
+  if (!game || modal || game.phase !== "open" || (game.deadline && !attempt)) return;
+  if (attempt && attempt.owner !== game.question) return;
+  const question = game.question;
+  const correct = number === question.sum;
+  // Lock the question before side effects so only one submission can commit.
+  game.phase = correct ? "correct" : "wrong";
+  cancelVoice();
+  stopReading();
+  stopCounting();
+  game.tasks.clear();
+  audio.cutEffects();
+  game.hintWaiting = false;
+  game.typed = "";
+  game.result = number;
+  if (attempt) {
+    const spoken = String(number);
+    const display = attempt.language === "zh" && !/^[0-9]/u.test(transcript.normalize("NFKC").trim()) ? mandarinNumbers[number] : spoken;
+    setText("voice-echo", pairText(`“${display}”`, "听到了"));
+    $("voice-echo").hidden = false;
+    audio.cue("echo", correct ? question.pace.scale : 1);
+  }
+  renderAnswer();
+  renderControls();
+
+  if (!correct) {
+    question.wrong++;
+    game.streak = 0;
+    renderScore();
+    showFeedback(pairText(`You picked ${number}.`, `你选了 ${number}。`), "try");
+    schedule("wobble", 200, () => audio.cue("wrong"));
+    schedule("feedback", 600, () => {
+      $("voice-echo").hidden = true;
+      game.phase = "open";
+      game.result = null;
+      if (game.deadline) {
+        reveal();
+        return;
+      }
+      renderAnswer();
+      renderControls();
+      showFeedback(message.almost, "try");
+      audio.cue("poof");
+      startCounting();
+    });
+    return;
+  }
+
+  game.solved++;
+  const firstTry = question.wrong === 0;
+  const earned = firstTry ? 2 : 1;
+  if (firstTry) {
+    game.streak++;
+    game.best = Math.max(game.best, game.streak);
+  }
+  closeQuestion(!firstTry);
+  const {milestones, unlocked} = addStars(earned);
+  const scale = question.pace.scale;
+  renderScore();
+  const praise = pairText(`Awesome! ${question.a} + ${question.b} = ${number}. +${earned} ${earned === 1 ? "star" : "stars"}!`, `太棒了！获得 ${earned} 颗星星！`);
+  const stickerPraise = unlocked ? " " + pairText("New sticker!", "新贴纸！") : "";
+  showFeedback(praise + stickerPraise, "good");
+  if (reducedMotion.matches) {
+    game.displayedStars = game.stars;
+    renderScore();
+  }
+  animateCelebration(earned);
+  audio.cue("flip", scale);
+  audio.cue("correct", scale);
+  schedule("confetti", 200 * scale, () => audio.cue("confetti", scale));
+  schedule("flight", 500 * scale, () => audio.cue("flight", scale));
+  if (game.streak === 3 || game.streak === 5) {
+    schedule("streak", 400 * scale, () => {
+      if (game.streak === 3) {
+        const rainbow = $("sky-rainbow");
+        rainbow.style.setProperty("--speed", scale);
+        rainbow.classList.remove("bloom");
+        void rainbow.getBoundingClientRect();
+        rainbow.classList.add("bloom");
+      }
+      audio.cue("streak", scale);
+    });
+  }
+  schedule("land", 1200 * scale, () => {
+    $("celebration").querySelectorAll(".flight").forEach(flight => flight.remove());
+    game.displayedStars = game.stars;
+    renderScore();
+    $("jar").classList.add("jar-land");
+    audio.cue("land", scale);
+    if (milestones) addBalloons(milestones);
+    if (unlocked) audio.cue("sticker", scale);
+  });
+  schedule("feedback", question.pace.feedback, nextOrSummary);
+}
+
+function endSession() {
+  if (!game) return;
+  const summary = game;
+  closeDialog(false);
+  cancelVoice();
+  stopReading();
+  game = null;
+  audio.cutEffects();
+  audio.playMusic(false);
+  audio.cue("finale");
+  document.body.classList.remove("afternoon");
+  const entries = catalog.filter(([id]) => summary.stickers.includes(id));
+  setText("summary-solved", String(summary.solved));
+  setText("summary-revealed", String(summary.revealed));
+  setText("summary-stars", String(summary.stars));
+  setText("summary-streak", String(summary.best));
+  setText("summary-sticker-count", pairText(`New stickers: ${entries.length}`, `新贴纸：${entries.length}`));
+  $("summary-stickers").innerHTML = entries.map(entry => sticker(entry)).join("");
+  $("summary-stickers").hidden = !entries.length;
+  switchScreen("summary");
+  $("summary-title").focus();
+}
+
+function returnToTitle() {
+  closeDialog(false);
+  cancelVoice();
+  stopReading();
+  game = null;
+  audio.cutEffects();
+  audio.playMusic(false);
+  document.body.classList.remove("afternoon");
+  setText("test-result", "");
+  switchScreen("setup");
+  refreshVoice();
+  $("play").focus();
+}
+
+function openDialog(kind) {
+  if (modal) return;
+  if (game) {
+    tick();
+    if (!game) return;
+  }
+  const dialog = $(kind === "pause" ? "pause-dialog" : "book-dialog");
+  modal = {dialog, focus: document.activeElement};
+  if (game) {
+    document.body.classList.add("paused");
+    cancelVoice();
+    stopReading();
+    audio.cutEffects();
+    renderControls();
+  } else {
+    if (voice) setText("test-result", "");
+    cancelVoice();
+  }
+  if (kind === "book") {
+    setText("book-total", pairText(`${rewards.stars} lifetime stars`, `累计 ${rewards.stars} 颗星星`));
+    $("stickers").innerHTML = catalog.map(entry => sticker(entry, !rewards.unlocked.includes(entry[0]))).join("");
+  }
+  dialog.showModal();
+  $(kind === "pause" ? "resume" : "close-book").focus();
+}
+
+function closeDialog(resume = true) {
+  if (!modal) return;
+  const {dialog, focus} = modal;
+  modal = null;
+  dialog.close();
+  document.body.classList.remove("paused");
+  if (resume && game) {
+    game.anchor = performance.now();
+    tick();
+    if (!game) return;
+    renderControls();
+    maybeHint();
+  }
+  if (resume && focus && focus.isConnected && !focus.hidden) focus.focus({preventScroll: true});
+}
+
+function renderVoice() {
+  const test = screen === "setup" && voice?.owner === $("setup") ? voice : null;
+  const status = micProblem ? "unavailable" : voiceState;
+  $("voice-status").dataset.state = status;
+  setText("voice-status", voiceStateText[status]);
+  const testAvailable = voiceState === "ready" && Boolean(navigator.mediaDevices?.getUserMedia);
+  $("test-mic").setAttribute("aria-disabled", !testAvailable && !test);
+  setText("test-mic", test ? pairText("Stop Test", "停止测试") : pairText("Test Mic", "测试麦克风"));
+  if (test) setText("test-result", voiceMessage(test.phase));
+  if (!game) return;
+  const run = voice?.owner === game.question ? voice : null;
+  const phase = run?.phase ?? "idle";
+  const mic = $("mic");
+  $("game").dataset.voice = phase;
+  mic.dataset.state = phase;
+  const canStart = game.phase === "open" && !game.deadline && !modal && testAvailable;
+  mic.setAttribute("aria-disabled", !(canStart || (run && phase !== "recognizing")));
+  mic.setAttribute("aria-pressed", Boolean(run && phase !== "recognizing"));
+  mic.setAttribute("aria-label", run && phase !== "recognizing"
+    ? pairText("Stop microphone", "停止录音")
+    : pairText("Use microphone", "使用麦克风"));
+  let label;
+  if (run) {
+    label = voiceMessage(phase);
+  } else if (status === "loading") {
+    label = voiceStateText.loading;
+  } else if (status !== "ready") {
+    label = voiceStateText.unavailable;
+  } else {
+    label = `<span>Tap to speak · 点击说话</span><span><kbd>Space</kbd> on the equation · 在算式上按空格键</span>`;
+  }
+  if ($("mic-label").innerHTML !== label) $("mic-label").innerHTML = label;
+}
+
+function voiceMessage(phase) {
+  if (phase === "listening") return message.listening;
+  if (phase === "recognizing") return message.recognizing;
+  return message.starting;
+}
+
+function refreshVoice() {
+  clearTimeout(voicePoll);
+  statusRequest?.abort();
+  if (!navigator.mediaDevices?.getUserMedia) {
+    voiceState = "unavailable";
+    renderVoice();
+    return;
+  }
+  voiceState = "loading";
+  renderVoice();
+  const language = settings.language;
+
+  async function check() {
+    const request = new AbortController();
+    statusRequest = request;
+    const timeout = setTimeout(() => request.abort(), 3000);
+    try {
+      const response = await fetch(`/asr/status?language=${language}`, {signal: request.signal, cache: "no-store"});
+      if (!response.ok) throw new Error("Voice status unavailable");
+      const {status} = await response.json();
+      if (statusRequest !== request || settings.language !== language) return;
+      voiceState = Object.hasOwn(voiceStateText, status) ? status : "unavailable";
+    } catch {
+      if (statusRequest !== request || settings.language !== language) return;
+      voiceState = "unavailable";
+    } finally {
+      clearTimeout(timeout);
+    }
+    renderVoice();
+    if (voiceState === "loading") voicePoll = setTimeout(check, 850);
+  }
+
+  check();
+}
+
+function syncDucking() {
+  audio.duck(Boolean(reading || (voice && ["preparing", "listening"].includes(voice.phase))));
+}
+
+function stopReading() {
+  if (!reading) return;
+  const attempt = reading;
+  reading = null;
+  clearTimeout(attempt.start);
+  clearTimeout(attempt.limit);
+  if (attempt.spoken) speechSynthesis.cancel();
+  syncDucking();
+}
+
+function readQuestion(question) {
+  if (!settings.read || !("speechSynthesis" in window) || !("SpeechSynthesisUtterance" in window)) return false;
+  const language = settings.language;
+  const voices = speechSynthesis.getVoices().filter(candidate => {
+    const tag = candidate.lang.toLowerCase().replaceAll("_", "-");
+    return candidate.localService && (language === "zh"
+      ? /^zh(?:$|-(?:cn|hans|tw|hant)(?:-|$))/u.test(tag)
+      : /^en(?:-|$)/u.test(tag));
+  });
+  const desired = language === "zh" ? "zh-cn" : "en-us";
+  const local = voices.find(candidate => candidate.lang.toLowerCase().replaceAll("_", "-") === desired) ?? voices[0];
+  if (!local) return false;
+  const words = language === "zh" ? mandarinNumbers : englishNumbers;
+  const phrase = language === "zh"
+    ? `${words[question.a]}加${words[question.b]}等于几？`
+    : `${words[question.a]} plus ${words[question.b]} equals what?`;
+  const attempt = {spoken: false, start: null, limit: null};
+  reading = attempt;
+  audio.cutEffects();
+  syncDucking();
+  attempt.start = setTimeout(() => {
+    tick();
+    if (reading !== attempt || !game || game.question !== question || modal) return;
+    const utterance = new SpeechSynthesisUtterance(phrase);
+    utterance.voice = local;
+    utterance.lang = local.lang;
+    utterance.rate = .84;
+    const done = () => {
+      if (reading !== attempt) return;
+      reading = null;
+      clearTimeout(attempt.limit);
+      syncDucking();
+      maybeHint();
+    };
+    utterance.onend = done;
+    utterance.onerror = done;
+    attempt.spoken = true;
+    attempt.limit = setTimeout(() => {
+      if (reading === attempt) {
+        stopReading();
+        maybeHint();
+      }
+    }, 6000);
+    try { speechSynthesis.speak(utterance); }
+    catch { done(); }
+  }, 155);
+  return true;
+}
+
+const workletSource = `
+class NumberBuddiesRecorder extends AudioWorkletProcessor {
+  constructor() {
+    super();
+    this.buffer = new Float32Array(1024);
+    this.index = 0;
+  }
+
+  process(inputs) {
+    const channels = inputs[0];
+    if (!channels?.length) return true;
+    for (let frame = 0; frame < channels[0].length; frame++) {
+      let mono = 0;
+      for (const channel of channels) mono += channel[frame];
+      this.buffer[this.index++] = mono / channels.length;
+      if (this.index === this.buffer.length) {
+        this.port.postMessage(this.buffer, [this.buffer.buffer]);
+        this.buffer = new Float32Array(1024);
+        this.index = 0;
+      }
+    }
+    return true;
+  }
+}
+registerProcessor("number-buddies-recorder", NumberBuddiesRecorder);
+`;
+
+let workletReady = null;
+
+function loadWorklet(context) {
+  if (!workletReady) {
+    const url = URL.createObjectURL(new Blob([workletSource], {type: "text/javascript"}));
+    workletReady = context.audioWorklet.addModule(url).catch(error => {
+      workletReady = null;
+      throw error;
+    }).finally(() => URL.revokeObjectURL(url));
+  }
+  return workletReady;
+}
+
+function detachCapture(attempt) {
+  clearTimeout(attempt.limit);
+  if (attempt.recorder) attempt.recorder.port.onmessage = null;
+  attempt.source?.disconnect();
+  attempt.recorder?.disconnect();
+  attempt.monitor?.disconnect();
+  attempt.stream?.getTracks().forEach(track => track.stop());
+  attempt.stream = null;
+  audio.capture(false);
+}
+
+function cancelVoice() {
+  if (!voice) return;
+  const attempt = voice;
+  voice = null;
+  clearTimeout(attempt.permissionLimit);
+  clearTimeout(attempt.prepare);
+  clearTimeout(attempt.requestLimit);
+  attempt.request?.abort();
+  detachCapture(attempt);
+  syncDucking();
+  renderVoice();
+}
+
+function isVoiceCurrent(attempt) {
+  if (voice !== attempt || modal) return false;
+  return screen === "setup"
+    ? attempt.owner === $("setup")
+    : game?.phase === "open" && attempt.owner === game.question;
+}
+
+function finishVoice(attempt, number = null, transcript = "") {
+  tick();
+  if (!isVoiceCurrent(attempt)) return;
+  const wasTest = attempt.owner === $("setup");
+  cancelVoice();
+  if (wasTest) {
+    setText("test-result", number === null ? message.testRetry : pairText(`Heard ${number}!`, `听到了 ${number}！`));
+  } else if (number !== null) {
+    submit(number, attempt, transcript);
+  } else if (game.deadline) {
+    reveal();
+  } else {
+    showFeedback(message.retry);
+    maybeHint();
+  }
+}
+
+function beginVoice(owner) {
+  if (voiceState !== "ready" || !navigator.mediaDevices?.getUserMedia) return;
+  const attempt = {
+    owner, language: settings.language, phase: "preparing", chunks: [], frames: 0,
+    voicedFrames: 0, lastSpeech: 0, ambient: .002, rate: 0,
+  };
+  voice = attempt;
+  attempt.permissionLimit = setTimeout(() => finishVoice(attempt), 15000);
+  stopReading();
+  stopCounting();
+  audio.cutEffects();
+  syncDucking();
+  renderVoice();
+  const contextReady = unlockAudio();
+  // Request permission during the button or keyboard gesture, before any asynchronous work.
+  navigator.mediaDevices.getUserMedia({audio: {
+    channelCount: {ideal: 1}, echoCancellation: true, noiseSuppression: true, autoGainControl: true,
+  }}).then(async stream => {
+    if (!isVoiceCurrent(attempt)) {
+      stream.getTracks().forEach(track => track.stop());
+      return;
+    }
+    attempt.stream = stream;
+    await contextReady;
+    if (!isVoiceCurrent(attempt)) return;
+    const context = audio.context;
+    if (!context?.audioWorklet || !("AudioWorkletNode" in window)) throw new Error("Local audio capture unavailable");
+    await loadWorklet(context);
+    if (!isVoiceCurrent(attempt)) return;
+    if (!stream.getAudioTracks().some(track => track.readyState === "live")) throw new Error("Microphone disconnected");
+    micProblem = null;
+    audio.cue("micStart");
+    attempt.prepare = setTimeout(() => startCapture(attempt), 185);
+  }).catch(error => {
+    if (!isVoiceCurrent(attempt)) return;
+    micProblem = ["NotAllowedError", "SecurityError"].includes(error.name)
+      ? pairText("Microphone permission was denied. You can still play with the keypad.", "麦克风权限未开启。你仍可使用数字键盘。")
+      : pairText("Microphone unavailable. You can still play with the keypad.", "麦克风不可用。你仍可使用数字键盘。");
+    cancelVoice();
+    if (owner === $("setup")) setText("test-result", micProblem);
+    else {
+      showFeedback(micProblem);
+      maybeHint();
+    }
+  });
+}
+
+function startCapture(attempt) {
+  tick();
+  if (!isVoiceCurrent(attempt)) return;
+  clearTimeout(attempt.permissionLimit);
+  const context = audio.context;
+  try {
+    attempt.rate = context.sampleRate;
+    attempt.maxFrames = Math.floor(attempt.rate * 5);
+    attempt.source = context.createMediaStreamSource(attempt.stream);
+    attempt.recorder = new AudioWorkletNode(context, "number-buddies-recorder", {numberOfInputs: 1, numberOfOutputs: 1, outputChannelCount: [1]});
+    attempt.monitor = context.createGain();
+    attempt.monitor.gain.value = 0;
+    attempt.recorder.port.onmessage = event => receiveAudio(attempt, event.data);
+    attempt.recorder.onprocessorerror = () => finishVoice(attempt);
+    attempt.source.connect(attempt.recorder).connect(attempt.monitor).connect(context.destination);
+    attempt.stream.getAudioTracks().forEach(track => track.addEventListener("ended", () => stopRecording(attempt), {once: true}));
+  } catch {
+    finishVoice(attempt);
+    return;
+  }
+  attempt.phase = "listening";
+  audio.capture(true);
+  attempt.limit = setTimeout(() => stopRecording(attempt), 5000);
+  renderVoice();
+}
+
+function receiveAudio(attempt, chunk) {
+  if (!isVoiceCurrent(attempt) || attempt.phase !== "listening") return;
+  const available = attempt.maxFrames - attempt.frames;
+  const part = chunk.length <= available ? chunk : chunk.subarray(0, available);
+  if (!part.length) return;
+  attempt.chunks.push(part);
+  attempt.frames += part.length;
+  let mean = 0;
+  let square = 0;
+  for (const sample of part) {
+    mean += sample;
+    square += sample * sample;
+  }
+  const rms = Math.sqrt(Math.max(0, square / part.length - (mean / part.length) ** 2));
+  const threshold = clamp(attempt.ambient * 3, .006, .027);
+  if (rms >= threshold) {
+    attempt.voicedFrames += part.length;
+    attempt.lastSpeech = attempt.frames;
+  } else if (!attempt.voicedFrames) {
+    attempt.ambient = .86 * attempt.ambient + .14 * rms;
+  }
+  const speechStarted = attempt.voicedFrames >= attempt.rate * .035;
+  if (attempt.frames >= attempt.maxFrames || (speechStarted && attempt.frames - attempt.lastSpeech >= attempt.rate * .6)) {
+    stopRecording(attempt);
+  }
+}
+
+function makeWav(attempt) {
+  const samples = new Float32Array(attempt.frames);
+  let offset = 0;
+  for (const chunk of attempt.chunks) {
+    samples.set(chunk, offset);
+    offset += chunk.length;
+  }
+  const outputRate = 16000;
+  const ratio = attempt.rate / outputRate;
+  const length = Math.min(outputRate * 5, Math.floor(samples.length / ratio));
+  const buffer = new ArrayBuffer(44 + length * 2);
+  const view = new DataView(buffer);
+  const tag = (position, text) => [...text].forEach((letter, index) => view.setUint8(position + index, letter.charCodeAt(0)));
+  tag(0, "RIFF");
+  view.setUint32(4, 36 + length * 2, true);
+  tag(8, "WAVEfmt ");
+  view.setUint32(16, 16, true);
+  view.setUint16(20, 1, true);
+  view.setUint16(22, 1, true);
+  view.setUint32(24, outputRate, true);
+  view.setUint32(28, outputRate * 2, true);
+  view.setUint16(32, 2, true);
+  view.setUint16(34, 16, true);
+  tag(36, "data");
+  view.setUint32(40, length * 2, true);
+  for (let index = 0; index < length; index++) {
+    // Integrate across each destination sample to limit aliasing when reducing the rate.
+    const begin = index * ratio;
+    const end = (index + 1) * ratio;
+    let sum = 0;
+    for (let source = Math.floor(begin); source < end && source < samples.length; source++) {
+      const weight = Math.min(end, source + 1) - Math.max(begin, source);
+      sum += samples[source] * weight;
+    }
+    const sample = clamp(sum / ratio, -1, 1);
+    view.setInt16(44 + index * 2, Math.round(sample * (sample < 0 ? 32768 : 32767)), true);
+  }
+  return buffer;
+}
+
+async function stopRecording(attempt) {
+  tick();
+  if (!isVoiceCurrent(attempt) || attempt.phase !== "listening") return;
+  attempt.phase = "recognizing";
+  detachCapture(attempt);
+  syncDucking();
+  audio.cue("micStop");
+  renderVoice();
+  if (attempt.voicedFrames < attempt.rate * .035) {
+    finishVoice(attempt);
+    return;
+  }
+  const body = makeWav(attempt);
+  attempt.chunks = [];
+  const controller = new AbortController();
+  attempt.request = controller;
+  attempt.requestLimit = setTimeout(() => controller.abort(), 3000);
+  let transcript = "";
+  try {
+    const response = await fetch(`/asr?language=${attempt.language}`, {
+      method: "POST", headers: {"Content-Type": "audio/wav"}, body, signal: controller.signal,
+    });
+    if (response.ok) ({text: transcript} = await response.json());
+  } catch {
+    // A timed-out or canceled request has no score effect.
+  } finally {
+    clearTimeout(attempt.requestLimit);
+  }
+  finishVoice(attempt, parseAnswer(transcript, attempt.language), transcript);
+}
+
+function pressMic(owner) {
+  tick();
+  if (voice?.owner === owner) {
+    if (voice.phase === "listening") stopRecording(voice);
+    else if (voice.phase === "preparing") {
+      cancelVoice();
+      if (owner === $("setup")) setText("test-result", "");
+      else maybeHint();
+    }
+    return;
+  }
+  if (modal) return;
+  if (owner === $("setup") ? screen !== "setup" : (!game || owner !== game.question || game.phase !== "open" || game.deadline)) return;
+  beginVoice(owner);
+}
+
+function changeSetting(input) {
+  const key = input.dataset.setting;
+  if (input.type === "radio" && !input.checked) return;
+  const value = input.type === "range" ? Number(input.value) / 100
+    : input.type === "checkbox" ? input.checked : input.value;
+  if (settings[key] === value) return;
+  settings[key] = value;
+  writeStorage(SETTINGS_KEY, settings);
+  syncSettings();
+  audio.update();
+  if (input.type !== "range") playUiTap();
+  if (key === "language") {
+    cancelVoice();
+    setText("test-result", "");
+    refreshVoice();
+  }
+  if (key === "read" && !value) {
+    stopReading();
+    maybeHint();
+  }
+}
+
+for (const input of settingInputs) {
+  input.addEventListener(input.type === "range" ? "input" : "change", () => changeSetting(input));
+}
+for (const button of soundButtons) {
+  button.addEventListener("click", () => {
+    const key = button.dataset.audio;
+    settings[key] = !settings[key];
+    writeStorage(SETTINGS_KEY, settings);
+    syncSettings();
+    audio.update();
+    playUiTap();
+  });
+}
+for (const key of keys) {
+  key.addEventListener("click", () => {
+    tick();
+    if (!game || modal || game.deadline || game.phase !== "open") return;
+    submit(Number(key.dataset.number));
+    audio.cue("tap");
+  });
+}
+
+$("question").addEventListener("keydown", event => {
+  if (event.target !== $("question") || event.ctrlKey || event.metaKey || event.altKey || event.isComposing || modal) return;
+  if (!/^[0-9]$/u.test(event.key) && !["Backspace", "Enter", " ", "Spacebar"].includes(event.key)) return;
+  event.preventDefault();
+  tick();
+  if (!game) return;
+  if (event.key === " " || event.key === "Spacebar") {
+    if (!event.repeat) pressMic(game.question);
+    return;
+  }
+  if (game.phase !== "open" || game.deadline) return;
+  if (event.key === "Enter") {
+    if (event.repeat || !game.typed) return;
+    const number = Number(game.typed);
+    if (number > 18) {
+      showFeedback(message.range);
+      game.typed = "";
+      renderAnswer();
+    } else {
+      submit(number);
+    }
+  } else if (event.key === "Backspace") {
+    game.typed = game.typed.slice(0, -1);
+    renderAnswer();
+  } else if (game.typed.length < 2) {
+    game.typed += event.key;
+    renderAnswer();
+    audio.cue("tap");
+  }
+});
+
+$("question").addEventListener("click", event => {
+  if (event.target.closest(".operand") && game?.phase === "open") audio.cue("poke");
+});
+$("play").addEventListener("click", startSession);
+$("again").addEventListener("click", startSession);
+$("test-mic").addEventListener("click", () => pressMic($("setup")));
+$("mic").addEventListener("click", () => { if (game) pressMic(game.question); });
+$("show-me").addEventListener("click", () => {
+  tick();
+  if (game && !$("show-me").hidden) reveal();
+});
+$("finish").addEventListener("click", () => {
+  tick();
+  if (game && !$("finish").hidden) endSession();
+});
+$("pause-button").addEventListener("click", () => openDialog("pause"));
+$("game-book").addEventListener("click", () => openDialog("book"));
+$("setup-book").addEventListener("click", () => openDialog("book"));
+$("close-pause").addEventListener("click", () => closeDialog());
+$("resume").addEventListener("click", () => closeDialog());
+$("close-book").addEventListener("click", () => closeDialog());
+$("pause-finish").addEventListener("click", endSession);
+$("pause-title-button").addEventListener("click", returnToTitle);
+$("summary-title-button").addEventListener("click", returnToTitle);
+for (const dialog of [$("pause-dialog"), $("book-dialog")]) {
+  dialog.addEventListener("cancel", event => {
+    event.preventDefault();
+    closeDialog();
+  });
+}
+document.addEventListener("keydown", event => {
+  if (event.key === "Escape" && !event.repeat && !modal && game) {
+    event.preventDefault();
+    openDialog("pause");
+  }
+});
+window.addEventListener("pagehide", () => { cancelVoice(); stopReading(); });
+
+syncSettings();
+refreshVoice();
+// Some browsers populate the list of installed voices after this first call.
+if ("speechSynthesis" in window) speechSynthesis.getVoices();
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
