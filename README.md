@@ -16,11 +16,24 @@ After Python, the package, and the model are cached, launch with `uv run --offli
 
 ## Play
 
-Choose a round length, pace, difficulty, and scene in Quick Setup. You can also switch scenes from Pause during a round. The language setting applies to both the interface and speech recognition. In Mandarin mode, voice answers must be recognized as Chinese number words. Select **Test Mic** to grant browser microphone permission and try saying a number. During play, tap the microphone or press **Space** while the equation is focused. You can also tap any keypad number or type up to two digits on the equation and press **Enter**. **Esc** opens Pause.
+Choose a round length, pace, difficulty, and scene in Quick Setup. You can also switch scenes from Pause during a round. The language setting applies to both the interface and speech recognition. In Mandarin mode, voice answers must be recognized as Chinese number words. Select **Test Mic** to grant browser microphone permission and try saying a number.
+
+**Hands-free voice play** is on by default. Allow microphone access when the round starts. The game reads the question aloud when a matching local voice is available, then shows **Listening** and plays the microphone cue if sound effects are enabled. Say one number. A correct answer advances the round automatically. A wrong answer brings up counting blocks and another try. Unclear speech leaves the score alone. **Automatic read-aloud** follows the hands-free setting until you choose a separate preference in Setup or Pause.
+
+Older profiles switch to the new voice defaults once. Any voice settings you choose afterward are saved.
+
+| What you want | English | Mandarin |
+| --- | --- | --- |
+| Hear the same question | Repeat | 再说一遍 |
+| Get a counting hint and keep first-try credit | Give me a hint | 提示 |
+| Reveal the answer and move on | Show answer | 看答案 |
+| Take a break | Pause | 暂停 |
+| Continue from a spoken pause | Resume | 继续 |
+| Open the round summary | Finish round | 结束本轮 |
+
+Turn off **Hands-free voice play** in Setup or Pause to record manually. In manual mode, tap the microphone or press **Space** while the equation is focused. You can tap any keypad number or type up to two digits on the equation and press **Enter** in either mode. **Esc** opens Pause.
 
 Title music starts as soon as the browser allows it. Select **Play music** on the title screen or interact with the page to start it if autoplay is blocked. The volume slider controls all background music, and the round summary plays a quiet loop after the finale chime. Edit the loops in [music.js](resources/audio/music.js) and the sound effects in [effects.js](resources/audio/effects.js).
-
-Turn on **Hands-free voice play** in Setup and allow microphone access when the round starts. Wait for **Listening** and say the answer. The next question opens and listens automatically after correct-answer feedback. Say **“Pause”**, **“Resume”**, or **“Finish round”** in English mode, or **“暂停”**, **“继续”**, or **“结束本轮”** in Mandarin mode. When **Show Me** is available, say **“Show answer”** or **“看答案”**. A spoken pause listens for a spoken resume. The microphone button turns hands-free listening off or back on for the round.
 
 For the live voice check, try every number from 0 to 18 in both languages in Chrome and Safari on the intended Mac. Include the child's speech, short Mandarin numbers such as 一 and 八, quiet answers, silence, and game audio from the speakers. Record exact matches, false accepts, and the median and 95th-percentile delay from speech end to visible feedback before setting recognition targets.
 
