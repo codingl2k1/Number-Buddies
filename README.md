@@ -2,6 +2,36 @@
 
 A bilingual addition game with local Mandarin and English speech recognition. The game runs in Chrome or Safari on Apple Silicon.
 
+## Screenshots
+
+### Main page
+
+| English | Mandarin |
+| :---: | :---: |
+| ![Number Buddies title screen with Quick Setup in English](docs/screenshots/title-en.png) | ![Number Buddies title screen with Quick Setup in Mandarin](docs/screenshots/title-zh.png) |
+
+### Scenes
+
+Choose a scene in Quick Setup or switch scenes from Pause. Both screenshots show hands-free voice play waiting for a spoken answer to the same equation.
+
+| Sunny Meadow | Moonlight Lagoon |
+| :---: | :---: |
+| ![Sunny Meadow scene during a question](docs/screenshots/scene-sunny-meadow.png) | ![Moonlight Lagoon scene during the same question](docs/screenshots/scene-moonlight-lagoon.png) |
+
+### Correct answer and wrong answer
+
+A correct answer brings confetti and sends stars to the jar. A wrong answer brings out counting blocks under each number and another try.
+
+| Correct answer | Wrong answer |
+| :---: | :---: |
+| ![Confetti and flying stars after a correct answer](docs/screenshots/answer-correct.png) | ![Counting blocks after a wrong answer](docs/screenshots/answer-wrong.png) |
+
+### Round summary
+
+Every round ends with the Adventure Complete summary, which shows the equations solved and revealed, stars earned, the best Rainbow Streak, and any new stickers.
+
+![Adventure Complete summary with two new stickers](docs/screenshots/round-summary.png)
+
 ## Run it
 
 [Install uv](https://docs.astral.sh/uv/getting-started/installation/) (on macOS with Homebrew, run `brew install uv`). In this directory, run the following command.
