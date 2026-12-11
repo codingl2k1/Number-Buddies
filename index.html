@@ -1,10 +1,10 @@
 <!doctype html>
-<html lang="en">
+<html lang="zh-Hans">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#d2f2f8">
-<title>Number Buddies · 数字好朋友</title>
+<title>数字好朋友</title>
 <style>
   :root {
     color-scheme: light;
@@ -24,26 +24,14 @@
   :focus-visible { outline: 3px solid #1764a0; outline-offset: 4px; }
   svg { display: block; overflow: visible; }
   .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
-  .zh { font-family: "PingFang SC", "Microsoft YaHei", system-ui, sans-serif; }
-  .landscape { position: fixed; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; }
-  .sky { position: absolute; inset: 0; background: linear-gradient(#a8e6ff 0%, #daf5ed 56%, #fff9db 79%); }
-  .sky::after { content: ""; position: absolute; inset: 0; background: linear-gradient(#bcecff 2%, #f9e5b7 61%, #ffd696 85%); opacity: 0; transition: opacity 1.5s; }
-  body.afternoon .sky::after { opacity: 1; }
-  .ground { position: absolute; width: 100%; height: clamp(146px, 26vh, 340px); bottom: 0; }
-  .scenery { position: absolute; width: 100%; height: 65%; top: 0; }
-  .sun-rays { transform-origin: 140px 109px; animation: spin 20s linear infinite; }
-  .cloud { animation: drift 24s ease-in-out infinite alternate; }
-  .cloud:nth-of-type(even) { animation-duration: 34s; animation-delay: -14s; }
-  @keyframes spin { to { transform: rotate(1turn); } }
-  @keyframes drift { from { transform: translateX(-18px); } to { transform: translateX(36px); } }
+  html:lang(zh) { font-family: "PingFang SC", "Microsoft YaHei", system-ui, sans-serif; }
   .screen { width: min(1180px, calc(100% - 64px)); margin-inline: auto; }
   .setup { min-height: 100vh; min-height: 100svh; display: grid; grid-template-columns: minmax(0, 1fr) minmax(375px, 482px); align-items: center; gap: clamp(35px, 6vw, 94px); padding-block: 38px 54px; }
   .intro { padding-top: 18px; position: relative; text-align: center; }
   .intro-title { margin: 0; font-size: clamp(3.55rem, 7.4vw, 7.4rem); line-height: .88; letter-spacing: -.085em; font-weight: 950; color: #274837; text-shadow: 0 4px #fffde9, 0 8px 0 #60865b28; animation: logo-bob 5s ease-in-out infinite; }
-  .intro-title span { display: block; color: #35764e; }
-  .intro-cn { display: inline-block; margin: 19px 0 6px; padding: 6px 18px; color: #2b6246; border-radius: 30px; background: #faffecb0; font-size: clamp(1rem, 2vw, 1.25rem); font-weight: 800; letter-spacing: .18em; }
-  .intro-copy { margin: 5px 0 4px; color: #3f5e50; font-weight: 650; font-size: clamp(.89rem, 1.5vw, 1.02rem); }
-  .intro-copy span { display: block; margin-top: 3px; font-size: .85em; }
+  .intro-title :last-child { display: block; color: #35764e; }
+  .intro-title:lang(zh) { line-height: 1.04; letter-spacing: .015em; }
+  .intro-copy { margin: 18px 0 4px; color: #3f5e50; font-weight: 650; font-size: clamp(.89rem, 1.5vw, 1.02rem); }
   .parade { display: flex; justify-content: center; align-items: end; margin: 14px auto 0; width: min(100%, 490px); }
   .parade .buddy { width: 30%; height: auto; }
   .parade .buddy:nth-child(2) { width: 36%; margin-inline: -1.5%; }
@@ -57,34 +45,30 @@
   .card-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 15px; }
   h1, h2, p { overflow-wrap: break-word; }
   h2 { font-size: clamp(1.35rem, 2.5vw, 1.8rem); letter-spacing: -.035em; margin: 0; line-height: 1.13; font-weight: 850; }
-  h2 .zh { display: block; font-size: .57em; color: var(--muted); letter-spacing: .015em; margin-top: 4px; font-weight: 750; }
-  .soft, .close-button, .round, .key, .choice span { border: 1px solid #d4e0cf; background: #f3f7e9; border-radius: 13px; font-weight: 800; }
+  .soft, .close-button, .round, .key, .choice > span { border: 1px solid #d4e0cf; background: #f3f7e9; border-radius: 13px; font-weight: 800; }
   .soft, .close-button { min-height: 40px; padding: 6px 12px; box-shadow: 0 2px #d5e3d0; }
   .soft:hover, .close-button:hover, .round:hover, .key:hover { background: #e9f4d9; }
-  .soft span { display: block; font-size: .76em; }
   .book-link { display: flex; align-items: center; gap: 7px; text-align: left; font-size: .78rem; white-space: nowrap; }
   .icon { width: 21px; height: 21px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
   .settings { display: grid; gap: 12px; }
   .settings fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
-  .settings legend, .control-title { font-size: .82rem; font-weight: 850; margin: 0 0 5px; padding: 0; }
-  .settings legend .zh, .control-title .zh { margin-left: .4em; color: var(--muted); font-size: .88em; }
+  .settings legend { font-size: .82rem; font-weight: 850; margin: 0 0 5px; padding: 0; }
   .choices { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 5px; }
+  .scene-choices { grid-auto-flow: row; grid-template-columns: repeat(auto-fit, minmax(min(100%, 108px), 1fr)); }
   .choice { position: relative; display: block; cursor: pointer; }
   .choice > span { height: 100%; min-height: 40px; padding: 5px 2px; display: grid; place-content: center; justify-items: center; text-align: center; font-size: .76rem; line-height: 1.1; background: #f6f7ed; border-radius: 11px; }
   .choice small { margin-top: 3px; color: #576a52; font-size: .82em; }
   .choice input:checked + span { background: #ddefc8; border-color: #78a767; box-shadow: inset 0 0 0 1px #78a767; color: #254d36; }
   .choice input:focus-visible + span { outline: 3px solid #1764a0; outline-offset: 2px; }
-  .choice:hover span { border-color: #78a767; }
+  .choice:hover > span { border-color: #78a767; }
   .setting-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
   .sound-settings { padding: 9px 11px; border: 1px solid #efead6; border-radius: 15px; background: #faf6e6; }
   .sound-row { display: grid; grid-template-columns: 29px minmax(84px, 1fr) 1.15fr; align-items: center; gap: 6px; font-size: .74rem; font-weight: 800; min-height: 29px; }
-  .sound-row .zh { color: var(--muted); margin-left: .25em; }
   .sound-toggle { display: grid; place-items: center; width: 25px; height: 25px; padding: 0; border: 1px solid #c9dfbc; border-radius: 8px; background: #e7f1da; }
   .sound-toggle[aria-pressed="false"] { background: #fffaf1; border-color: #e7d8be; color: #6e6455; }
   .sound-toggle .icon { width: 16px; height: 16px; }
   input[type="range"] { width: 100%; min-width: 25px; margin: 0; accent-color: #367950; cursor: pointer; }
   .read-toggle { display: flex; align-items: center; justify-content: space-between; gap: 6px; font-weight: 800; font-size: .74rem; padding-top: 3px; cursor: pointer; }
-  .read-toggle span .zh { color: var(--muted); margin-left: .35em; }
   .read-toggle input { accent-color: #367950; width: 18px; height: 18px; margin: 2px; }
   .voice-check { display: flex; align-items: center; gap: 8px; justify-content: space-between; margin-top: 11px; }
   .state-pill { display: flex; align-items: center; gap: 7px; border-radius: 20px; padding: 6px 9px; background: #faf1d9; color: #66512d; font-size: .72rem; font-weight: 850; }
@@ -93,19 +77,26 @@
   .state-pill[data-state="ready"]::before { background: #519b57; }
   .test-button { font-size: .73rem; min-height: 33px; box-shadow: none; }
   .test-button[aria-disabled="true"] { opacity: .52; }
-  .test-result { margin: 4px 0 0; min-height: 17px; color: var(--muted); font-size: .72rem; font-weight: 650; }
+  .test-readout { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 4px; min-height: 24px; }
+  .test-readout-status { flex: 1; min-width: 0; }
+  .test-result { margin: 0; color: var(--muted); font-size: .72rem; font-weight: 650; }
+  .test-transcript { margin-top: 6px; padding: 7px 10px; border: 1px solid #cdddc8; border-radius: 11px; background: #f1f7e8; }
+  .test-transcript-label { margin: 0 0 2px; color: var(--muted); font-size: .7rem; font-weight: 800; }
+  .test-transcript-text { margin: 0; color: var(--ink); font-size: .93rem; font-weight: 800; white-space: pre-wrap; overflow-wrap: anywhere; }
   .primary { border: 2px solid #d98c21; border-radius: 17px; padding: 9px 18px; background: linear-gradient(#ffe78c, #ffca56); box-shadow: 0 5px #c47a22, inset 0 1px #fff2c6; color: #51341b; font-weight: 950; }
   .primary:hover { background: linear-gradient(#ffedaa, #ffd370); }
   .primary:active, .soft:active, .key:active { transform: translateY(2px); }
   .start { margin-top: 7px; width: 100%; min-height: 54px; display: flex; justify-content: center; align-items: center; gap: 12px; font-size: 1.38rem; letter-spacing: .03em; }
-  .start .zh { font-size: .76em; letter-spacing: .08em; }
   .start .icon { width: 19px; height: 19px; fill: currentColor; }
+  .repo-star { display: flex; width: fit-content; max-width: 100%; min-height: 38px; align-items: center; justify-content: center; gap: 6px; margin: 12px auto 0; padding: 4px 10px; border-radius: 12px; color: #315d43; font-size: .78rem; font-weight: 800; text-decoration: none; }
+  .repo-star:hover { background: #edf4dc; text-decoration: underline; }
+  .repo-star svg { flex: none; width: 16px; height: 16px; }
+  .repo-star .icon { width: 13px; height: 13px; }
   .game { position: relative; width: min(1260px, calc(100% - 48px)); min-height: 100svh; padding-block: 21px 20px; }
   .hud { display: grid; grid-template-columns: 1fr minmax(155px, 1.4fr) 1fr; align-items: center; gap: 13px; }
   .score, .tools, .session-hud { display: flex; align-items: center; gap: 8px; }
   .tools { justify-content: end; }
   .hud-pill { display: flex; min-height: 49px; align-items: center; gap: 8px; border: 2px solid #ffffffce; border-radius: 17px; padding: 5px 11px; background: #fffdf0e8; box-shadow: 0 3px #5b9e761f; font-size: .76rem; font-weight: 800; }
-  .hud-pill .zh { font-size: .82em; }
   .tally { display: grid; line-height: 1.04; white-space: nowrap; }
   .tally strong { font-size: 1.32rem; }
   #jar-icon { width: 29px; height: 35px; }
@@ -120,10 +111,12 @@
   .round[aria-pressed="false"] { color: #68746e; background: #edf0df; }
   button[aria-pressed="false"] { --mute-mark: inline; }
   .mute-mark { display: var(--mute-mark, none); }
-  .playfield { width: min(100%, 750px); margin: clamp(10px, 3.5vh, 35px) auto 0; }
+  .playfield { width: min(100%, 770px); margin: clamp(10px, 3.5vh, 35px) auto 0; animation: enter-playfield .48s ease-out both; }
+  @keyframes enter-playfield { from { opacity: .55; transform: translateY(12px) scale(.98); } }
   .status-line { text-align: center; margin: 0 auto 8px; min-height: 24px; font-size: .83rem; color: #27533f; font-weight: 850; }
-  .cloud-card { position: relative; border: 4px solid #fff; border-radius: clamp(27px, 6vw, 59px); padding: 12px clamp(7px, 4vw, 40px) 12px; background: #ffffffb8; backdrop-filter: blur(8px); box-shadow: 0 7px #7ab1a541, 0 16px 38px #5176681a; }
+  .cloud-card { position: relative; border: 4px solid #fff; border-radius: clamp(27px, 6vw, 59px); padding: 12px clamp(7px, 4vw, 40px) 12px; background: #ffffffb8; backdrop-filter: blur(8px); box-shadow: 0 7px #7ab1a541, 0 16px 38px #5176681a; transition: background-color .28s, border-color .28s, box-shadow .28s; }
   .cloud-card:focus-visible { outline-offset: 5px; }
+  .game[data-voice="listening"] .cloud-card { border-color: #fffae1; background-color: #fffdf1d9; box-shadow: 0 7px #a58c5433, 0 16px 38px #91764220, 0 0 40px #ffdb7b88; }
   .equation { display: grid; grid-template-columns: 1fr .32fr 1fr .32fr 1.25fr; align-items: start; justify-items: center; gap: 2px; }
   .operand { min-width: 0; width: 100%; display: grid; justify-items: center; }
   .mascot-slot, .answer-box { height: clamp(97px, 17vh, 158px); width: 100%; display: flex; justify-content: center; align-items: center; }
@@ -135,6 +128,8 @@
   .face-listen, .face-happy { display: none; }
   .game[data-voice="listening"] .face-idle, .game[data-phase="correct"] .face-idle, .game[data-phase="reveal"] .answer-box .face-idle { display: none; }
   .game[data-voice="listening"] .face-listen, .game[data-phase="correct"] .face-happy, .game[data-phase="reveal"] .answer-box .face-happy { display: initial; }
+  .game[data-voice="listening"] .operand .buddy-art { animation: lean-in .35s ease-out both; }
+  @keyframes lean-in { to { transform: translateY(-3px) rotate(5deg); } }
   @keyframes float-buddy { 50% { transform: translateY(-4px) rotate(2deg); } }
   @keyframes breathe-shadow { 50% { scale: .88 .84; opacity: .7; } }
   @keyframes blink { 0%, 41%, 46%, 100% { scale: 1 1; } 43%, 44% { scale: 1 .07; } }
@@ -174,16 +169,35 @@
   .mic-button:active { translate: 0 4px; box-shadow: 0 3px #c33d42; }
   .mic-button .icon { position: absolute; inset: 24.5%; width: 51%; height: 51%; stroke-width: 2.1; }
   .mic-button[aria-disabled="true"] { filter: saturate(.5); opacity: .67; }
-  .mic-button[data-state="listening"] { animation: listening 1s ease-in-out infinite alternate; }
-  @keyframes listening { to { box-shadow: 0 7px #c33d42, 0 0 0 10px #f17a6b40; } }
-  .mic-label { justify-self: start; text-align: left; max-width: 180px; font-size: .73rem; color: #264e3f; font-weight: 800; }
+  .mic-button::before, .mic-button::after { content: ""; position: absolute; inset: -6px; border: 2px solid #c76053; border-radius: inherit; opacity: 0; pointer-events: none; transition: opacity .12s, scale .12s; }
+  .mic-button::after { border-color: #db8662; inset: -13px; }
+  .mic-button[data-state="listening"]::before { opacity: calc(.34 + .46 * var(--voice-level, 0)); scale: calc(1 + .15 * var(--voice-level, 0)); }
+  .mic-button[data-state="listening"]::after { opacity: calc(.13 + .44 * var(--voice-level, 0)); scale: calc(1 + .25 * var(--voice-level, 0)); }
+  .mic-button .stop-icon, .mic-button[data-state="listening"] .mic-icon { display: none; }
+  .mic-button[data-state="listening"] .stop-icon { display: block; }
+  .mic-readout { grid-column: 3; justify-self: start; width: min(100%, 184px); min-width: 0; padding-inline-start: 7px; text-align: left; }
+  .game-voice-status { display: inline-flex; margin-bottom: 5px; padding: 4px 7px; gap: 5px; font-size: .69rem; text-wrap: balance; }
+  .game-voice-status::before { width: 6px; height: 6px; }
+  .game-voice-status[data-state="unavailable"] { color: #43574f; background: #f1f4e9; }
+  .game-voice-status[data-state="unavailable"]::before { background: #62786d; }
+  .mic-label { font-size: .8rem; color: #264e3f; font-weight: 800; }
   .mic-label span { display: block; }
+  .game[data-voice="listening"] .mic-label { color: #53351f; }
+  .voice-meter { width: min(100%, 126px); height: 24px; flex: 0 0 104px; display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); align-items: end; gap: 3px; padding: 3px 6px; border: 1px solid #bdcfb5; border-radius: 8px; background: #fffdf2; }
+  .mic-readout .voice-meter { margin-top: 5px; }
+  .voice-meter span { height: calc(4px + 1.2px * var(--segment)); min-width: 0; border-radius: 4px; background: #dae7d5; }
+  .voice-meter span.lit { background: #387e5d; }
+  .voice-meter span.lit:nth-child(n+8) { background: #b87a2c; }
   kbd { display: inline-block; padding: 1px 5px; border: 1px solid #a1ad8f; border-radius: 5px; background: #fffdf2; font: 750 .69rem ui-monospace, monospace; }
   .keypad { width: min(100%, 600px); margin: 13px auto 0; padding: 8px; display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 5px; border: 2px solid #fffff3bb; background: #f1f9dfb8; border-radius: 19px; }
   .key { min-height: 38px; min-width: 0; padding: 0; background: #fffcee; border-color: #cadcad; font-size: 1.06rem; box-shadow: 0 2px #bacf9e; font-variant-numeric: tabular-nums; }
   .key[aria-disabled="true"] { opacity: .65; }
   .key:last-child { grid-column: span 2; }
   .keyboard-copy { margin: 7px 0 0; color: #2e4c35; font-size: .67rem; font-weight: 750; }
+  .voice-help { font-size: .73rem; font-weight: 750; color: var(--muted); }
+  .controls .voice-help { color: #2e4c35; margin: 9px auto 0; }
+  .pause-voice { margin-top: 12px; padding: 8px 10px; border-radius: 10px; background: #f0f6e7; }
+  .pause-voice p { margin: 0 0 4px; }
   .celebration { position: absolute; pointer-events: none; inset: 0; overflow: hidden; z-index: 2; }
   .confetti { position: absolute; width: 16px; height: 16px; left: 61%; top: var(--burst-top); animation: scatter calc(1.2s * var(--speed)) calc(.2s * var(--speed)) both; }
   @keyframes scatter {
@@ -227,8 +241,8 @@
   .rainbow { position: absolute; left: 50%; top: 0; width: min(610px, 72vw); translate: -50% 0; opacity: 0; }
   .rainbow.bloom { animation: rainbow-bloom calc(1.3s * var(--speed, 1)) both; }
   @keyframes rainbow-bloom { 0%, 100% { opacity: 0; scale: .7; } 36%, 64% { opacity: .84; scale: 1; } }
-  .paused .landscape *, .paused .game * { animation-play-state: paused !important; }
-  .paused .sky::after, .paused .token { transition-duration: 0s; }
+  .paused .game * { animation-play-state: paused !important; }
+  .paused .token { transition-duration: 0s; }
   .game.pausing .cloud-card { outline: none; }
   dialog { width: min(92vw, 460px); max-height: 88svh; margin: auto; padding: 23px; color: var(--ink); overflow-y: auto; }
   dialog::backdrop { background: #203b36a3; }
@@ -253,14 +267,13 @@
   .summary .sticker-grid { display: flex; flex-wrap: wrap; justify-content: center; }
   .summary .sticker { width: 91px; }
   .summary-copy { color: var(--muted); font-size: .85rem; font-weight: 800; }
-  .summary-copy span { display: block; }
   @media (max-width: 820px) {
     .screen { width: min(94%, 680px); }
     .setup { grid-template-columns: minmax(0, 1fr); gap: 11px; justify-items: center; padding-block: 22px 31px; }
     .intro { padding: 0; }
     .intro-title { font-size: clamp(3.05rem, 10vw, 6.2rem); }
-    .intro-title span { display: inline; }
-    .intro-cn { margin-top: 12px; }
+    .intro-title :last-child { display: inline; }
+    .intro-copy { margin-top: 12px; }
     .parade { width: min(52vw, 254px); margin-top: 5px; }
     .setup-card { width: min(100%, 500px); }
   }
@@ -276,23 +289,26 @@
     .keypad { grid-template-columns: repeat(7, minmax(0, 1fr)); }
     .key:last-child { grid-column: auto; }
     .mic-row { gap: 7px; }
+    .mic-readout { padding-inline-start: 3px; }
+    .mic-button::after { inset: -9px; }
   }
   @media (max-width: 370px) {
     .setting-pair { gap: 6px; }
     .setup-card { padding: 14px; }
-    .intro-title span { display: block; }
+    .intro-title :last-child { display: block; }
     .score { gap: 3px; }
     .tally { white-space: normal; }
   }
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation-duration: 0s !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; transition-duration: 0s !important; }
-    .celebration, .rainbow, .answer-box::before { display: none !important; }
+    .celebration, .rainbow, .answer-box::before, .mic-button::before, .mic-button::after { display: none !important; }
     .token.active { scale: 1; }
-    .reward-area button, .intro-title, .buddy-art, .buddy-shadow, .eyes, .sun-rays, .cloud { animation: none !important; }
+    .reward-area button, .intro-title, .playfield, .buddy-art, .buddy-shadow, .eyes { animation: none !important; }
   }
 </style>
+<link rel="stylesheet" href="./resources/scenes/scene.css">
 </head>
-<body>
+<body data-screen="setup">
 <svg class="sr-only" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
   <defs>
     <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 4.5 20 12 8 19.5z"/></symbol>
@@ -300,33 +316,18 @@
     <symbol id="i-music" viewBox="0 0 24 24"><path d="M9 18V5l11-2v13M9 8l11-2"/><ellipse cx="6" cy="18" rx="3" ry="2.3"/><ellipse cx="17" cy="16" rx="3" ry="2.3"/><path class="mute-mark" d="m3 3 18 18" stroke-width="2.5"/></symbol>
     <symbol id="i-sound" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3zm13 0a4 4 0 0 1 0 6m3-9a8 8 0 0 1 0 12"/><path class="mute-mark" d="m3 3 18 18" stroke-width="2.5"/></symbol>
     <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="2.5" width="6" height="12" rx="3"/><path d="M6 10.5v1.5a6 6 0 0 0 12 0v-1.5M12 18v3.5m-3.5 0h7"/></symbol>
+    <symbol id="i-stop" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="3.8" fill="currentColor" stroke="none"/></symbol>
     <symbol id="i-pause" viewBox="0 0 24 24"><path d="M8 5v14m8-14v14" stroke-width="4.5"/></symbol>
     <symbol id="i-star" viewBox="0 0 30 30"><path d="m15 2 3.9 8.1 8.9 1.3-6.4 6.3 1.5 8.9-7.9-4.2-7.9 4.2 1.5-8.9-6.4-6.3 8.9-1.3Z" fill="#ffdc62" stroke="#a86b27" stroke-width="1.5" stroke-linejoin="round"/></symbol>
     <symbol id="i-jar" viewBox="0 0 32 39"><path d="M9 9h14v4c5 2 6 5 6 9v9c0 4-3 6-7 6H10c-4 0-7-2-7-6v-9c0-4 1-7 6-9Z" fill="#bbebdf" stroke="#41766d" stroke-width="2"/><rect x="7" y="3" width="18" height="7" rx="3" fill="#e4b674" stroke="#7c5c3c" stroke-width="2"/><use href="#i-star" x="7" y="15" width="18" height="18"/><path d="M7 22v6" stroke="white" stroke-width="2" stroke-linecap="round"/></symbol>
     <symbol id="i-rainbow" viewBox="0 0 32 30"><path d="M3 24a13 13 0 0 1 26 0" stroke="#ee887b" stroke-width="4" fill="none"/><path d="M7 24a9 9 0 0 1 18 0" stroke="#f5bd60" stroke-width="4" fill="none"/><path d="M11 24a5 5 0 0 1 10 0" stroke="#72b3aa" stroke-width="4" fill="none"/><path d="M3 24h5m16 0h5" stroke="#417568" stroke-width="3" stroke-linecap="round"/></symbol>
     <symbol id="i-balloon" viewBox="0 0 32 42"><path d="M16 28c-8-2-12-8-12-15a12 12 0 0 1 24 0c0 7-4 13-12 15Z" fill="var(--balloon,#f8a093)" stroke="#744950" stroke-width="1.7"/><path d="m16 28-2 4h4zm0 4c-6 3 5 3 0 9" fill="none" stroke="#744950" stroke-width="1.7" stroke-linecap="round"/><path d="M9 12c.4-3 1.6-4.3 4-5" fill="none" stroke="#fff3d9" stroke-width="2.8" stroke-linecap="round"/></symbol>
-    <symbol id="i-flower" viewBox="0 0 36 48"><path d="M17 48c2-12 3-17 1-30m0 24C9 43 7 35 6 34c9-.5 10 4 12 8Zm2-5c4-8 9-7 12-8-1 6-6 9-12 8" stroke="#428956" stroke-width="2" fill="#77b766"/><path d="M18 11c-7-11-15 0-6 4-10 4-2 14 5 7 7 8 15-2 6-6 10-3 3-15-5-5Z" fill="var(--petal,#fffcec)"/><circle cx="18" cy="16" r="4.6" fill="#ffce5d"/></symbol>
   </defs>
 </svg>
-<div class="landscape" aria-hidden="true">
+<div id="landscape" class="landscape" aria-hidden="true">
   <div class="sky"></div>
-  <svg class="scenery" viewBox="0 0 1440 540" preserveAspectRatio="xMidYMin slice">
-    <g opacity=".97">
-      <g class="sun-rays" stroke="#ffd86a" stroke-width="8" stroke-linecap="round">
-        <path d="M140 42v-11m0 156v-11M73 109H62m156 0h-11M92 61l-8-8m112 112-8-8m0-96 8-8M84 165l8-8"/>
-      </g>
-      <circle cx="140" cy="109" r="52" fill="#ffd93d"/>
-      <circle cx="140" cy="109" r="46" fill="#ffe47a"/>
-      <path d="M123 111q5-8 10 0m14 0q5-8 10 0m-23 8q6 9 12 0" fill="none" stroke="#765329" stroke-width="2.7" stroke-linecap="round"/>
-      <ellipse cx="120" cy="118" rx="5" ry="3" fill="#f7a46c"/><ellipse cx="159" cy="118" rx="5" ry="3" fill="#f7a46c"/>
-    </g>
-    <g fill="white" opacity=".87">
-      <g class="cloud"><path d="M323 137c-25 0-27-28-6-33 3-21 35-28 47-8 28-8 50 5 46 22 17 4 13 19-5 19Z"/></g>
-      <g class="cloud"><path d="M637 73c-22 0-24-23-6-29 6-18 34-23 44-5 15-5 32 3 31 16 16-1 20 18 1 18Z"/></g>
-      <g class="cloud"><path d="M1069 131c-30 0-33-25-12-34 2-27 41-34 55-10 23-7 43 6 42 25 17 0 20 19 1 19Z"/></g>
-      <g class="cloud"><path d="M1284 72c-18 0-20-15-8-21 5-16 25-18 34-7 15-5 28 3 26 13 10 2 10 15-4 15Z"/></g>
-    </g>
-  </svg>
+  <div class="scene-listening-light"></div>
+  <div id="scene-artwork"></div>
   <svg id="sky-rainbow" class="rainbow" viewBox="0 0 600 250" aria-hidden="true">
     <path d="M36 238a264 206 0 0 1 528 0" fill="none" stroke="#f5a288" stroke-width="13"/>
     <path d="M51 238a249 191 0 0 1 498 0" fill="none" stroke="#f8c974" stroke-width="13"/>
@@ -334,64 +335,60 @@
     <path d="M81 238a219 161 0 0 1 438 0" fill="none" stroke="#9bddad" stroke-width="13"/>
     <path d="M96 238a204 146 0 0 1 408 0" fill="none" stroke="#8ecbe9" stroke-width="13"/>
   </svg>
-  <svg class="ground" viewBox="0 0 1440 270" preserveAspectRatio="none">
-    <path d="M0 126Q353-63 754 107T1440 61v209H0Z" fill="#b8f2a6"/>
-    <path d="M0 187Q404 260 761 151T1440 142v128H0Z" fill="#9bdf82"/>
-    <path d="M0 210Q305 122 630 216T1440 195v75H0Z" fill="#7ed957"/>
-    <g stroke="#57a85d" fill="none" stroke-width="3" stroke-linecap="round" opacity=".72">
-      <path d="M45 241q-2-12-7-16m8 16q3-12 8-13m191-28q1-8 8-12m-9 12q-1-9-6-13m460 46q-2-11-7-16m8 16q3-8 9-11m500 20q3-14 10-15m-11 15q-1-10-7-13m125 15q-3-12-8-16m9 16q2-9 8-10"/>
-      <path d="M102 177q-5-10-10-11m11 11q2-11 9-15m1213 14q1-11 6-14m-7 14q-3-8-10-10"/>
-    </g>
-    <g>
-      <use href="#i-flower" x="75" y="193" width="36" height="48"/>
-      <use href="#i-flower" x="102" y="214" width="25" height="34" style="--petal:#ffd1c7"/>
-      <use href="#i-flower" x="287" y="214" width="20" height="27"/>
-      <use href="#i-flower" x="1105" y="201" width="29" height="39" style="--petal:#ffd1c7"/>
-      <use href="#i-flower" x="1282" y="191" width="37" height="50"/>
-      <use href="#i-flower" x="1391" y="206" width="24" height="34" style="--petal:#fff2a7"/>
-    </g>
-    <g fill="#caeca9" opacity=".8"><ellipse cx="135" cy="242" rx="9" ry="2"/><ellipse cx="177" cy="215" rx="5" ry="2"/><ellipse cx="331" cy="237" rx="8" ry="2"/><ellipse cx="1240" cy="223" rx="8" ry="2"/><ellipse cx="1360" cy="238" rx="10" ry="2"/></g>
-  </svg>
 </div>
 <main>
   <section id="setup" class="screen setup" aria-labelledby="title">
     <div class="intro">
-      <h1 class="intro-title" id="title">Number <span>Buddies</span></h1>
-      <p class="intro-cn zh" lang="zh-Hans">数字好朋友</p>
-      <p class="intro-copy">A little addition adventure. <span class="zh" lang="zh-Hans">一起来玩加法吧！</span></p>
+      <h1 class="intro-title" id="title"><span data-en="Number" data-zh="数字"></span> <span data-en="Buddies" data-zh="好朋友"></span></h1>
+      <p class="intro-copy" data-en="A little addition adventure." data-zh="一起来玩加法吧！"></p>
       <div id="parade" class="parade" aria-hidden="true"></div>
     </div>
     <div class="panel setup-card">
       <div class="card-head">
-        <h2>Quick Setup <span class="zh" lang="zh-Hans">游戏设置</span></h2>
-        <button id="setup-book" class="soft book-link" type="button"><svg class="icon" aria-hidden="true"><use href="#i-book"/></svg><div>Sticker Book<span class="zh" lang="zh-Hans">贴纸册</span></div></button>
+        <h2 data-en="Quick Setup" data-zh="游戏设置"></h2>
+        <button id="setup-book" class="soft book-link" type="button"><svg class="icon" aria-hidden="true"><use href="#i-book"/></svg><span data-en="Sticker Book" data-zh="贴纸册"></span></button>
       </div>
       <div id="setup-settings" class="settings"></div>
       <div class="voice-check">
-        <span id="voice-status" class="state-pill" role="status">Checking Voice · 正在检查语音</span>
-        <button id="test-mic" class="soft test-button" type="button">Test Mic · 测试麦克风</button>
+        <span id="voice-status" class="state-pill" role="status"></span>
+        <button id="test-mic" class="soft test-button" type="button"></button>
       </div>
-      <p id="test-result" class="test-result" role="status"></p>
-      <button id="play" class="primary start" type="button"><svg class="icon" aria-hidden="true"><use href="#i-play"/></svg> PLAY! <span class="zh" lang="zh-Hans">开始游戏</span></button>
+      <div class="test-readout">
+        <div class="test-readout-status" role="status">
+          <p id="test-result" class="test-result"></p>
+          <div id="test-transcript" class="test-transcript" hidden>
+            <p class="test-transcript-label" data-en="Recognized speech" data-zh="语音识别结果"></p>
+            <p id="test-transcript-text" class="test-transcript-text" dir="auto"></p>
+          </div>
+        </div>
+        <div id="setup-meter" class="voice-meter" role="meter" data-en-label="Microphone level" data-zh-label="麦克风音量" aria-valuemin="0" aria-valuemax="10" aria-valuenow="0" hidden></div>
+      </div>
+      <button id="play" class="primary start" type="button"><svg class="icon" aria-hidden="true"><use href="#i-play"/></svg><span data-en="PLAY!" data-zh="开始游戏"></span></button>
+      <a id="repo-star" class="repo-star" href="https://github.com/codingl2k1/Number-Buddies" target="_blank" rel="noopener noreferrer"
+        data-en-label="Star Number Buddies on GitHub (opens in a new tab)" data-zh-label="在 GitHub 上给数字好朋友点颗星（在新标签页打开）">
+        <svg viewBox="0 0 30 30" aria-hidden="true"><use href="#i-star" width="30" height="30"/></svg>
+        <span data-en="Star on GitHub" data-zh="在 GitHub 上点颗星"></span>
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 5h6v6m0-6-9 9m0-8H6a1 1 0 0 0-1 1v11a1 1 0 0 0 1 1h11a1 1 0 0 0 1-1v-4"/></svg>
+      </a>
     </div>
   </section>
-  <section id="game" class="screen game" aria-label="Sunny Meadow · 阳光草地" hidden>
+  <section id="game" class="screen game" hidden>
     <header class="hud">
       <div class="score">
-        <div id="jar" class="hud-pill"><svg id="jar-icon" aria-hidden="true"><use href="#i-jar"/></svg><span class="tally"><strong id="stars">0</strong>Stars <span class="zh" lang="zh-Hans">星星</span></span></div>
+        <div id="jar" class="hud-pill"><svg id="jar-icon" aria-hidden="true"><use href="#i-jar"/></svg><span class="tally"><strong id="stars">0</strong><span data-en="Stars" data-zh="星星"></span></span></div>
       </div>
       <div class="session-hud">
-        <div id="streak" class="hud-pill streak"><svg class="streak-star" aria-hidden="true"><use href="#i-rainbow"/></svg><span class="tally"><strong id="streak-count">0</strong>Streak <span class="zh" lang="zh-Hans">连对</span></span></div>
-        <div class="hud-pill timer" role="timer" aria-label="Round time · 游戏时间"><div id="timer-track" class="timer-track" aria-hidden="true"><span id="timer-fill" class="timer-fill"></span><span id="timer-sun" class="timer-sun"></span></div><span id="timer-value" class="timer-value">10:00</span></div>
+        <div id="streak" class="hud-pill streak"><svg class="streak-star" aria-hidden="true"><use href="#i-rainbow"/></svg><span class="tally"><strong id="streak-count">0</strong><span data-en="Streak" data-zh="连对"></span></span></div>
+        <div class="hud-pill timer" role="timer" data-en-label="Round time" data-zh-label="游戏时间"><div id="timer-track" class="timer-track" aria-hidden="true"><span id="timer-fill" class="timer-fill"></span><span id="timer-sun" class="timer-sun"></span></div><span id="timer-value" class="timer-value">10:00</span></div>
       </div>
       <div class="tools">
-        <button class="round" type="button" data-audio="musicEnabled" aria-pressed="true" aria-label="Music · 音乐"><svg class="icon" aria-hidden="true"><use href="#i-music"/></svg></button>
-        <button class="round" type="button" data-audio="sfxEnabled" aria-pressed="true" aria-label="Sound effects · 音效"><svg class="icon" aria-hidden="true"><use href="#i-sound"/></svg></button>
-        <button id="game-book" class="round" type="button" aria-label="Sticker Book · 贴纸册"><svg class="icon" aria-hidden="true"><use href="#i-book"/></svg></button>
-        <button id="pause-button" class="round" type="button" aria-label="Pause · 暂停"><svg class="icon" aria-hidden="true"><use href="#i-pause"/></svg></button>
+        <button class="round" type="button" data-audio="musicEnabled" aria-pressed="true" data-en-label="Music" data-zh-label="音乐"><svg class="icon" aria-hidden="true"><use href="#i-music"/></svg></button>
+        <button class="round" type="button" data-audio="sfxEnabled" aria-pressed="true" data-en-label="Sound effects" data-zh-label="音效"><svg class="icon" aria-hidden="true"><use href="#i-sound"/></svg></button>
+        <button id="game-book" class="round" type="button" data-en-label="Sticker Book" data-zh-label="贴纸册"><svg class="icon" aria-hidden="true"><use href="#i-book"/></svg></button>
+        <button id="pause-button" class="round" type="button" data-en-label="Pause" data-zh-label="暂停"><svg class="icon" aria-hidden="true"><use href="#i-pause"/></svg></button>
       </div>
     </header>
-    <div id="reward-area" class="reward-area" aria-label="Celebration balloons · 庆祝气球"></div>
+    <div id="reward-area" class="reward-area" data-en-label="Celebration balloons" data-zh-label="庆祝气球"></div>
     <div class="playfield">
       <p id="question-label" class="status-line"></p>
       <div id="question" class="cloud-card" tabindex="0" role="group" aria-labelledby="question-label" aria-describedby="equation-text keyboard-help">
@@ -408,15 +405,23 @@
       <div class="controls">
         <p id="feedback" class="feedback" aria-live="polite" aria-atomic="true"></p>
         <div class="assist">
-          <button id="show-me" type="button" class="soft" hidden>✧ Show Me · 告诉我</button>
-          <button id="finish" type="button" class="soft" hidden>Finish · 结束</button>
+          <button id="show-me" type="button" class="soft" data-en="✧ Show Me" data-zh="✧ 告诉我" hidden></button>
+          <button id="finish" type="button" class="soft" data-en="Finish" data-zh="结束" hidden></button>
         </div>
         <div class="mic-row">
-          <button id="mic" class="mic-button" type="button" aria-label="Use microphone · 使用麦克风"><svg class="icon" aria-hidden="true"><use href="#i-mic"/></svg></button>
-          <div id="mic-label" class="mic-label" role="status"></div>
+          <button id="mic" class="mic-button" type="button">
+            <svg class="icon mic-icon" aria-hidden="true"><use href="#i-mic"/></svg>
+            <svg class="icon stop-icon" aria-hidden="true"><use href="#i-stop"/></svg>
+          </button>
+          <div class="mic-readout">
+            <span id="game-voice-status" class="state-pill game-voice-status" role="status"></span>
+            <div id="mic-label" class="mic-label" role="status"></div>
+            <div id="game-meter" class="voice-meter" role="meter" data-en-label="Microphone level" data-zh-label="麦克风音量" aria-valuemin="0" aria-valuemax="10" aria-valuenow="0" hidden></div>
+          </div>
         </div>
-        <div id="keypad" class="keypad" role="group" aria-label="Number keypad · 数字键盘"></div>
-        <p id="keyboard-help" class="keyboard-copy"><kbd>0–9</kbd> + <kbd>Enter</kbd> on the equation · 在算式上输入数字再按回车</p>
+        <div id="keypad" class="keypad" role="group" data-en-label="Number keypad" data-zh-label="数字键盘"></div>
+        <p id="voice-help" class="voice-help" hidden></p>
+        <p id="keyboard-help" class="keyboard-copy"><kbd>0–9</kbd> + <kbd data-en="Enter" data-zh="回车"></kbd> <span data-en="on the equation" data-zh="在算式上作答"></span></p>
       </div>
     </div>
     <div id="celebration" class="celebration" aria-hidden="true"></div>
@@ -425,36 +430,42 @@
   <section id="summary-screen" class="summary-screen" aria-labelledby="summary-title" hidden>
     <div class="panel summary">
       <svg class="summary-emblem" aria-hidden="true" viewBox="0 0 65 65"><circle cx="32.5" cy="32.5" r="30" fill="#fff0b1"/><use href="#i-star" x="11" y="10" width="44" height="44"/></svg>
-      <h2 id="summary-title" tabindex="-1">Adventure Complete! <span class="zh" lang="zh-Hans">今日大冒险完成！</span></h2>
+      <h2 id="summary-title" tabindex="-1" data-en="Adventure Complete!" data-zh="今日大冒险完成！"></h2>
       <dl class="stats">
-        <div><dt>Solved · 答对</dt><dd id="summary-solved">0</dd></div>
-        <div><dt>Revealed · 看答案</dt><dd id="summary-revealed">0</dd></div>
-        <div><dt>Stars earned · 获得星星</dt><dd id="summary-stars">0</dd></div>
-        <div><dt>Best Rainbow Streak · 最长连对</dt><dd id="summary-streak">0</dd></div>
+        <div><dt data-en="Solved" data-zh="答对"></dt><dd id="summary-solved">0</dd></div>
+        <div><dt data-en="Revealed" data-zh="看答案"></dt><dd id="summary-revealed">0</dd></div>
+        <div><dt data-en="Stars earned" data-zh="获得星星"></dt><dd id="summary-stars">0</dd></div>
+        <div><dt data-en="Best Rainbow Streak" data-zh="最长连对"></dt><dd id="summary-streak">0</dd></div>
       </dl>
       <p id="summary-sticker-count" class="book-total"></p>
       <div id="summary-stickers" class="sticker-grid" hidden></div>
-      <p class="summary-copy">Great job! Time to rest your eyes! <span class="zh" lang="zh-Hans">做得真棒！休息一下眼睛吧！</span></p>
-      <div class="dialog-actions"><button id="again" class="primary" type="button">Play Another Round · 再玩一轮</button><button id="summary-title-button" class="soft" type="button">Back to Title · 返回首页</button></div>
+      <p class="summary-copy" data-en="Great job! Time to rest your eyes!" data-zh="做得真棒！休息一下眼睛吧！"></p>
+      <div class="dialog-actions"><button id="again" class="primary" type="button" data-en="Play Another Round" data-zh="再玩一轮"></button><button id="summary-title-button" class="soft" type="button" data-en="Back to Title" data-zh="返回首页"></button></div>
     </div>
   </section>
 </main>
 <dialog id="pause-dialog" class="panel" aria-labelledby="pause-title">
-  <div class="card-head"><h2 id="pause-title">Pause <span class="zh" lang="zh-Hans">暂停</span></h2><button id="close-pause" class="close-button" type="button" aria-label="Resume · 继续">×</button></div>
+  <div class="card-head"><h2 id="pause-title" data-en="Pause" data-zh="暂停"></h2><button id="close-pause" class="close-button" type="button" data-en-label="Resume" data-zh-label="继续">×</button></div>
   <div id="pause-settings" class="settings"></div>
+  <div id="pause-voice" class="pause-voice voice-help" hidden>
+    <p data-en="Say “Resume” or “Finish round”." data-zh="说“继续”或“结束本轮”。"></p>
+    <p id="pause-voice-status" role="status"></p>
+    <div id="pause-meter" class="voice-meter" role="meter" data-en-label="Microphone level" data-zh-label="麦克风音量" aria-valuemin="0" aria-valuemax="10" aria-valuenow="0" hidden></div>
+  </div>
   <div class="dialog-actions">
-    <button id="resume" class="primary" type="button" autofocus>Resume · 继续</button>
-    <button id="pause-finish" class="soft" type="button">Finish Session · 结束本轮</button>
-    <button id="pause-title-button" class="soft" type="button">Return to Title · 返回首页</button>
+    <button id="resume" class="primary" type="button" data-en="Resume" data-zh="继续" autofocus></button>
+    <button id="pause-finish" class="soft" type="button" data-en="Finish Session" data-zh="结束本轮"></button>
+    <button id="pause-title-button" class="soft" type="button" data-en="Return to Title" data-zh="返回首页"></button>
   </div>
 </dialog>
 <dialog id="book-dialog" class="panel" aria-labelledby="book-title">
-  <div class="card-head"><h2 id="book-title">Sticker Book <span class="zh" lang="zh-Hans">贴纸册</span></h2><button id="close-book" class="close-button" type="button" aria-label="Close Sticker Book · 关闭贴纸册" autofocus>×</button></div>
+  <div class="card-head"><h2 id="book-title" data-en="Sticker Book" data-zh="贴纸册"></h2><button id="close-book" class="close-button" type="button" data-en-label="Close Sticker Book" data-zh-label="关闭贴纸册" autofocus>×</button></div>
   <p id="book-total" class="book-total"></p>
   <div id="stickers" class="sticker-grid"></div>
 </dialog>
-<script>
-"use strict";
+<script type="module">
+import {buddy, tokens} from "./resources/numbers.js";
+import {scenes, defaultScene} from "./resources/scenes/index.js";
 
 const $ = id => document.getElementById(id);
 const setText = (id, text) => {
@@ -462,86 +473,8 @@ const setText = (id, text) => {
 };
 const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
 const icon = name => `<svg class="icon" aria-hidden="true"><use href="#i-${name}"/></svg>`;
-const zh = text => `<span class="zh" lang="zh-Hans">${text}</span>`;
-const pairText = (english, chinese) => `${english} · ${chinese}`;
+const localText = (english, chinese) => settings.language === "zh" ? chinese : english;
 const star = (className = "") => `<svg viewBox="0 0 30 30" class="${className}" aria-hidden="true"><use href="#i-star" width="30" height="30"/></svg>`;
-const colours = ["#f8f9fa", "#ff595e", "#ff924c", "#ffca3a", "#8ac926", "#1982c4", "#7b2cbf", "#ff6b9d", "#00bbf9", "#ff7f50"];
-const pen = 'stroke="#2b2d42" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"';
-const paths = [
-  "M60 35C36 35 30 54 30 77s8 42 30 42 30-18 30-42S84 35 60 35Z",
-  "M40 51 62 35v83M42 118h42",
-  "M35 54c5-29 55-28 54 2-1 15-29 32-53 62h55",
-  "M37 42c20-15 50-8 50 12 0 14-12 22-27 22 18 0 31 5 31 20 0 23-33 30-55 14",
-  "M73 35 32 88h60M77 59v59",
-  "M87 36H41l-7 40c25-14 57-6 57 17 0 23-26 32-54 18",
-  "M82 37c-33-4-52 21-52 54 0 18 12 29 30 29 19 0 30-10 30-27 0-25-37-34-55-10",
-  "M32 36h56l-37 83",
-  "M60 33c-18 0-28 8-28 21 0 15 18 21 28 25 16 5 31 11 31 24 0 13-13 20-31 20s-31-7-31-20c0-14 17-20 31-24 13-4 28-10 28-25 0-13-10-21-28-21Z",
-  "M39 117c32 4 51-20 51-54 0-17-11-29-30-29-18 0-30 11-30 26 0 25 36 35 56 11",
-];
-const shines = [
-  "M49 36q-9 4-13 12", "M43 46l10-7", "M39 47q4-7 12-9", "M39 39q5-4 11-4", "M62 47l7-10",
-  "M49 36h12", "M49 48q5-5 12-6", "M37 35h12", "M43 37q6-4 14-4", "M42 39q6-4 14-5",
-];
-const faces = [[60, 111], [62, 64], [61, 115], [67, 104], [76, 84], [67, 110], [62, 109], [58, 99], [60, 113], [61, 71]];
-const accessories = [
-  `<path d="M34 32q-6-12 6-16 1-11 13-10 9 0 12 10 13-2 15 9 1 8-9 10Z" fill="#fff" ${pen}/><path d="M49 60q-7 21 0 37m22-37q7 21 0 37" fill="none" stroke="#9fd1e8" stroke-width="2" stroke-linecap="round" stroke-dasharray="2 5"/>`,
-  `<path d="m46 34-5-18 12 5 8-13 9 13 13-4-5 18z" fill="#ffdb57" ${pen}/><path d="M62 85v18" fill="none" stroke="#ffb6ab" stroke-width="4" stroke-linecap="round"/><circle cx="62" cy="25" r="3" fill="#fff6c6"/>`,
-  `<path d="M75 75q-16-13-15-2l1 9q0 8 14 0 14 11 15 2l1-10q1-10-16 1Z" fill="#42d7c1" ${pen}/><circle cx="76" cy="79" r="3.6" fill="#64e5d4" ${pen}/><circle cx="36" cy="110" r="3" fill="#ffb981"/><circle cx="89" cy="123" r="3.5" fill="#ffb981"/>`,
-  `<path d="M42 34q-6-12-1-20 3-3 17 11m10-1q11-14 15-11 6 6-1 20" fill="#ffca3a" ${pen}/><path d="m44 20 8 7-9 3Zm36 1-7 7 8 2Z" fill="#f99190"/><path d="M47 109h.1m3 3h.1m-5 0h.1m41-3h.1m-3 3h.1m5 0h.1" stroke="#a95f39" stroke-width="1.8" stroke-linecap="round"/>`,
-  `<path d="M75 29q-18-1-23-17 16-3 23 11 2-21 20-18 1 16-20 24" fill="#72c378" ${pen}/><path d="M76 21v14" stroke="#2b2d42" stroke-width="2.5" stroke-linecap="round"/><path d="M44 77h5v5h-5zm5 5h5v5h-5zm29 21h5v5h-5zm-5 5h5v5h-5z" fill="#c0ec77"/>`,
-  `<path d="m45 61 3.8 7.8 8.6 1.2-6.2 6.1 1.5 8.6-7.7-4.1-7.7 4.1 1.5-8.6-6.2-6.1 8.6-1.2Z" fill="#ffdd63" ${pen}/><path d="M42 38h18" stroke="#91d1ed" stroke-width="3" stroke-linecap="round"/>`,
-  `<path d="M56 35 82 8l6 22 11 5q6 7-5 10l-35 2q-15-4-3-12Z" fill="#59468d" ${pen}/><path d="m61 31 31 2-4 5-28-1Z" fill="#f6c458"/><path d="m39 88 2 5 5 1-5 2-2 5-2-5-5-2 5-1Zm39-7 2 4 5 2-5 1-2 5-2-5-4-1 4-2Z" fill="#f2caff"/>`,
-  `<path d="M51 30h25" stroke="#ffd476" stroke-width="3.4" stroke-linecap="round"/><path d="M51 35h25" stroke="#8beacb" stroke-width="3.4" stroke-linecap="round"/><path d="M51 40h25" stroke="#9fcfff" stroke-width="3.4" stroke-linecap="round"/><path d="m94 20-15 18 8 1-5 13 18-19-9-2Z" fill="#ffe26b" ${pen}/>`,
-  `<path d="M39 75q19 6 43-1l4 11q-17 8-44 1Z" fill="#ff776c" ${pen}/><path d="M82 77q16-5 25 4l-11 2 7 8q-16 1-21-10" fill="#ff776c" ${pen}/>`,
-  `<path d="M80 30c-13-5-10-18 1-15 0-11 13-13 15-2 9-6 17 4 10 11 7 9-4 17-12 10-4 11-16 9-14-4Z" fill="#fff2d5" ${pen}/><circle cx="91" cy="24" r="5" fill="#f6bd45"/><circle cx="35" cy="55" r="3.5" fill="#ffd5ac"/><circle cx="85" cy="55" r="3" fill="#ffd5ac"/><circle cx="79" cy="95" r="3.5" fill="#ffd5ac"/>`,
-];
-
-function face(digit) {
-  const [x, y] = faces[digit];
-  return `<g transform="translate(${x} ${y})">
-    <g fill="${digit === 0 ? "#8acdeb" : "#ffb3c6"}" opacity=".83"><ellipse cx="-14" cy="4" rx="4.6" ry="2.3"/><ellipse cx="14" cy="4" rx="4.6" ry="2.3"/></g>
-    <g class="face-idle">
-      <g class="eyes"><ellipse cx="-7.7" cy="-4.7" rx="5.1" ry="6.5" fill="white"/><ellipse cx="7.7" cy="-4.7" rx="5.1" ry="6.5" fill="white"/>
-        <g fill="#2b2d42"><ellipse cx="-6.7" cy="-3.8" rx="2.7" ry="3.8"/><ellipse cx="8.5" cy="-3.8" rx="2.7" ry="3.8"/></g><g fill="#fff"><circle cx="-6" cy="-5.2" r="1"/><circle cx="9.2" cy="-5.2" r="1"/></g>
-      </g><path d="M-4 4q4 6 8 0" fill="none" ${pen}/>
-    </g>
-    <g class="face-listen"><g fill="#fff"><ellipse cx="-8" cy="-5" rx="5.7" ry="7.3"/><ellipse cx="8" cy="-5" rx="5.7" ry="7.3"/></g>
-      <g fill="#2b2d42"><ellipse cx="-6" cy="-4" rx="2.9" ry="3.8"/><ellipse cx="10" cy="-4" rx="2.9" ry="3.8"/><ellipse cy="5.6" rx="3.2" ry="3.8"/></g>
-      <g fill="white"><circle cx="-5.4" cy="-5.5" r=".9"/><circle cx="10.7" cy="-5.5" r=".9"/></g>
-    </g>
-    <g class="face-happy"><path d="M-12-3q4-6 8 0m8 0q4-6 8 0" fill="none" ${pen}/><path d="M-6 3h12q-1 9-6 9t-6-9Z" fill="#2b2d42"/><path d="M-3 9q3-3 6 0-3 3-6 0Z" fill="#ff91a1"/></g>
-  </g>`;
-}
-
-function buddy(digit, extraClass = "") {
-  return `<svg class="buddy ${extraClass}" viewBox="0 0 120 154" aria-hidden="true">
-    <ellipse class="buddy-shadow" cx="60" cy="145" rx="37" ry="5" fill="#2b2d42" opacity=".15"/>
-    <g class="buddy-art">
-      <g fill="none" stroke="#2b2d42" stroke-width="3.4" stroke-linecap="round">
-        <path class="hand" d="M26 87q-13-1-16-13m0 0-4-5m4 5 1-7M90 87q12 1 18-10m0 0 4-4m-4 4 1-6"/>
-        <path d="M45 123q-4 17-12 17m42-17q4 17 12 17"/>
-      </g>
-      <g fill="none" stroke-linecap="round" stroke-linejoin="round">
-        <path d="${paths[digit]}" stroke="#2b2d42" stroke-width="36"/>
-        <path d="${paths[digit]}" stroke="${colours[digit]}" stroke-width="29"/>
-        <path d="${shines[digit]}" stroke="white" stroke-width="4.5" opacity=".58"/>
-      </g>
-      ${accessories[digit]}
-      ${face(digit)}
-    </g>
-  </svg>`;
-}
-
-function tokens(digit) {
-  if (!digit) {
-    return '<svg class="zero-token" viewBox="0 0 48 31"><path d="M11 25c-11 0-11-10-4-12 0-8 11-10 15-5 6-6 14-3 15 3 10-1 12 14 2 14Z" fill="#fcfdf2" stroke="#74938b" stroke-width="2" stroke-dasharray="3 3"/></svg>';
-  }
-  return Array.from({length: digit}, (_, index) => `<svg class="token" viewBox="0 0 23 22" style="--token:${colours[digit]}"><rect class="tile" x="1" y="1" width="21" height="20" rx="6" stroke="#28352b" stroke-opacity=".53"/>
-     ${index % 3 === 0 ? '<path d="m11.5 5.5 1.5 3 3.2.4-2.3 2.3.5 3.2-2.9-1.5-2.9 1.5.6-3.2-2.4-2.3 3.2-.4Z" fill="#fff8dc"/>' : '<path d="M8.5 9v.1m6 0V9m-5.7 3q2.7 3 5.4 0" stroke="#2b2d42" stroke-width="1.2" stroke-linecap="round" fill="none"/>'}
-    </svg>`).join("");
-}
-
 const catalog = [
   ["dinosaur", "Dinosaur", "恐龙", '<path d="M7 45c7 4 13 1 16-4 3-5 3-12 8-17l-2-7 7 2 6-7 2 6q12-1 12 11 0 7-15 7l-1 12q11-2 12 4H21Q10 53 7 45Z" fill="#83c889"/><path d="M41 27v.1m9 4v.1M26 44l6-2" stroke-width="3"/><path d="m18 40 3-6 6 2" fill="#e7ce63"/>'],
   ["unicorn", "Unicorn", "独角兽", '<path d="m36 22 9-16 2 19" fill="#f7d16c"/><path d="M48 28 53 14l-13 6c-19-4-29 9-26 23l-6 7 22 7 8-14c17 3 23-1 19-8Z" fill="#fff0e5"/><path d="M37 21C19 9 8 28 12 42l-5 9 11 3c2-8 8-8 8-15-1-11 3-14 11-18Z" fill="#c2a8ea"/><path d="M43 32v.1m9 7v.1" stroke-width="3"/>'],
@@ -554,23 +487,31 @@ const catalog = [
 function sticker(entry, locked = false) {
   const [, english, chinese, art] = entry;
   const drawing = locked ? '<rect x="20" y="29" width="24" height="19" rx="5" fill="#cad4c3"/><path d="M25 29v-7a7 7 0 0 1 14 0v7m-7 7v4" fill="none"/>' : art;
-  const name = locked ? `Locked · 未解锁 <span class="sr-only">${english} · ${chinese}</span>` : `${english} · ${zh(chinese)}`;
+  const caption = localText(english, chinese);
+  const name = locked ? `${localText("Locked", "未解锁")} <span class="sr-only">${caption}</span>` : caption;
   return `<figure class="sticker${locked ? " locked" : ""}"><svg aria-hidden="true" viewBox="0 0 64 64"><g stroke="#354841" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${drawing}</g></svg><figcaption>${name}</figcaption></figure>`;
 }
 
 const SETTINGS_KEY = "number-buddies.settings";
 const REWARDS_KEY = "number-buddies.rewards";
-const defaults = {duration: "10", pace: "normal", difficulty: "seedling", language: "zh", music: .14, sfx: .55, musicEnabled: true, sfxEnabled: true, read: false};
+const defaults = {
+  duration: "10", pace: "normal", difficulty: "seedling", language: "zh", scene: defaultScene.id,
+  music: .14, sfx: .55, musicEnabled: true, sfxEnabled: true, read: false, handsFree: false,
+};
 const pace = {
   relaxed: {hint: 8000, feedback: 2400, scale: 4 / 3},
   normal: {hint: 6000, feedback: 1800, scale: 1},
   fast: {hint: 4000, feedback: 1200, scale: 2 / 3},
 };
 const options = {
-  duration: ["Round Time", "游戏时长", [["5", "5 min", "5 分钟"], ["10", "10 min", "10 分钟"], ["15", "15 min", "15 分钟"], ["unlimited", "∞ Unlimited", "不限时"]]],
-  pace: ["Game Speed", "游戏节奏", [["relaxed", "🐢 Relaxed", "慢慢来"], ["normal", "🐇 Normal", "刚刚好"], ["fast", "🚀 Fast", "加速"]]],
-  difficulty: ["Difficulty", "难度", [["seedling", "🌱 Seedling", "和为 0–10"], ["explorer", "🧭 Explorer", "和为 0–18"]]],
-  language: ["Speech Language", "语音语言", [["zh", "Mandarin", "中文（普通话）"], ["en", "English", "英语"]]],
+  duration: ["Round Time", "游戏时长", [["5", "5 min", "5 分钟"], ["10", "10 min", "10 分钟"], ["15", "15 min", "15 分钟"], ["unlimited", "∞ Unlimited", "∞ 不限时"]]],
+  pace: ["Game Speed", "游戏节奏", [["relaxed", "🐢 Relaxed", "🐢 慢慢来"], ["normal", "🐇 Normal", "🐇 刚刚好"], ["fast", "🚀 Fast", "🚀 加速"]]],
+  difficulty: ["Difficulty", "难度", [
+    ["seedling", "🌱 Seedling", "🌱 新手", ["Sum 0–10", "和为 0–10"]],
+    ["explorer", "🧭 Explorer", "🧭 探索者", ["Sum 0–18", "和为 0–18"]],
+  ]],
+  language: ["Language", "语言", [["zh", "Mandarin", "普通话"], ["en", "English", "英语"]]],
+  scene: ["Scene", "场景", scenes.map(({id, name}) => [id, ...name])],
 };
 
 function readStorage(key) {
@@ -599,8 +540,12 @@ const rewards = {
 
 function choices(key, location) {
   const [english, chinese, entries] = options[key];
-  return `<fieldset><legend>${english}${zh(chinese)}</legend><div class="choices">
-    ${entries.map(([value, label, translation]) => `<label class="choice"><input class="sr-only" type="radio" name="${location}-${key}" data-setting="${key}" value="${value}"><span>${label}<small class="zh" lang="zh-Hans">${translation}</small></span></label>`).join("")}
+  const layout = key === "scene" ? "choices scene-choices" : "choices";
+  return `<fieldset><legend data-en="${english}" data-zh="${chinese}"></legend><div class="${layout}">
+    ${entries.map(([value, label, translation, detail]) => `<label class="choice"><input class="sr-only" type="radio" name="${location}-${key}" data-setting="${key}" value="${value}"><span>
+      <span data-en="${label}" data-zh="${translation}"></span>
+      ${detail ? `<small data-en="${detail[0]}" data-zh="${detail[1]}"></small>` : ""}
+    </span></label>`).join("")}
   </div></fieldset>`;
 }
 
@@ -608,22 +553,50 @@ function soundSettings(location) {
   const rows = [["music", "Music", "音乐", "music"], ["sfx", "Effects", "音效", "sound"]];
   return `<div class="sound-settings">
     ${rows.map(([key, label, translation, symbol]) => `<div class="sound-row">
-      <button type="button" class="sound-toggle" data-audio="${key}Enabled" aria-pressed="true" aria-label="${label} · ${translation}">${icon(symbol)}</button>
-      <label for="${location}-${key}">${label}${zh(translation)}<span class="sr-only"> volume</span></label>
+      <button type="button" class="sound-toggle" data-audio="${key}Enabled" aria-pressed="true" data-en-label="${label}" data-zh-label="${translation}">${icon(symbol)}</button>
+      <label for="${location}-${key}"><span data-en="${label}" data-zh="${translation}"></span><span class="sr-only" data-en=" volume" data-zh="音量"></span></label>
       <input id="${location}-${key}" type="range" min="0" max="100" data-setting="${key}">
     </div>`).join("")}
-    <label class="read-toggle"><span>Read equations aloud${zh("朗读算式")}</span><input type="checkbox" data-setting="read"></label>
+    <label class="read-toggle"><span data-en="Read equations aloud" data-zh="朗读算式"></span><input type="checkbox" data-setting="read"></label>
+    <label class="read-toggle"><span data-en="Hands-free voice play" data-zh="免按键语音游戏"></span><input type="checkbox" data-setting="handsFree"></label>
   </div>`;
 }
 
 $("setup-settings").innerHTML = choices("duration", "setup") + choices("pace", "setup")
-  + `<div class="setting-pair">${choices("difficulty", "setup")}${choices("language", "setup")}</div>` + soundSettings("setup");
-$("pause-settings").innerHTML = choices("pace", "pause") + soundSettings("pause");
+  + `<div class="setting-pair">${choices("difficulty", "setup")}${choices("language", "setup")}</div>`
+  + choices("scene", "setup") + soundSettings("setup");
+$("pause-settings").innerHTML = choices("pace", "pause") + choices("scene", "pause") + soundSettings("pause");
 $("parade").innerHTML = [1, 3, 4].map(digit => buddy(digit)).join("");
 $("keypad").innerHTML = Array.from({length: 19}, (_, number) => `<button type="button" class="key" data-number="${number}">${number}</button>`).join("");
 const settingInputs = [...document.querySelectorAll("input[data-setting]")];
 const soundButtons = [...document.querySelectorAll("button[data-audio]")];
 const keys = [...$("keypad").children];
+const translatedCopy = document.querySelectorAll("[data-en]");
+const translatedLabels = document.querySelectorAll("[data-en-label]");
+
+function renderScene() {
+  const scene = scenes.find(({id}) => id === settings.scene) ?? defaultScene;
+  $("game").setAttribute("aria-label", localText(...scene.name));
+  const landscape = $("landscape");
+  if (landscape.dataset.scene === scene.id) return;
+  landscape.dataset.scene = scene.id;
+  landscape.style.setProperty("--scene-sky", scene.sky);
+  landscape.style.setProperty("--scene-ending-sky", scene.endingSky);
+  landscape.style.setProperty("--scene-listening-light", scene.listeningLight);
+  $("scene-artwork").innerHTML = scene.artwork;
+}
+
+function renderLanguage() {
+  document.documentElement.lang = localText("en", "zh-Hans");
+  document.title = localText("Number Buddies", "数字好朋友");
+  for (const element of translatedCopy) {
+    element.textContent = localText(element.dataset.en, element.dataset.zh);
+  }
+  for (const element of translatedLabels) {
+    element.setAttribute("aria-label", localText(element.dataset.enLabel, element.dataset.zhLabel));
+  }
+  renderScene();
+}
 
 function syncSettings() {
   for (const input of settingInputs) {
@@ -705,11 +678,26 @@ const transcripts = {
   zh: new Map([...mandarinNumbers.map((word, index) => [word, index]), ["〇", 0], ["两", 2], ["兩", 2], ["幺", 1], ["一十", 10], ...mandarinNumbers.slice(11).map((word, index) => ["一" + word, index + 11])]),
   en: new Map([...englishNumbers.map((word, index) => [word, index]), ["oh", 0], ["won", 1], ["to", 2], ["too", 2], ["tree", 3], ["for", 4], ["fore", 4], ["ate", 8]]),
 };
+const voiceCommands = {
+  zh: new Map([
+    ["暂停", "pause"], ["暂停游戏", "pause"], ["继续", "resume"], ["继续游戏", "resume"],
+    ["结束本轮", "finish"], ["结束游戏", "finish"], ["看答案", "reveal"], ["告诉我", "reveal"],
+  ]),
+  en: new Map([
+    ["pause", "pause"], ["pause game", "pause"], ["resume", "resume"], ["continue", "resume"],
+    ["finish round", "finish"], ["finish the round", "finish"], ["finish session", "finish"],
+    ["show answer", "reveal"], ["show the answer", "reveal"], ["show me", "reveal"],
+  ]),
+};
+
+function normalizeSpeech(transcript) {
+  if (typeof transcript !== "string") return "";
+  return transcript.normalize("NFKC").trim().toLowerCase().replace(/[.!?,;:。！？、，；…]+$/u, "").trimEnd();
+}
 
 function parseAnswer(transcript, language) {
-  if (typeof transcript !== "string") return null;
-  const answer = transcript.normalize("NFKC").trim().toLowerCase().replace(/[.!?,;:。！？、，；…]+$/u, "").trimEnd();
-  if (/^(?:[0-9]|1[0-8])$/u.test(answer)) return Number(answer);
+  const answer = normalizeSpeech(transcript);
+  if (language === "en" && /^(?:[0-9]|1[0-8])$/u.test(answer)) return Number(answer);
   return transcripts[language].get(answer) ?? null;
 }
 
@@ -879,21 +867,27 @@ function playUiTap() {
   else if (settings.sfxEnabled) unlockAudio().then(() => audio.cue("tap"));
 }
 
-const message = {
-  ready: pairText("Say or pick the answer!", "说出或选出答案！"),
-  retry: pairText("Say the number again or choose it below.", "再说一次，或在下面选一个数字。"),
-  almost: pairText("Almost! Let's count!", "差一点点，数一数！"),
-  range: pairText("Choose a number from 0 to 18.", "请选择 0 到 18 之间的数字。"),
-  keypad: pairText("Choose a number below or type your answer.", "在下面选一个数字，也可以用键盘输入。"),
-  listening: pairText("Listening…", "正在听…"),
-  starting: pairText("Getting the microphone ready…", "正在准备麦克风…"),
-  recognizing: pairText("Checking what you said…", "正在识别你说的数字…"),
-  testRetry: pairText("Try saying one number from 0 to 18.", "请试着说出一个 0 到 18 的数字。"),
+const messages = {
+  ready: ["Say or pick the answer!", "说出或选出答案！"],
+  retry: ["Say the number again or choose it below.", "请用普通话说出答案，或在下面选一个数字。"],
+  almost: ["Almost! Let's count!", "差一点点，数一数！"],
+  range: ["Choose a number from 0 to 18.", "请选择 0 到 18 之间的数字。"],
+  listening: ["Listening…", "正在听…"],
+  starting: ["Getting the microphone ready…", "正在准备麦克风…"],
+  recognizing: ["Checking what you said…", "正在识别你说的数字…"],
+  testRetry: ["Try saying one number from 0 to 18.", "请用普通话说一个 0 到 18 的数字。"],
+  testNoSpeech: ["No speech recognized", "未识别到语音"],
+  testFailed: ["Voice recognition failed. Try again.", "语音识别失败，请重试。"],
 };
 const voiceStateText = {
-  loading: pairText("Checking Voice", "正在检查语音"),
-  ready: pairText("Local Voice Ready", "本地语音已就绪"),
-  unavailable: pairText("Use Keypad", "请使用键盘"),
+  loading: ["Checking Voice", "正在检查语音"],
+  ready: ["Local Voice Ready", "本地语音已就绪"],
+  unavailable: ["Use Keypad", "请使用键盘"],
+};
+const gameVoiceStateText = {
+  loading: ["Checking Voice", "检查语音"],
+  ready: ["Voice Ready", "语音就绪"],
+  unavailable: ["Voice Unavailable", "语音不可用"],
 };
 const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
 let screen = "setup";
@@ -908,6 +902,7 @@ let reading = null;
 
 function switchScreen(next) {
   screen = next;
+  document.body.dataset.screen = next;
   $("setup").hidden = next !== "setup";
   $("game").hidden = next !== "game";
   $("summary-screen").hidden = next !== "summary";
@@ -943,6 +938,7 @@ function tick() {
 
 function frame() {
   tick();
+  maybeStartHandsFree();
   requestAnimationFrame(frame);
 }
 
@@ -959,19 +955,20 @@ function renderClock() {
   $("timer-fill").style.width = percent;
   $("timer-sun").style.left = percent;
   setText("timer-value", `${String(Math.floor(seconds / 60)).padStart(2, "0")}:${String(seconds % 60).padStart(2, "0")}`);
-  document.body.classList.toggle("afternoon", remaining <= 120000);
+  document.body.classList.toggle("round-ending", remaining <= 120000);
 }
 
 function beginWrap() {
   game.wrapping = true;
-  setText("question-label", pairText("Last question", "最后一题"));
-  setText("question-announcement", pairText("Last question. You can answer, see the answer, or finish.", "最后一题。你可以作答、看答案或结束。"));
+  setText("question-label", localText("Last question", "最后一题"));
+  setText("question-announcement", localText("Last question. You can answer, see the answer, or finish.", "最后一题。你可以作答、看答案或结束。"));
   renderControls();
 }
 
 function expireGrace() {
   game.deadline = true;
-  const active = voice && voice.owner === game.question && ["listening", "recognizing"].includes(voice.phase);
+  const active = voice?.owner === game.question && (voice.phase === "recognizing"
+    || (voice.phase === "listening" && (!voice.automatic || voice.voicedFrames >= voice.rate * .035)));
   if (!active) {
     cancelVoice();
     if (game.phase === "open") reveal();
@@ -981,6 +978,8 @@ function expireGrace() {
 
 function startSession() {
   cancelVoice();
+  releaseRoundMicrophone();
+  clearTestResult();
   stopReading();
   closeDialog(false);
   audio.cutEffects();
@@ -989,6 +988,7 @@ function startSession() {
     deck: new Deck(settings.difficulty === "seedling" ? 10 : 18),
     elapsed: 0, anchor: performance.now(), number: 0, stars: 0, displayedStars: 0, streak: 0, best: 0,
     solved: 0, revealed: 0, stickers: [], tasks: new Map(), wrapping: false, deadline: false,
+    microphone: null, micMuted: false, micRetryAt: 0,
   };
   game = session;
   $("reward-area").replaceChildren();
@@ -997,7 +997,12 @@ function startSession() {
   renderScore();
   renderClock();
   const audioReady = unlockAudio();
+  if (settings.handsFree && navigator.mediaDevices?.getUserMedia) {
+    micProblem = null;
+    roundMicrophone(game);
+  }
   newQuestion();
+  refreshVoice({showLoading: false});
   audio.playMusic(true);
   audioReady.then(() => {
     if (game === session && !modal && game.number === 1 && game.phase === "open") {
@@ -1030,10 +1035,10 @@ function newQuestion() {
   $("voice-echo").hidden = true;
   $("celebration").replaceChildren();
   $("jar").classList.remove("jar-land");
-  const label = pairText(`Question ${game.number}`, `第 ${game.number} 题`);
+  const label = localText(`Question ${game.number}`, `第 ${game.number} 题`);
   setText("question-label", label);
-  setText("question-announcement", pairText(`${pair.a} plus ${pair.b} equals what?`, `${pair.a} 加 ${pair.b} 等于几？`));
-  showFeedback(message.ready);
+  setText("question-announcement", localText(`${pair.a} plus ${pair.b} equals what?`, `${pair.a} 加 ${pair.b} 等于几？`));
+  showFeedback(localText(...messages.ready));
   renderAnswer();
   renderControls();
   const card = $("question");
@@ -1062,7 +1067,7 @@ function showFeedback(text, tone = "") {
 function renderEquationText() {
   const {a, b} = game.question;
   const right = game.result ?? (game.typed || "?");
-  const count = game.counting ? pairText(`Counting ${a} and ${b} blocks`, `数一数 ${a} 和 ${b} 个方块`) : "";
+  const count = game.counting ? localText(`Counting ${a} and ${b} blocks`, `数一数 ${a} 和 ${b} 个方块`) : "";
   setText("equation-text", count ? `${a} + ${b} = ${right} · ${count}` : `${a} + ${b} = ${right}`);
 }
 
@@ -1132,7 +1137,8 @@ function startCounting({revealAll = false} = {}) {
 }
 
 function maybeHint() {
-  if (!game || modal || game.deadline || game.phase !== "open" || !game.hintWaiting || voice || reading) return;
+  const waitingForSpeech = voice?.automatic && voice.phase === "listening" && !voice.voicedFrames;
+  if (!game || modal || game.deadline || game.phase !== "open" || !game.hintWaiting || (voice && !waitingForSpeech) || reading) return;
   game.hintWaiting = false;
   startCounting();
 }
@@ -1166,7 +1172,7 @@ function addBalloons(count) {
   for (let index = 0; index < count * 3; index++) {
     const button = document.createElement("button");
     button.type = "button";
-    button.setAttribute("aria-label", "Pop celebration balloon · 戳破庆祝气球");
+    button.setAttribute("aria-label", localText("Pop celebration balloon", "戳破庆祝气球"));
     button.style.setProperty("--balloon", balloonColours[index % balloonColours.length]);
     button.innerHTML = '<svg aria-hidden="true"><use href="#i-balloon"/></svg>';
     button.addEventListener("click", () => {
@@ -1229,13 +1235,13 @@ function reveal() {
   $("voice-echo").hidden = true;
   renderAnswer();
   renderControls();
-  showFeedback(pairText(`The answer is ${game.result}. Let's count!`, `答案是 ${game.result}。一起数一数！`), "good");
+  showFeedback(localText(`The answer is ${game.result}. Let's count!`, `答案是 ${game.result}。一起数一数！`), "good");
   audio.cue("flip", game.question.pace.scale);
   startCounting({revealAll: true});
   schedule("feedback", game.question.pace.feedback, nextOrSummary);
 }
 
-function submit(number, attempt = null, transcript = null) {
+function submit(number, attempt = null) {
   if (!game || modal || game.phase !== "open" || (game.deadline && !attempt)) return;
   if (attempt && attempt.owner !== game.question) return;
   const question = game.question;
@@ -1251,9 +1257,8 @@ function submit(number, attempt = null, transcript = null) {
   game.typed = "";
   game.result = number;
   if (attempt) {
-    const spoken = String(number);
-    const display = attempt.language === "zh" && !/^[0-9]/u.test(transcript.normalize("NFKC").trim()) ? mandarinNumbers[number] : spoken;
-    setText("voice-echo", pairText(`“${display}”`, "听到了"));
+    const display = attempt.language === "zh" ? mandarinNumbers[number] : String(number);
+    setText("voice-echo", localText(`Heard “${display}”`, `听到“${display}”`));
     $("voice-echo").hidden = false;
     audio.cue("echo", correct ? question.pace.scale : 1);
   }
@@ -1264,7 +1269,7 @@ function submit(number, attempt = null, transcript = null) {
     question.wrong++;
     game.streak = 0;
     renderScore();
-    showFeedback(pairText(`You picked ${number}.`, `你选了 ${number}。`), "try");
+    showFeedback(localText(`You picked ${number}.`, `你选了 ${number}。`), "try");
     schedule("wobble", 200, () => audio.cue("wrong"));
     schedule("feedback", 600, () => {
       $("voice-echo").hidden = true;
@@ -1276,7 +1281,7 @@ function submit(number, attempt = null, transcript = null) {
       }
       renderAnswer();
       renderControls();
-      showFeedback(message.almost, "try");
+      showFeedback(localText(...messages.almost), "try");
       audio.cue("poof");
       startCounting();
     });
@@ -1294,8 +1299,8 @@ function submit(number, attempt = null, transcript = null) {
   const {milestones, unlocked} = addStars(earned);
   const scale = question.pace.scale;
   renderScore();
-  const praise = pairText(`Awesome! ${question.a} + ${question.b} = ${number}. +${earned} ${earned === 1 ? "star" : "stars"}!`, `太棒了！获得 ${earned} 颗星星！`);
-  const stickerPraise = unlocked ? " " + pairText("New sticker!", "新贴纸！") : "";
+  const praise = localText(`Awesome! ${question.a} + ${question.b} = ${number}. +${earned} ${earned === 1 ? "star" : "stars"}!`, `太棒了！获得 ${earned} 颗星星！`);
+  const stickerPraise = unlocked ? " " + localText("New sticker!", "新贴纸！") : "";
   showFeedback(praise + stickerPraise, "good");
   if (reducedMotion.matches) {
     game.displayedStars = game.stars;
@@ -1335,20 +1340,22 @@ function endSession() {
   const summary = game;
   closeDialog(false);
   cancelVoice();
+  releaseRoundMicrophone();
   stopReading();
   game = null;
   audio.cutEffects();
   audio.playMusic(false);
   audio.cue("finale");
-  document.body.classList.remove("afternoon");
+  document.body.classList.remove("round-ending");
   const entries = catalog.filter(([id]) => summary.stickers.includes(id));
   setText("summary-solved", String(summary.solved));
   setText("summary-revealed", String(summary.revealed));
   setText("summary-stars", String(summary.stars));
   setText("summary-streak", String(summary.best));
-  setText("summary-sticker-count", pairText(`New stickers: ${entries.length}`, `新贴纸：${entries.length}`));
+  setText("summary-sticker-count", localText(`New stickers: ${entries.length}`, `新贴纸：${entries.length}`));
   $("summary-stickers").innerHTML = entries.map(entry => sticker(entry)).join("");
   $("summary-stickers").hidden = !entries.length;
+  stopVoiceStatusCheck();
   switchScreen("summary");
   $("summary-title").focus();
 }
@@ -1356,37 +1363,39 @@ function endSession() {
 function returnToTitle() {
   closeDialog(false);
   cancelVoice();
+  releaseRoundMicrophone();
   stopReading();
   game = null;
   audio.cutEffects();
   audio.playMusic(false);
-  document.body.classList.remove("afternoon");
-  setText("test-result", "");
+  document.body.classList.remove("round-ending");
+  clearTestResult();
   switchScreen("setup");
   refreshVoice();
   $("play").focus();
 }
 
-function openDialog(kind) {
+function openDialog(kind, {listenForCommands = false} = {}) {
   if (modal) return;
   if (game) {
     tick();
     if (!game) return;
   }
   const dialog = $(kind === "pause" ? "pause-dialog" : "book-dialog");
-  modal = {dialog, focus: document.activeElement};
+  modal = {dialog, focus: document.activeElement, listenForCommands};
   if (game) {
     document.body.classList.add("paused");
     cancelVoice();
+    if (!listenForCommands) releaseRoundMicrophone();
     stopReading();
     audio.cutEffects();
     renderControls();
   } else {
-    if (voice) setText("test-result", "");
+    if (voice) clearTestResult();
     cancelVoice();
   }
   if (kind === "book") {
-    setText("book-total", pairText(`${rewards.stars} lifetime stars`, `累计 ${rewards.stars} 颗星星`));
+    setText("book-total", localText(`${rewards.stars} lifetime stars`, `累计 ${rewards.stars} 颗星星`));
     $("stickers").innerHTML = catalog.map(entry => sticker(entry, !rewards.unlocked.includes(entry[0]))).join("");
   }
   dialog.showModal();
@@ -1396,6 +1405,7 @@ function openDialog(kind) {
 function closeDialog(resume = true) {
   if (!modal) return;
   const {dialog, focus} = modal;
+  if (voice?.owner === modal) cancelVoice();
   modal = null;
   dialog.close();
   document.body.classList.remove("paused");
@@ -1403,62 +1413,128 @@ function closeDialog(resume = true) {
     game.anchor = performance.now();
     tick();
     if (!game) return;
+    if (game.deadline && game.phase === "open" && !voice) reveal();
     renderControls();
     maybeHint();
   }
   if (resume && focus && focus.isConnected && !focus.hidden) focus.focus({preventScroll: true});
 }
 
+const setupMeter = $("setup-meter");
+const gameMeter = $("game-meter");
+const pauseMeter = $("pause-meter");
+const meterSegments = 10;
+for (const meter of [setupMeter, gameMeter, pauseMeter]) {
+  for (let index = 0; index < meterSegments; index++) {
+    const segment = document.createElement("span");
+    segment.style.setProperty("--segment", index);
+    segment.setAttribute("aria-hidden", "true");
+    meter.append(segment);
+  }
+}
+
+function setMeterLevel(meter, level) {
+  if (meter.getAttribute("aria-valuenow") === String(level)) return;
+  meter.setAttribute("aria-valuenow", level);
+  for (let index = 0; index < meterSegments; index++) {
+    meter.children[index].classList.toggle("lit", index < level);
+  }
+  if (meter === gameMeter) $("mic").style.setProperty("--voice-level", level / meterSegments);
+}
+
+function showMeter(meter, listening) {
+  meter.hidden = !listening;
+  if (!listening) setMeterLevel(meter, 0);
+}
+
 function renderVoice() {
   const test = screen === "setup" && voice?.owner === $("setup") ? voice : null;
+  showMeter(setupMeter, test?.phase === "listening");
   const status = micProblem ? "unavailable" : voiceState;
   $("voice-status").dataset.state = status;
-  setText("voice-status", voiceStateText[status]);
+  setText("voice-status", localText(...voiceStateText[status]));
   const testAvailable = voiceState === "ready" && Boolean(navigator.mediaDevices?.getUserMedia);
   $("test-mic").setAttribute("aria-disabled", !testAvailable && !test);
-  setText("test-mic", test ? pairText("Stop Test", "停止测试") : pairText("Test Mic", "测试麦克风"));
+  setText("test-mic", test ? localText("Stop Test", "停止测试") : localText("Test Mic", "测试麦克风"));
   if (test) setText("test-result", voiceMessage(test.phase));
   if (!game) return;
+  $("game-voice-status").dataset.state = status;
+  setText("game-voice-status", localText(...gameVoiceStateText[status]));
   const run = voice?.owner === game.question ? voice : null;
   const phase = run?.phase ?? "idle";
+  const voicePause = Boolean(settings.handsFree && modal?.listenForCommands);
+  const pausedRun = voicePause && voice?.owner === modal ? voice : null;
+  $("pause-voice").hidden = !voicePause;
+  showMeter(pauseMeter, pausedRun?.phase === "listening");
+  if (voicePause) {
+    setText("pause-voice-status", pausedRun ? voiceMessage(pausedRun.phase) : localText(...gameVoiceStateText[status]));
+  }
+  showMeter(gameMeter, phase === "listening");
   const mic = $("mic");
   $("game").dataset.voice = phase;
   mic.dataset.state = phase;
   const canStart = game.phase === "open" && !game.deadline && !modal && testAvailable;
-  mic.setAttribute("aria-disabled", !(canStart || (run && phase !== "recognizing")));
-  mic.setAttribute("aria-pressed", Boolean(run && phase !== "recognizing"));
-  mic.setAttribute("aria-label", run && phase !== "recognizing"
-    ? pairText("Stop microphone", "停止录音")
-    : pairText("Use microphone", "使用麦克风"));
-  let label;
+  const autoEnabled = settings.handsFree && !game.micMuted && !micProblem;
+  $("voice-help").hidden = !autoEnabled || status !== "ready";
+  if (!$("voice-help").hidden) {
+    setText("voice-help", $("show-me").hidden
+      ? localText("Say a number, “Pause” or “Finish round”.", "说出数字，或说“暂停”“结束本轮”。")
+      : localText("Say a number, “Show answer”, “Pause” or “Finish round”.", "说出数字，或说“看答案”“暂停”“结束本轮”。"));
+  }
+  if (settings.handsFree) {
+    mic.setAttribute("aria-disabled", !testAvailable || Boolean(modal) || (game.deadline && !autoEnabled));
+    mic.setAttribute("aria-pressed", autoEnabled);
+    mic.setAttribute("aria-label", autoEnabled
+      ? localText("Turn off hands-free microphone", "关闭免按键麦克风")
+      : localText("Turn on hands-free microphone", "开启免按键麦克风"));
+  } else {
+    mic.setAttribute("aria-disabled", !(canStart || (run && phase !== "recognizing")));
+    mic.setAttribute("aria-pressed", Boolean(run && phase !== "recognizing"));
+    mic.setAttribute("aria-label", run && phase !== "recognizing"
+      ? localText("Stop microphone", "停止录音")
+      : localText("Use microphone", "使用麦克风"));
+  }
+  let label = "";
   if (run) {
     label = voiceMessage(phase);
-  } else if (status === "loading") {
-    label = voiceStateText.loading;
-  } else if (status !== "ready") {
-    label = voiceStateText.unavailable;
-  } else {
-    label = `<span>Tap to speak · 点击说话</span><span><kbd>Space</kbd> on the equation · 在算式上按空格键</span>`;
+  } else if (status === "unavailable") {
+    label = localText(...voiceStateText.unavailable);
+  } else if (status === "ready" && settings.handsFree) {
+    label = game.micMuted ? localText("Microphone off", "麦克风已关闭")
+      : localText("Hands-free mic on", "免按键麦克风已开启");
+  } else if (status === "ready") {
+    label = localText(
+      "<span>Tap to speak</span><span><kbd>Space</kbd> on the equation</span>",
+      "<span>点麦克风说话</span><span>在算式上按 <kbd>空格</kbd></span>",
+    );
   }
   if ($("mic-label").innerHTML !== label) $("mic-label").innerHTML = label;
 }
 
 function voiceMessage(phase) {
-  if (phase === "listening") return message.listening;
-  if (phase === "recognizing") return message.recognizing;
-  return message.starting;
+  if (phase === "listening") return localText(...messages.listening);
+  if (phase === "recognizing") return localText(...messages.recognizing);
+  return localText(...messages.starting);
 }
 
-function refreshVoice() {
+function stopVoiceStatusCheck() {
   clearTimeout(voicePoll);
-  statusRequest?.abort();
+  const previous = statusRequest;
+  statusRequest = null;
+  previous?.abort();
+}
+
+function refreshVoice({showLoading = true} = {}) {
+  stopVoiceStatusCheck();
   if (!navigator.mediaDevices?.getUserMedia) {
     voiceState = "unavailable";
     renderVoice();
     return;
   }
-  voiceState = "loading";
-  renderVoice();
+  if (showLoading) {
+    voiceState = "loading";
+    renderVoice();
+  }
   const language = settings.language;
 
   async function check() {
@@ -1479,6 +1555,7 @@ function refreshVoice() {
     }
     renderVoice();
     if (voiceState === "loading") voicePoll = setTimeout(check, 850);
+    else if (screen === "game") voicePoll = setTimeout(check, 10000);
   }
 
   check();
@@ -1587,13 +1664,83 @@ function loadWorklet(context) {
   return workletReady;
 }
 
+function openMicrophone() {
+  return navigator.mediaDevices.getUserMedia({audio: {
+    channelCount: {ideal: 1}, echoCancellation: true, noiseSuppression: true, autoGainControl: true,
+  }});
+}
+
+function releaseRoundMicrophone() {
+  if (!game?.microphone) return;
+  const {stream} = game.microphone;
+  game.microphone = null;
+  stream?.getTracks().forEach(track => track.stop());
+}
+
+function roundMicrophone(round) {
+  if (round.microphone) return round.microphone.ready;
+  const microphone = {stream: null};
+  round.microphone = microphone;
+  microphone.ready = openMicrophone().then(stream => {
+    if (game !== round || round.microphone !== microphone) {
+      stream.getTracks().forEach(track => track.stop());
+      return null;
+    }
+    microphone.stream = stream;
+    for (const track of stream.getAudioTracks()) {
+      track.enabled = false;
+      track.addEventListener("ended", () => {
+        if (game !== round || round.microphone !== microphone) return;
+        releaseRoundMicrophone();
+        reportMicProblem();
+      }, {once: true});
+    }
+    return stream;
+  }).catch(error => {
+    if (game === round && round.microphone === microphone) {
+      releaseRoundMicrophone();
+      reportMicProblem(error);
+    }
+    return null;
+  });
+  return microphone.ready;
+}
+
+function reportMicProblem(error) {
+  micProblem = ["NotAllowedError", "SecurityError"].includes(error?.name)
+    ? localText("Microphone permission was denied. You can still play with the keypad.", "麦克风权限未开启。你仍可使用数字键盘。")
+    : localText("Microphone unavailable. You can still play with the keypad.", "麦克风不可用。你仍可使用数字键盘。");
+  cancelVoice();
+  renderVoice();
+  if (screen === "setup") setText("test-result", micProblem);
+  else if (modal?.listenForCommands) setText("pause-voice-status", micProblem);
+  else if (game?.deadline && game.phase === "open") reveal();
+  else if (game) {
+    showFeedback(micProblem);
+    maybeHint();
+  }
+}
+
+function maybeStartHandsFree() {
+  if (!game || !settings.handsFree || game.micMuted || micProblem || document.hidden
+      || voice || reading || voiceState !== "ready" || performance.now() < game.micRetryAt) return;
+  if (modal) {
+    if (modal.listenForCommands) beginVoice(modal, {automatic: true});
+  } else if (game.phase === "open" && !game.deadline) {
+    beginVoice(game.question, {automatic: true});
+  }
+}
+
 function detachCapture(attempt) {
   clearTimeout(attempt.limit);
   if (attempt.recorder) attempt.recorder.port.onmessage = null;
   attempt.source?.disconnect();
   attempt.recorder?.disconnect();
   attempt.monitor?.disconnect();
-  attempt.stream?.getTracks().forEach(track => track.stop());
+  attempt.stream?.getTracks().forEach(track => {
+    if (attempt.automatic) track.enabled = false;
+    else track.stop();
+  });
   attempt.stream = null;
   audio.capture(false);
 }
@@ -1612,51 +1759,115 @@ function cancelVoice() {
 }
 
 function isVoiceCurrent(attempt) {
-  if (voice !== attempt || modal) return false;
+  if (voice !== attempt) return false;
+  if (modal) return attempt.owner === modal && modal.listenForCommands;
   return screen === "setup"
     ? attempt.owner === $("setup")
     : game?.phase === "open" && attempt.owner === game.question;
 }
 
-function finishVoice(attempt, number = null, transcript = "") {
+function clearTestResult() {
+  $("test-transcript").hidden = true;
+  setText("test-result", "");
+  setText("test-transcript-text", "");
+}
+
+function showTestResult(language, number, transcript) {
+  if (transcript === null) {
+    setText("test-result", localText(...messages.testFailed));
+    return;
+  }
+  setText("test-result", number === null ? localText(...messages.testRetry) : localText(`Heard ${number}!`, `听到了 ${number}！`));
+  const output = $("test-transcript-text");
+  if (transcript.trim()) {
+    output.lang = language === "zh" ? "zh-Hans" : "en";
+    setText("test-transcript-text", transcript);
+  } else {
+    output.removeAttribute("lang");
+    setText("test-transcript-text", localText(...messages.testNoSpeech));
+  }
+  $("test-transcript").hidden = false;
+}
+
+function finishVoice(attempt, transcript = "") {
   tick();
   if (!isVoiceCurrent(attempt)) return;
   const wasTest = attempt.owner === $("setup");
   cancelVoice();
+  if (attempt.automatic) {
+    game.micRetryAt = performance.now() + (transcript === null ? 750 : 180);
+    if (handleVoiceCommand(attempt, transcript) || modal) return;
+  }
+  const number = parseAnswer(transcript, attempt.language);
   if (wasTest) {
-    setText("test-result", number === null ? message.testRetry : pairText(`Heard ${number}!`, `听到了 ${number}！`));
+    showTestResult(attempt.language, number, transcript);
   } else if (number !== null) {
-    submit(number, attempt, transcript);
+    submit(number, attempt);
   } else if (game.deadline) {
     reveal();
   } else {
-    showFeedback(message.retry);
+    showFeedback(localText(...messages.retry));
     maybeHint();
   }
 }
 
-function beginVoice(owner) {
+function handleVoiceCommand(attempt, transcript) {
+  const phrase = normalizeSpeech(transcript).replace(/\s+/gu, attempt.language === "zh" ? "" : " ");
+  const command = voiceCommands[attempt.language].get(phrase);
+  if (command === "finish") {
+    endSession();
+    return true;
+  }
+  if (modal) {
+    if (command === "resume") closeDialog();
+    return true;
+  }
+  if (command === "pause" && !game.deadline) {
+    openDialog("pause", {listenForCommands: true});
+    return true;
+  }
+  if (command === "reveal") {
+    if (!$("show-me").hidden || game.deadline) reveal();
+    else {
+      showFeedback(localText("Let's count together!", "我们一起数一数吧！"));
+      startCounting();
+    }
+    return true;
+  }
+  return false;
+}
+
+function beginVoice(owner, {automatic = false} = {}) {
   if (voiceState !== "ready" || !navigator.mediaDevices?.getUserMedia) return;
+  if (owner === $("setup")) clearTestResult();
   const attempt = {
-    owner, language: settings.language, phase: "preparing", chunks: [], frames: 0,
-    voicedFrames: 0, lastSpeech: 0, ambient: .002, rate: 0,
+    owner, automatic, language: settings.language, phase: "preparing", chunks: [], frames: 0,
+    meter: owner === $("setup") ? setupMeter : owner === modal ? pauseMeter : gameMeter,
+    voicedFrames: 0, lastSpeech: 0, ambient: .002, rate: 0, meterLevel: 0,
   };
   voice = attempt;
-  attempt.permissionLimit = setTimeout(() => finishVoice(attempt), 15000);
+  attempt.permissionLimit = setTimeout(() => {
+    if (!isVoiceCurrent(attempt)) return;
+    if (automatic) {
+      releaseRoundMicrophone();
+      reportMicProblem();
+    } else {
+      finishVoice(attempt, null);
+    }
+  }, 15000);
   stopReading();
-  stopCounting();
+  if (!automatic) stopCounting();
   audio.cutEffects();
   syncDucking();
   renderVoice();
   const contextReady = unlockAudio();
-  // Request permission during the button or keyboard gesture, before any asynchronous work.
-  navigator.mediaDevices.getUserMedia({audio: {
-    channelCount: {ideal: 1}, echoCancellation: true, noiseSuppression: true, autoGainControl: true,
-  }}).then(async stream => {
+  const opening = automatic ? roundMicrophone(game) : openMicrophone();
+  opening.then(async stream => {
     if (!isVoiceCurrent(attempt)) {
-      stream.getTracks().forEach(track => track.stop());
+      if (!automatic) stream?.getTracks().forEach(track => track.stop());
       return;
     }
+    if (!stream) throw new Error("Microphone disconnected");
     attempt.stream = stream;
     await contextReady;
     if (!isVoiceCurrent(attempt)) return;
@@ -1670,15 +1881,8 @@ function beginVoice(owner) {
     attempt.prepare = setTimeout(() => startCapture(attempt), 185);
   }).catch(error => {
     if (!isVoiceCurrent(attempt)) return;
-    micProblem = ["NotAllowedError", "SecurityError"].includes(error.name)
-      ? pairText("Microphone permission was denied. You can still play with the keypad.", "麦克风权限未开启。你仍可使用数字键盘。")
-      : pairText("Microphone unavailable. You can still play with the keypad.", "麦克风不可用。你仍可使用数字键盘。");
-    cancelVoice();
-    if (owner === $("setup")) setText("test-result", micProblem);
-    else {
-      showFeedback(micProblem);
-      maybeHint();
-    }
+    if (automatic) releaseRoundMicrophone();
+    reportMicProblem(error);
   });
 }
 
@@ -1688,6 +1892,8 @@ function startCapture(attempt) {
   clearTimeout(attempt.permissionLimit);
   const context = audio.context;
   try {
+    const tracks = attempt.stream.getAudioTracks();
+    if (!tracks.some(track => track.readyState === "live")) throw new Error("Microphone disconnected");
     attempt.rate = context.sampleRate;
     attempt.maxFrames = Math.floor(attempt.rate * 5);
     attempt.source = context.createMediaStreamSource(attempt.stream);
@@ -1695,17 +1901,26 @@ function startCapture(attempt) {
     attempt.monitor = context.createGain();
     attempt.monitor.gain.value = 0;
     attempt.recorder.port.onmessage = event => receiveAudio(attempt, event.data);
-    attempt.recorder.onprocessorerror = () => finishVoice(attempt);
+    attempt.recorder.onprocessorerror = () => {
+      if (!isVoiceCurrent(attempt)) return;
+      if (attempt.automatic) releaseRoundMicrophone();
+      reportMicProblem();
+    };
+    for (const track of tracks) {
+      if (attempt.automatic) track.enabled = true;
+      else track.addEventListener("ended", () => stopRecording(attempt), {once: true});
+    }
     attempt.source.connect(attempt.recorder).connect(attempt.monitor).connect(context.destination);
-    attempt.stream.getAudioTracks().forEach(track => track.addEventListener("ended", () => stopRecording(attempt), {once: true}));
   } catch {
-    finishVoice(attempt);
+    if (attempt.automatic) releaseRoundMicrophone();
+    reportMicProblem();
     return;
   }
   attempt.phase = "listening";
   audio.capture(true);
-  attempt.limit = setTimeout(() => stopRecording(attempt), 5000);
+  if (!attempt.automatic) attempt.limit = setTimeout(() => stopRecording(attempt), 5000);
   renderVoice();
+  maybeHint();
 }
 
 function receiveAudio(attempt, chunk) {
@@ -1722,12 +1937,26 @@ function receiveAudio(attempt, chunk) {
     square += sample * sample;
   }
   const rms = Math.sqrt(Math.max(0, square / part.length - (mean / part.length) ** 2));
+  // A logarithmic scale makes quiet speech visible. Ease the fall between syllables.
+  const level = clamp((20 * Math.log10(rms) + 58) / 44, 0, 1);
+  attempt.meterLevel += (level - attempt.meterLevel) * (level > attempt.meterLevel ? .65 : .19);
+  setMeterLevel(attempt.meter, Math.round(attempt.meterLevel * meterSegments));
   const threshold = clamp(attempt.ambient * 3, .006, .027);
   if (rms >= threshold) {
+    if (attempt.automatic && !attempt.voicedFrames) {
+      stopCounting();
+      attempt.limit = setTimeout(() => stopRecording(attempt), 5000);
+    }
     attempt.voicedFrames += part.length;
     attempt.lastSpeech = attempt.frames;
   } else if (!attempt.voicedFrames) {
     attempt.ambient = .86 * attempt.ambient + .14 * rms;
+    if (attempt.automatic) {
+      // Keep a short lead-in while waiting instead of buffering the whole quiet period.
+      while (attempt.frames > attempt.rate * .2 && attempt.chunks.length > 1) {
+        attempt.frames -= attempt.chunks.shift().length;
+      }
+    }
   }
   const speechStarted = attempt.voicedFrames >= attempt.rate * .035;
   if (attempt.frames >= attempt.maxFrames || (speechStarted && attempt.frames - attempt.lastSpeech >= attempt.rate * .6)) {
@@ -1792,27 +2021,52 @@ async function stopRecording(attempt) {
   const controller = new AbortController();
   attempt.request = controller;
   attempt.requestLimit = setTimeout(() => controller.abort(), 3000);
-  let transcript = "";
+  let transcript = null;
+  let recheckVoice = false;
   try {
     const response = await fetch(`/asr?language=${attempt.language}`, {
       method: "POST", headers: {"Content-Type": "audio/wav"}, body, signal: controller.signal,
     });
-    if (response.ok) ({text: transcript} = await response.json());
+    if (response.ok) {
+      const {text} = await response.json();
+      if (typeof text === "string") transcript = text;
+    } else {
+      recheckVoice = response.status >= 500;
+    }
   } catch {
     // A timed-out or canceled request has no score effect.
+    recheckVoice = true;
   } finally {
     clearTimeout(attempt.requestLimit);
   }
-  finishVoice(attempt, parseAnswer(transcript, attempt.language), transcript);
+  if (recheckVoice && isVoiceCurrent(attempt)) refreshVoice({showLoading: false});
+  finishVoice(attempt, transcript);
 }
 
 function pressMic(owner) {
   tick();
+  if (settings.handsFree && game && game.question === owner && !modal) {
+    if (voiceState !== "ready" || !navigator.mediaDevices?.getUserMedia) return;
+    if (game.micMuted || micProblem) {
+      if (game.deadline) return;
+      game.micMuted = false;
+      micProblem = null;
+      roundMicrophone(game);
+    } else {
+      game.micMuted = true;
+      cancelVoice();
+      releaseRoundMicrophone();
+      if (game.deadline && game.phase === "open") reveal();
+      else maybeHint();
+    }
+    renderVoice();
+    return;
+  }
   if (voice?.owner === owner) {
     if (voice.phase === "listening") stopRecording(voice);
     else if (voice.phase === "preparing") {
       cancelVoice();
-      if (owner === $("setup")) setText("test-result", "");
+      if (owner === $("setup")) clearTestResult();
       else maybeHint();
     }
     return;
@@ -1834,9 +2088,20 @@ function changeSetting(input) {
   audio.update();
   if (input.type !== "range") playUiTap();
   if (key === "language") {
+    renderLanguage();
     cancelVoice();
-    setText("test-result", "");
+    clearTestResult();
     refreshVoice();
+  }
+  if (key === "scene") renderScene();
+  if (key === "handsFree" && game) {
+    game.micMuted = false;
+    if (value) micProblem = null;
+    else {
+      if (voice?.automatic) cancelVoice();
+      releaseRoundMicrophone();
+    }
+    renderVoice();
   }
   if (key === "read" && !value) {
     stopReading();
@@ -1881,7 +2146,7 @@ $("question").addEventListener("keydown", event => {
     if (event.repeat || !game.typed) return;
     const number = Number(game.typed);
     if (number > 18) {
-      showFeedback(message.range);
+      showFeedback(localText(...messages.range));
       game.typed = "";
       renderAnswer();
     } else {
@@ -1933,8 +2198,15 @@ document.addEventListener("keydown", event => {
     openDialog("pause");
   }
 });
-window.addEventListener("pagehide", () => { cancelVoice(); stopReading(); });
+document.addEventListener("visibilitychange", () => {
+  if (!document.hidden || !game || !settings.handsFree) return;
+  if (voice?.automatic) cancelVoice();
+  releaseRoundMicrophone();
+  if (game.deadline && game.phase === "open" && !modal) reveal();
+});
+window.addEventListener("pagehide", () => { cancelVoice(); releaseRoundMicrophone(); stopReading(); });
 
+renderLanguage();
 syncSettings();
 refreshVoice();
 // Some browsers populate the list of installed voices after this first call.

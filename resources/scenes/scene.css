@@ -1,0 +1,55 @@
+.landscape {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.sky, .sky::after, .scene-listening-light {
+  position: absolute;
+  inset: 0;
+}
+
+.sky { background: var(--scene-sky); }
+.sky::after {
+  content: "";
+  background: var(--scene-ending-sky);
+  opacity: 0;
+  transition: opacity 1.5s;
+}
+
+body.round-ending .sky::after { opacity: 1; }
+
+.scene-listening-light {
+  background: var(--scene-listening-light);
+  opacity: 0;
+  transition: opacity .35s ease-out;
+}
+
+body:has(.game[data-voice="listening"]:not([hidden])) .scene-listening-light { opacity: .82; }
+
+.scene-backdrop, .scene-foreground {
+  position: absolute;
+  width: 100%;
+}
+
+.scene-backdrop {
+  z-index: 1;
+  top: 0;
+  height: 65%;
+}
+
+.scene-foreground {
+  z-index: 3;
+  bottom: 0;
+  height: clamp(146px, 26vh, 340px);
+}
+
+.landscape .rainbow { z-index: 2; }
+.paused .landscape * { animation-play-state: paused !important; }
+.paused .sky::after { transition-duration: 0s; }
+
+@media (prefers-reduced-motion: reduce) {
+  .landscape * { animation: none !important; }
+}

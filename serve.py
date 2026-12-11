@@ -19,12 +19,18 @@ import sys
 import tarfile
 import tempfile
 import threading
-from urllib.parse import parse_qs, urlsplit
+from urllib.parse import parse_qs, unquote, urlsplit
 from urllib.request import ProxyHandler, build_opener
 import wave
 
 
 ROOT = Path(__file__).resolve().parent
+RESOURCES = ROOT / "resources"
+RESOURCE_TYPES = {
+    ".css": "text/css; charset=utf-8",
+    ".js": "text/javascript; charset=utf-8",
+    ".svg": "image/svg+xml",
+}
 MODEL_NAME = "sherpa-onnx-sense-voice-zh-en-ja-ko-yue-int8-2024-07-17"
 MODEL_URL = f"https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/{MODEL_NAME}.tar.bz2"
 MODEL_SHA256 = "7d1efa2138a65b0b488df37f8b89e3d91a60676e416f515b952358d83dfd347e"
@@ -157,7 +163,8 @@ class Voice:
                 sample_rate=RATE,
                 provider="cpu",
                 language=language,
-                use_itn=True,
+                # Preserve Mandarin number words so English speech cannot pass as digits.
+                use_itn=language == "en",
             )
             stream = recognizer.create_stream()
             stream.accept_waveform(RATE, [0.0] * (RATE // 2))
@@ -213,11 +220,25 @@ class Handler(BaseHTTPRequestHandler):
         url = urlsplit(self.path)
         if url.path in ("/", "/index.html"):
             self.response(HTTPStatus.OK, (ROOT / "index.html").read_bytes(), "text/html; charset=utf-8")
+        elif url.path.startswith("/resources/"):
+            self.serve_resource(url.path.removeprefix("/resources/"))
         elif url.path == "/asr/status":
             if language := self.language(url.query):
                 self.json(HTTPStatus.OK, status=self.voice.status(language))
         else:
             self.json(HTTPStatus.NOT_FOUND, error="Page not found")
+
+    def serve_resource(self, name):
+        try:
+            path = (RESOURCES / unquote(name)).resolve()
+            content_type = RESOURCE_TYPES.get(path.suffix)
+            if not path.is_relative_to(RESOURCES) or content_type is None:
+                raise FileNotFoundError(name)
+            body = path.read_bytes()
+        except (OSError, ValueError, RuntimeError):
+            self.json(HTTPStatus.NOT_FOUND, error="Resource not found")
+        else:
+            self.response(HTTPStatus.OK, body, content_type)
 
     def do_POST(self):
         url = urlsplit(self.path)
