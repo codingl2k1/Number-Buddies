@@ -4,9 +4,39 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#d2f2f8">
-<title>数字好朋友</title>
+<title>Number Buddies 数字好朋友 · 儿童加法游戏 | Addition Game for Kids</title>
+<meta name="description" content="Number Buddies 数字好朋友 is a bilingual addition game for kids: say the answer in English or Mandarin. 双语儿童加法游戏，用中文或英文说出答案，收集星星和贴纸。">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Number Buddies">
+<meta property="og:title" content="Number Buddies 数字好朋友 · 儿童加法游戏 | Addition Game for Kids">
+<meta property="og:description" content="Number Buddies 数字好朋友 is a bilingual addition game for kids: say the answer in English or Mandarin. 双语儿童加法游戏，用中文或英文说出答案，收集星星和贴纸。">
+<meta property="og:image" content="./docs/screenshots/title-en.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="800">
+<meta property="og:image:alt" content="Number Buddies title screen: three cartoon numbers beside the Quick Setup panel on a sunny meadow">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:locale:alternate" content="en_US">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="./resources/favicon-32x32.png" sizes="32x32" type="image/png">
 <link rel="icon" href="./resources/favicon.svg" type="image/svg+xml">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": ["VideoGame", "LearningResource"],
+  "name": "Number Buddies 数字好朋友",
+  "alternateName": ["Number Buddies", "数字好朋友"],
+  "description": "Number Buddies 数字好朋友 is a bilingual addition game for kids: say the answer in English or Mandarin. 双语儿童加法游戏，用中文或英文说出答案，收集星星和贴纸。",
+  "inLanguage": ["zh-Hans", "en"],
+  "learningResourceType": "Educational game",
+  "teaches": "Addition",
+  "genre": ["Educational game", "Math game"],
+  "applicationCategory": "GameApplication",
+  "gamePlatform": "Web browser",
+  "playMode": "SinglePlayer",
+  "image": "./docs/screenshots/title-en.png"
+}
+</script>
 <style>
   :root {
     color-scheme: light;
@@ -424,6 +454,7 @@
     <div class="intro">
       <h1 class="intro-title" id="title"><span data-en="Number" data-zh="数字"></span> <span data-en="Buddies" data-zh="好朋友"></span></h1>
       <p class="intro-copy" data-en="A little addition adventure." data-zh="一起来玩加法吧！"></p>
+      <noscript><p class="intro-copy">Number Buddies 数字好朋友 is a bilingual addition game for kids. It needs JavaScript to run. 请启用 JavaScript 来运行这个游戏。</p></noscript>
       <div id="parade" class="parade" aria-hidden="true"></div>
       <button id="title-music" class="soft title-music" type="button" hidden><svg class="icon" aria-hidden="true"><use href="#i-music"/></svg><span id="title-music-label"></span></button>
     </div>
@@ -698,7 +729,6 @@ function renderScene() {
 
 function renderLanguage() {
   document.documentElement.lang = localText("en", "zh-Hans");
-  document.title = localText("Number Buddies", "数字好朋友");
   for (const element of translatedCopy) {
     element.textContent = localText(element.dataset.en, element.dataset.zh);
   }
