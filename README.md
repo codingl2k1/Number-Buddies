@@ -10,7 +10,7 @@ A bilingual addition game with local Mandarin and English speech recognition. Th
 uv run serve.py
 ```
 
-Open [Number Buddies](http://127.0.0.1:8000). On the first run, uv sets up Python 3.12 and the pinned speech package. The launcher downloads the 163 MB SenseVoice INT8 archive and verifies its checksum before caching the model in `~/.cache/number-buddies` (or under `$XDG_CACHE_HOME`). Keypad and keyboard play are available while voice loads.
+Open [Number Buddies](http://127.0.0.1:8000). On the first run, uv sets up Python 3.12 and the pinned speech package. The launcher downloads the 163 MB SenseVoice INT8 archive and verifies its checksum before caching the model in `~/.cache/number-buddies` (or under `$XDG_CACHE_HOME`). Keyboard play is available while voice loads.
 
 After Python, the package, and the model are cached, launch with `uv run --offline serve.py`. The game and speech recognizer share the same loopback address. Recordings are processed in memory on the Mac.
 
@@ -31,7 +31,7 @@ Older profiles switch to the new voice defaults once. Any voice settings you cho
 | Continue from a spoken pause | Resume | 继续 |
 | Open the round summary | Finish round | 结束本轮 |
 
-Turn off **Hands-free voice play** in Setup or Pause to record manually. In manual mode, tap the microphone or press **Space** while the equation is focused. You can tap any keypad number or type up to two digits on the equation and press **Enter** in either mode. **Esc** opens Pause.
+Turn off **Hands-free voice play** in Setup or Pause to record manually. In manual mode, tap the microphone or press **Space** while the equation is focused. You can type up to two digits on the equation and press **Enter** or select the check mark beside the answer in either mode. **Esc** opens Pause.
 
 Title music starts as soon as the browser allows it. Select **Play music** on the title screen or interact with the page to start it if autoplay is blocked. The volume slider controls all background music, and the round summary plays a quiet loop after the finale chime. Edit the loops in [music.js](resources/audio/music.js) and the sound effects in [effects.js](resources/audio/effects.js).
 
