@@ -1,0 +1,158 @@
+import {countPitches, cueMap} from "./effects.js";
+import {musicTracks} from "./music.js";
+
+const oscillatorTail = .01;
+
+export class GameAudio {
+  constructor(settings) {
+    this.settings = settings;
+    this.context = null;
+    this.effects = new Set();
+    this.track = null;
+    this.playback = null;
+    this.ducked = false;
+    this.capturing = false;
+  }
+
+  async unlock() {
+    if (!this.context) {
+      const Context = window.AudioContext || window.webkitAudioContext;
+      if (!Context) return;
+      this.context = new Context();
+      this.music = this.context.createGain();
+      this.sfx = this.context.createGain();
+      this.filter = this.context.createBiquadFilter();
+      this.filter.type = "lowpass";
+      this.filter.frequency.value = 1850;
+      this.filter.connect(this.music).connect(this.context.destination);
+      this.sfx.connect(this.context.destination);
+      this.music.gain.value = 0;
+      this.sfx.gain.value = 0;
+      this.update();
+    }
+    if (this.context.state !== "running") await this.context.resume();
+    this.startMusic();
+  }
+
+  ramp(gain, value, seconds) {
+    const now = this.context.currentTime;
+    if (typeof gain.cancelAndHoldAtTime === "function") gain.cancelAndHoldAtTime(now);
+    else {
+      const current = gain.value;
+      gain.cancelScheduledValues(now);
+      gain.setValueAtTime(current, now);
+    }
+    gain.linearRampToValueAtTime(value, now + seconds);
+  }
+
+  update(fade = .06) {
+    if (!this.context) return;
+    const {settings} = this;
+    this.ramp(this.music.gain, settings.musicEnabled && !this.ducked ? settings.music : 0, fade);
+    this.ramp(this.sfx.gain, settings.sfxEnabled && !this.capturing ? settings.sfx : 0, .035);
+  }
+
+  duck(active) {
+    if (this.ducked === active) return;
+    this.ducked = active;
+    this.update(active ? .15 : .4);
+  }
+
+  capture(active) {
+    if (this.capturing === active) return;
+    this.capturing = active;
+    if (active) this.cutEffects();
+    this.update(this.ducked ? .01 : .4);
+  }
+
+  notes(notes, output, time, scale = 1, effect = false) {
+    const context = this.context;
+    if (!context || context.state !== "running") return;
+    for (const [pitch, delay, duration, volume, endPitch] of notes) {
+      const oscillator = context.createOscillator();
+      const envelope = context.createGain();
+      const start = time + delay * scale;
+      const end = start + duration * scale;
+      oscillator.type = pitch < 72 ? "sine" : "triangle";
+      oscillator.frequency.setValueAtTime(440 * 2 ** ((pitch - 69) / 12), start);
+      if (endPitch) oscillator.frequency.exponentialRampToValueAtTime(440 * 2 ** ((endPitch - 69) / 12), end);
+      envelope.gain.setValueAtTime(.0001, start);
+      envelope.gain.exponentialRampToValueAtTime(volume, start + .009);
+      envelope.gain.exponentialRampToValueAtTime(.0001, end);
+      oscillator.connect(envelope).connect(output);
+      if (effect) this.effects.add(oscillator);
+      oscillator.onended = () => {
+        this.effects.delete(oscillator);
+        oscillator.disconnect();
+        envelope.disconnect();
+      };
+      oscillator.start(start);
+      oscillator.stop(end + oscillatorTail);
+    }
+  }
+
+  cue(name, scale = 1) {
+    if (this.capturing || !this.settings.sfxEnabled || !this.context) return;
+    this.notes(cueMap[name], this.sfx, this.context.currentTime, scale, true);
+  }
+
+  cueDuration(name, scale = 1) {
+    if (!this.settings.sfxEnabled || !this.settings.sfx) return 0;
+    const end = Math.max(...cueMap[name].map(([, delay, duration]) => delay + duration));
+    return (end * scale + oscillatorTail) * 1000;
+  }
+
+  count(index) {
+    if (this.capturing || !this.settings.sfxEnabled || !this.context) return;
+    this.notes([[countPitches[index % countPitches.length], 0, .14, .16]], this.sfx, this.context.currentTime, 1, true);
+  }
+
+  cutEffects() {
+    if (!this.context) return;
+    for (const oscillator of this.effects) oscillator.stop(this.context.currentTime);
+    this.effects.clear();
+  }
+
+  playMusic(screen) {
+    const track = musicTracks[screen] ?? null;
+    if (this.track === track) return;
+    this.track = track;
+
+    if (this.playback) {
+      const {gain, timer} = this.playback;
+      clearInterval(timer);
+      this.ramp(gain.gain, 0, .25);
+      setTimeout(() => gain.disconnect(), 300);
+      this.playback = null;
+    }
+    this.startMusic(.35);
+  }
+
+  startMusic(fadeIn = .06) {
+    if (!this.track || this.playback || this.context?.state !== "running") return;
+    const gain = this.context.createGain();
+    gain.gain.value = 0;
+    gain.connect(this.filter);
+    this.ramp(gain.gain, 1, fadeIn);
+    const {bpm, introBeats = 0} = this.track;
+    const nextBeat = this.context.currentTime + .04 + introBeats * 60 / bpm;
+    const playback = {track: this.track, gain, beat: 0, nextBeat};
+    playback.timer = setInterval(() => this.queueMusic(playback), 90);
+    this.playback = playback;
+    this.queueMusic(playback);
+  }
+
+  queueMusic(playback) {
+    if (this.context.state !== "running") return;
+    const {track, gain} = playback;
+    const now = this.context.currentTime;
+    const beatSeconds = 60 / track.bpm;
+    if (playback.nextBeat < now - .15) playback.nextBeat = now + .015;
+    while (playback.nextBeat < now + .18) {
+      const notes = track.beats[playback.beat % track.beats.length];
+      this.notes(notes, gain, playback.nextBeat, beatSeconds);
+      playback.beat++;
+      playback.nextBeat += beatSeconds;
+    }
+  }
+}

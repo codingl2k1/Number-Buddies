@@ -48,6 +48,7 @@
   .soft, .close-button, .round, .key, .choice > span { border: 1px solid #d4e0cf; background: #f3f7e9; border-radius: 13px; font-weight: 800; }
   .soft, .close-button { min-height: 40px; padding: 6px 12px; box-shadow: 0 2px #d5e3d0; }
   .soft:hover, .close-button:hover, .round:hover, .key:hover { background: #e9f4d9; }
+  .title-music { display: inline-flex; align-items: center; justify-content: center; gap: 7px; margin-top: 12px; min-width: 130px; font-size: .85rem; }
   .book-link { display: flex; align-items: center; gap: 7px; text-align: left; font-size: .78rem; white-space: nowrap; }
   .icon { width: 21px; height: 21px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
   .settings { display: grid; gap: 12px; }
@@ -64,6 +65,7 @@
   .setting-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
   .sound-settings { padding: 9px 11px; border: 1px solid #efead6; border-radius: 15px; background: #faf6e6; }
   .sound-row { display: grid; grid-template-columns: 29px minmax(84px, 1fr) 1.15fr; align-items: center; gap: 6px; font-size: .74rem; font-weight: 800; min-height: 29px; }
+  .sound-row > label:first-child { grid-column: span 2; }
   .sound-toggle { display: grid; place-items: center; width: 25px; height: 25px; padding: 0; border: 1px solid #c9dfbc; border-radius: 8px; background: #e7f1da; }
   .sound-toggle[aria-pressed="false"] { background: #fffaf1; border-color: #e7d8be; color: #6e6455; }
   .sound-toggle .icon { width: 16px; height: 16px; }
@@ -342,6 +344,7 @@
       <h1 class="intro-title" id="title"><span data-en="Number" data-zh="数字"></span> <span data-en="Buddies" data-zh="好朋友"></span></h1>
       <p class="intro-copy" data-en="A little addition adventure." data-zh="一起来玩加法吧！"></p>
       <div id="parade" class="parade" aria-hidden="true"></div>
+      <button id="title-music" class="soft title-music" type="button" hidden><svg class="icon" aria-hidden="true"><use href="#i-music"/></svg><span id="title-music-label"></span></button>
     </div>
     <div class="panel setup-card">
       <div class="card-head">
@@ -464,6 +467,7 @@
   <div id="stickers" class="sticker-grid"></div>
 </dialog>
 <script type="module">
+import {GameAudio} from "./resources/audio/index.js";
 import {buddy, tokens} from "./resources/numbers.js";
 import {scenes, defaultScene} from "./resources/scenes/index.js";
 
@@ -496,7 +500,7 @@ const SETTINGS_KEY = "number-buddies.settings";
 const REWARDS_KEY = "number-buddies.rewards";
 const defaults = {
   duration: "10", pace: "normal", difficulty: "seedling", language: "zh", scene: defaultScene.id,
-  music: .14, sfx: .55, musicEnabled: true, sfxEnabled: true, read: false, handsFree: false,
+  music: .18, sfx: .55, musicEnabled: true, sfxEnabled: true, read: false, handsFree: false,
 };
 const pace = {
   relaxed: {hint: 8000, feedback: 2400, scale: 4 / 3},
@@ -553,7 +557,7 @@ function soundSettings(location) {
   const rows = [["music", "Music", "音乐", "music"], ["sfx", "Effects", "音效", "sound"]];
   return `<div class="sound-settings">
     ${rows.map(([key, label, translation, symbol]) => `<div class="sound-row">
-      <button type="button" class="sound-toggle" data-audio="${key}Enabled" aria-pressed="true" data-en-label="${label}" data-zh-label="${translation}">${icon(symbol)}</button>
+      ${location === "setup" && key === "music" ? "" : `<button type="button" class="sound-toggle" data-audio="${key}Enabled" aria-pressed="true" data-en-label="${label}" data-zh-label="${translation}">${icon(symbol)}</button>`}
       <label for="${location}-${key}"><span data-en="${label}" data-zh="${translation}"></span><span class="sr-only" data-en=" volume" data-zh="音量"></span></label>
       <input id="${location}-${key}" type="range" min="0" max="100" data-setting="${key}">
     </div>`).join("")}
@@ -606,6 +610,7 @@ function syncSettings() {
     if (input.type === "range") input.value = Math.round(value * 100);
   }
   for (const button of soundButtons) button.setAttribute("aria-pressed", settings[button.dataset.audio]);
+  renderTitleMusic();
 }
 
 function shuffled(items) {
@@ -701,168 +706,36 @@ function parseAnswer(transcript, language) {
   return transcripts[language].get(answer) ?? null;
 }
 
-// Pitches are MIDI notes from the C major pentatonic scale.
-const cueMap = {
-  tap: [[72, 0, .065, .17, 67]],
-  poke: [[62, 0, .18, .21, 72]],
-  arrival: [[60, 0, .14, .18, 67], [62, .10, .15, .18, 69]],
-  micStart: [[67, 0, .085, .2], [72, .065, .105, .18]],
-  micStop: [[64, 0, .07, .16], [60, .055, .09, .13]],
-  echo: [[76, 0, .085, .14, 84]],
-  flip: [[67, 0, .18, .14, 81], [76, .07, .10, .13]],
-  correct: [[72, 0, .16, .20], [76, .09, .16, .18], [79, .18, .2, .18], [84, .29, .24, .15], [55, .17, .17, .12, 67]],
-  confetti: [[84, 0, .07, .10, 88], [81, .045, .08, .08, 76], [86, .10, .08, .09, 91]],
-  flight: [[64, 0, .25, .10, 84]],
-  land: [[88, 0, .22, .12], [91, .08, .20, .11]],
-  wrong: [[64, 0, .25, .18, 55], [60, .10, .16, .10, 67]],
-  poof: [[79, 0, .13, .10, 67]],
-  streak: [[72, 0, .17, .15], [74, .055, .18, .13], [76, .11, .19, .12], [79, .17, .21, .12], [81, .23, .23, .13]],
-  balloon: [[67, 0, .13, .16, 84]],
-  sticker: [[72, 0, .19, .15], [79, .10, .24, .15], [84, .20, .24, .15], [88, .28, .25, .09]],
-  finale: [[72, 0, .27, .19], [76, .14, .27, .17], [79, .30, .28, .17], [84, .49, .56, .16], [60, .49, .44, .11]],
-};
-const musicLine = [72, 76, 79, null, 81, 79, 76, null, 74, 76, 79, null, 76, 74, 72, null,
-  76, 79, 84, null, 81, 76, 79, null, 74, 76, 81, 79, 76, 74, 72, null];
-const musicBass = [48, 55, 57, 55, 48, 52, 50, 55];
+const audio = new GameAudio(settings);
+const titleMusic = $("title-music");
 
-class GameAudio {
-  constructor() {
-    this.context = null;
-    this.effects = new Set();
-    this.musicWanted = false;
-    this.ducked = false;
-    this.capturing = false;
-    this.beat = 0;
-  }
-
-  async unlock() {
-    if (!this.context) {
-      const Context = window.AudioContext || window.webkitAudioContext;
-      if (!Context) return;
-      this.context = new Context();
-      this.music = this.context.createGain();
-      this.sfx = this.context.createGain();
-      this.filter = this.context.createBiquadFilter();
-      this.filter.type = "lowpass";
-      this.filter.frequency.value = 1850;
-      this.filter.connect(this.music).connect(this.context.destination);
-      this.sfx.connect(this.context.destination);
-      this.music.gain.value = 0;
-      this.sfx.gain.value = 0;
-      this.update();
-    }
-    if (this.context.state !== "running") await this.context.resume();
-  }
-
-  ramp(gain, value, seconds) {
-    const now = this.context.currentTime;
-    if (typeof gain.cancelAndHoldAtTime === "function") gain.cancelAndHoldAtTime(now);
-    else {
-      const current = gain.value;
-      gain.cancelScheduledValues(now);
-      gain.setValueAtTime(current, now);
-    }
-    gain.linearRampToValueAtTime(value, now + seconds);
-  }
-
-  update(fade = .06) {
-    if (!this.context) return;
-    this.ramp(this.music.gain, this.musicWanted && settings.musicEnabled && !this.ducked ? settings.music : 0, fade);
-    this.ramp(this.sfx.gain, settings.sfxEnabled && !this.capturing ? settings.sfx : 0, .035);
-  }
-
-  duck(active) {
-    if (this.ducked === active) return;
-    this.ducked = active;
-    this.update(active ? .15 : .4);
-  }
-
-  capture(active) {
-    if (this.capturing === active) return;
-    this.capturing = active;
-    if (active) this.cutEffects();
-    this.update(this.ducked ? .01 : .4);
-  }
-
-  notes(notes, output, time, scale = 1, effect = false) {
-    const context = this.context;
-    if (!context || context.state !== "running") return;
-    for (const [pitch, delay, duration, volume, endPitch] of notes) {
-      const oscillator = context.createOscillator();
-      const envelope = context.createGain();
-      const start = time + delay * scale;
-      const end = start + duration * scale;
-      oscillator.type = pitch < 72 ? "sine" : "triangle";
-      oscillator.frequency.setValueAtTime(440 * 2 ** ((pitch - 69) / 12), start);
-      if (endPitch) oscillator.frequency.exponentialRampToValueAtTime(440 * 2 ** ((endPitch - 69) / 12), end);
-      envelope.gain.setValueAtTime(.0001, start);
-      envelope.gain.exponentialRampToValueAtTime(volume, start + .009);
-      envelope.gain.exponentialRampToValueAtTime(.0001, end);
-      oscillator.connect(envelope).connect(output);
-      if (effect) this.effects.add(oscillator);
-      oscillator.onended = () => {
-        this.effects.delete(oscillator);
-        oscillator.disconnect();
-        envelope.disconnect();
-      };
-      oscillator.start(start);
-      oscillator.stop(end + .01);
-    }
-  }
-
-  cue(name, scale = 1) {
-    if (this.capturing || !settings.sfxEnabled || !this.context) return;
-    this.notes(cueMap[name], this.sfx, this.context.currentTime, scale, true);
-  }
-
-  count(index) {
-    if (this.capturing || !settings.sfxEnabled || !this.context) return;
-    const pitches = [72, 74, 76, 79, 81, 84, 86, 88, 91, 93];
-    this.notes([[pitches[index % pitches.length], 0, .14, .16]], this.sfx, this.context.currentTime, 1, true);
-  }
-
-  cutEffects() {
-    if (!this.context) return;
-    for (const oscillator of this.effects) oscillator.stop(this.context.currentTime);
-    this.effects.clear();
-  }
-
-  playMusic(active) {
-    this.musicWanted = active;
-    this.update(.35);
-    if (active && !this.musicTimer && this.context) {
-      this.nextBeat = this.context.currentTime + .04;
-      this.musicTimer = setInterval(() => this.queueMusic(), 90);
-      this.queueMusic();
-    } else if (!active && this.musicTimer) {
-      clearInterval(this.musicTimer);
-      this.musicTimer = null;
-    }
-  }
-
-  queueMusic() {
-    if (this.context.state !== "running") return;
-    const now = this.context.currentTime;
-    if (this.nextBeat < now - .15) this.nextBeat = now + .015;
-    while (this.nextBeat < now + .18) {
-      const pitch = musicLine[this.beat % musicLine.length];
-      if (pitch !== null) this.notes([[pitch, 0, .51, .27]], this.filter, this.nextBeat);
-      if (this.beat % 4 === 0) {
-        const bass = musicBass[Math.floor(this.beat / 4) % musicBass.length];
-        this.notes([[bass, 0, .65, .2], [bass + 12, .07, .51, .08]], this.filter, this.nextBeat);
-      }
-      this.beat++;
-      this.nextBeat += 60 / 90;
-    }
-  }
+function musicRequested() {
+  return settings.musicEnabled && settings.music > 0;
 }
 
-const audio = new GameAudio();
+function titleMusicPlaying() {
+  return musicRequested() && audio.context?.state === "running";
+}
+
+function renderTitleMusic() {
+  setText("title-music-label", titleMusicPlaying() ? localText("Mute music", "关闭音乐") : localText("Play music", "播放音乐"));
+}
+
 function unlockAudio() {
-  return audio.unlock().catch(() => { /* Visual feedback remains available. */ });
+  const previousContext = audio.context;
+  const ready = audio.unlock();
+  if (!previousContext) audio.context?.addEventListener("statechange", renderTitleMusic);
+  return ready.then(renderTitleMusic).catch(() => { /* Visual feedback remains available. */ });
+}
+
+function delayHandsFreeForCue(name, scale = 1) {
+  const duration = audio.cueDuration(name, scale);
+  if (game && duration) game.micRetryAt = Math.max(game.micRetryAt, performance.now() + duration + 25);
+  return duration;
 }
 
 function playUiTap() {
+  delayHandsFreeForCue("tap");
   if (audio.context?.state === "running") audio.cue("tap");
   else if (settings.sfxEnabled) unlockAudio().then(() => audio.cue("tap"));
 }
@@ -906,6 +779,7 @@ function switchScreen(next) {
   $("setup").hidden = next !== "setup";
   $("game").hidden = next !== "game";
   $("summary-screen").hidden = next !== "summary";
+  audio.playMusic(next);
 }
 
 function schedule(key, delay, run) {
@@ -1003,10 +877,11 @@ function startSession() {
   }
   newQuestion();
   refreshVoice({showLoading: false});
-  audio.playMusic(true);
   audioReady.then(() => {
-    if (game === session && !modal && game.number === 1 && game.phase === "open") {
-      if (game.elapsed < 900 && !reading && !voice) audio.cue("arrival", game.question.pace.scale);
+    if (game === session && !modal && game.number === 1 && game.phase === "open"
+        && game.elapsed < 900 && !reading?.spoken && !voice) {
+      playUiTap();
+      audio.cue("arrival", game.question.pace.scale);
     }
   });
   $("question").focus({preventScroll: true});
@@ -1050,7 +925,9 @@ function newQuestion() {
     maybeHint();
   });
   if (game.number === 1) game.anchor = performance.now();
-  if (!readQuestion(question) && game.number > 1) audio.cue("arrival", question.pace.scale);
+  const arrivalDuration = delayHandsFreeForCue("arrival", question.pace.scale);
+  readQuestion(question, arrivalDuration);
+  if (game.number > 1) audio.cue("arrival", question.pace.scale);
 }
 
 function renderScore() {
@@ -1117,6 +994,7 @@ function startCounting({revealAll = false} = {}) {
   const interval = revealAll ? Math.min(210, game.question.pace.feedback / (tiles.length + 1)) : 190;
   if (revealAll) tiles.forEach(tile => tile.classList.add("counted"));
   let index = 0;
+  let countedBlocks = 0;
   const step = () => {
     tiles[index - 1]?.classList.remove("active");
     const tile = tiles[index];
@@ -1129,7 +1007,7 @@ function startCounting({revealAll = false} = {}) {
       return;
     }
     tile.classList.add("active", "counted");
-    if (tile.classList.contains("token")) audio.count(index);
+    if (tile.classList.contains("token")) audio.count(countedBlocks++);
     index++;
     schedule("count", interval, step);
   };
@@ -1344,7 +1222,6 @@ function endSession() {
   stopReading();
   game = null;
   audio.cutEffects();
-  audio.playMusic(false);
   audio.cue("finale");
   document.body.classList.remove("round-ending");
   const entries = catalog.filter(([id]) => summary.stickers.includes(id));
@@ -1367,12 +1244,12 @@ function returnToTitle() {
   stopReading();
   game = null;
   audio.cutEffects();
-  audio.playMusic(false);
   document.body.classList.remove("round-ending");
   clearTestResult();
   switchScreen("setup");
   refreshVoice();
   $("play").focus();
+  playUiTap();
 }
 
 function openDialog(kind, {listenForCommands = false} = {}) {
@@ -1400,6 +1277,7 @@ function openDialog(kind, {listenForCommands = false} = {}) {
   }
   dialog.showModal();
   $(kind === "pause" ? "resume" : "close-book").focus();
+  if (!listenForCommands) playUiTap();
 }
 
 function closeDialog(resume = true) {
@@ -1418,6 +1296,7 @@ function closeDialog(resume = true) {
     maybeHint();
   }
   if (resume && focus && focus.isConnected && !focus.hidden) focus.focus({preventScroll: true});
+  if (resume) playUiTap();
 }
 
 const setupMeter = $("setup-meter");
@@ -1575,7 +1454,7 @@ function stopReading() {
   syncDucking();
 }
 
-function readQuestion(question) {
+function readQuestion(question, arrivalDuration) {
   if (!settings.read || !("speechSynthesis" in window) || !("SpeechSynthesisUtterance" in window)) return false;
   const language = settings.language;
   const voices = speechSynthesis.getVoices().filter(candidate => {
@@ -1620,7 +1499,7 @@ function readQuestion(question) {
     }, 6000);
     try { speechSynthesis.speak(utterance); }
     catch { done(); }
-  }, 155);
+  }, Math.max(155, arrivalDuration + 25));
   return true;
 }
 
@@ -2054,10 +1933,12 @@ function pressMic(owner) {
       roundMicrophone(game);
     } else {
       game.micMuted = true;
+      const wasListening = voice?.phase === "listening";
       cancelVoice();
       releaseRoundMicrophone();
       if (game.deadline && game.phase === "open") reveal();
       else maybeHint();
+      if (wasListening) audio.cue("micStop");
     }
     renderVoice();
     return;
@@ -2076,6 +1957,12 @@ function pressMic(owner) {
   beginVoice(owner);
 }
 
+function saveSettings() {
+  writeStorage(SETTINGS_KEY, settings);
+  syncSettings();
+  audio.update();
+}
+
 function changeSetting(input) {
   const key = input.dataset.setting;
   if (input.type === "radio" && !input.checked) return;
@@ -2083,9 +1970,7 @@ function changeSetting(input) {
     : input.type === "checkbox" ? input.checked : input.value;
   if (settings[key] === value) return;
   settings[key] = value;
-  writeStorage(SETTINGS_KEY, settings);
-  syncSettings();
-  audio.update();
+  saveSettings();
   if (input.type !== "range") playUiTap();
   if (key === "language") {
     renderLanguage();
@@ -2116,12 +2001,16 @@ for (const button of soundButtons) {
   button.addEventListener("click", () => {
     const key = button.dataset.audio;
     settings[key] = !settings[key];
-    writeStorage(SETTINGS_KEY, settings);
-    syncSettings();
-    audio.update();
+    saveSettings();
     playUiTap();
   });
 }
+titleMusic.addEventListener("click", () => {
+  settings.musicEnabled = !titleMusicPlaying();
+  if (settings.musicEnabled && settings.music === 0) settings.music = defaults.music;
+  saveSettings();
+  if (settings.musicEnabled) unlockAudio();
+});
 for (const key of keys) {
   key.addEventListener("click", () => {
     tick();
@@ -2152,9 +2041,12 @@ $("question").addEventListener("keydown", event => {
     } else {
       submit(number);
     }
+    audio.cue("tap");
   } else if (event.key === "Backspace") {
+    if (!game.typed) return;
     game.typed = game.typed.slice(0, -1);
     renderAnswer();
+    audio.cue("tap");
   } else if (game.typed.length < 2) {
     game.typed += event.key;
     renderAnswer();
@@ -2192,6 +2084,15 @@ for (const dialog of [$("pause-dialog"), $("book-dialog")]) {
     closeDialog();
   });
 }
+function unlockTitleMusic(event) {
+  if (event.isTrusted && screen === "setup" && musicRequested() && audio.context?.state !== "running"
+      && !titleMusic.contains(event.target)) unlockAudio();
+}
+
+// An interaction lets browsers that block autoplay start the title music.
+for (const type of ["click", "keydown", "pointerup"]) {
+  document.addEventListener(type, unlockTitleMusic);
+}
 document.addEventListener("keydown", event => {
   if (event.key === "Escape" && !event.repeat && !modal && game) {
     event.preventDefault();
@@ -2206,8 +2107,11 @@ document.addEventListener("visibilitychange", () => {
 });
 window.addEventListener("pagehide", () => { cancelVoice(); releaseRoundMicrophone(); stopReading(); });
 
+switchScreen("setup");
 renderLanguage();
 syncSettings();
+titleMusic.hidden = !(window.AudioContext || window.webkitAudioContext);
+if (musicRequested()) unlockAudio();
 refreshVoice();
 // Some browsers populate the list of installed voices after this first call.
 if ("speechSynthesis" in window) speechSynthesis.getVoices();

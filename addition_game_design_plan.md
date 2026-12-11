@@ -158,7 +158,7 @@ Synthesize BGM and sound effects with the **Web Audio API** in **C major pentato
 
 ### 6.1 Melodious Background Music (BGM) & Auto-Ducking
 
-* **Style:** Soft, warm **kalimba / marimba / music-box** plucks (low-pass filtered sine & triangle waves, no loud drums) at a relaxed `88–94 BPM`, mixed softly (`~14%` default gain, adjustable via the Pre-Game Setup volume slider).
+* Soft **kalimba / marimba / music-box** plucks use low-pass filtered sine and triangle waves at `88–94 BPM`. A steady bass pulse and offbeat chords support the melody. Music defaults to `18%` and can be adjusted with the Pre-Game Setup volume slider.
 * **Auto-Ducking.** Fade BGM down to `0%` over `150ms` before capture or read-aloud. When the child starts the mic, stop read-aloud and any counting cue, play the mic-start cue, and wait until both the fade and the cue finish. Show **Listening** when recording begins. Mute game SFX throughout capture. Close capture before the mic-stop cue and fade BGM back up over `400ms` once capture and read-aloud are both idle and neither is queued.
 
 ### 6.2 Complete Sound Effects (SFX) Cue Map
