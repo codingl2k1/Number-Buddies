@@ -52,6 +52,8 @@ Choose a round length, pace, difficulty, and scene in Quick Setup. You can also 
 
 **Hands-free voice play** is on by default. Allow microphone access when the round starts. Read the equation on screen, wait for **Listening**, then say one number. With sound effects enabled, a short chime cues each turn. A correct answer advances the round automatically. A wrong answer brings up counting blocks and another try. Unclear speech gets a retry cue and leaves the score alone.
 
+While a round is on screen, the game keeps the screen on, because voice play can go the whole round without a tap. Like the microphone, this works only on a secure page.
+
 Older profiles switch to the new voice defaults once. Any voice settings you choose afterward are saved.
 
 | What you want | English | Mandarin |

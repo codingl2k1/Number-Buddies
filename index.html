@@ -914,6 +914,7 @@ let micProblem = null;
 let voicePoll = null;
 let statusRequest = null;
 let voice = null;
+let wakeLock = null;
 
 function switchScreen(next) {
   screen = next;
@@ -922,6 +923,25 @@ function switchScreen(next) {
   $("game").hidden = next !== "game";
   $("summary-screen").hidden = next !== "summary";
   audio.playMusic(next);
+  syncWakeLock();
+}
+
+// Voice play can last a whole round without a tap to reset the idle timer, so keep the screen awake for it.
+async function syncWakeLock() {
+  if (screen !== "game" || document.hidden) {
+    const lock = wakeLock;
+    wakeLock = null;
+    lock?.release().catch(() => {});
+    return;
+  }
+  if (wakeLock || !navigator.wakeLock) return;
+  try {
+    const lock = await navigator.wakeLock.request("screen");
+    lock.addEventListener("release", () => { if (wakeLock === lock) wakeLock = null; syncWakeLock(); });
+    wakeLock = lock;
+    // The round may have ended while the browser granted the request.
+    syncWakeLock();
+  } catch { /* The browser's idle timeout still applies. */ }
 }
 
 function schedule(key, delay, run) {
@@ -2194,6 +2214,7 @@ document.addEventListener("keydown", event => {
   }
 });
 document.addEventListener("visibilitychange", () => {
+  syncWakeLock();
   if (!document.hidden || !game || !settings.handsFree) return;
   if (voice?.automatic) cancelVoice();
   releaseRoundMicrophone();
