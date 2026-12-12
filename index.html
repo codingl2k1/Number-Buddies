@@ -602,6 +602,7 @@
 </dialog>
 <script type="module">
 import {GameAudio} from "./resources/audio/index.js";
+import {StreamingUtterance} from "./resources/audio/recognition.js";
 import {buddy, tokens} from "./resources/numbers.js";
 import {scenes, defaultScene} from "./resources/scenes/index.js";
 
@@ -816,12 +817,15 @@ class Deck {
 const mandarinNumbers = ["零", "一", "二", "三", "四", "五", "六", "七", "八", "九", "十", "十一", "十二", "十三", "十四", "十五", "十六", "十七", "十八"];
 const englishNumbers = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve", "thirteen", "fourteen", "fifteen", "sixteen", "seventeen", "eighteen"];
 const transcripts = {
-  zh: new Map([...mandarinNumbers.map((word, index) => [word, index]), ["〇", 0], ["两", 2], ["兩", 2], ["幺", 1], ["一十", 10], ...mandarinNumbers.slice(11).map((word, index) => ["一" + word, index + 11])]),
+  zh: new Map([
+    ...mandarinNumbers.map((word, index) => [word, index]),
+    ["〇", 0], ["幺", 1], ["两", 2], ["兩", 2],
+    ["玖", 9], ["久", 9], ["酒", 9], ["一十", 10],
+    ...mandarinNumbers.slice(11).map((word, index) => ["一" + word, index + 11]),
+  ]),
   en: new Map([
     ...englishNumbers.map((word, index) => [word, index]),
     ["oh", 0], ["won", 1], ["to", 2], ["too", 2], ["tree", 3], ["for", 4], ["fore", 4], ["ate", 8],
-    // The recognizer sometimes replaces only part of a number word with digits.
-    ["8ight", 8], ["9ine", 9], ["1en", 10], ["1even", 11],
   ]),
 };
 const voiceCommands = {
@@ -844,8 +848,16 @@ function normalizeSpeech(transcript) {
   return transcript.normalize("NFKC").trim().toLowerCase().replace(/[.!?,;:。！？、，；…]+$/u, "").trimEnd();
 }
 
+function parseVoiceCommand(transcript, language) {
+  const phrase = normalizeSpeech(transcript).replace(/\s+/gu, language === "zh" ? "" : " ");
+  return voiceCommands[language].get(phrase);
+}
+
 function parseAnswer(transcript, language) {
-  const answer = normalizeSpeech(transcript);
+  const phrase = normalizeSpeech(transcript);
+  const answer = language === "zh"
+    ? phrase.replace(/\s+/gu, "").replace(/^(?:答案是|等於|等于|是)/u, "")
+    : phrase.replace(/^(?:the answer is|it is|it['’]s|equals)\s+/u, "");
   if (language === "en" && /^(?:[0-9]|1[0-8])$/u.test(answer)) return Number(answer);
   return transcripts[language].get(answer) ?? null;
 }
@@ -915,6 +927,10 @@ let voicePoll = null;
 let statusRequest = null;
 let voice = null;
 let wakeLock = null;
+const minimumSpeechSeconds = .035;
+const speechLeadInSeconds = .3;
+const speechEndSilenceSeconds = {zh: .25, en: .34};
+const pausedCommandSilenceSeconds = .42;
 
 function switchScreen(next) {
   screen = next;
@@ -1003,8 +1019,7 @@ function beginWrap() {
 
 function expireGrace() {
   game.deadline = true;
-  const active = voice?.owner === game.question && (voice.phase === "recognizing"
-    || (voice.phase === "listening" && (!voice.automatic || voice.voicedFrames >= voice.rate * .035)));
+  const active = voice?.owner === game.question && hasVoiceWork(voice);
   if (!active) {
     cancelVoice();
     if (game.phase === "open") reveal();
@@ -1185,7 +1200,7 @@ function startCounting({revealAll = false} = {}) {
 }
 
 function maybeHint() {
-  const waitingForSpeech = voice?.automatic && voice.phase === "listening" && !voice.voicedFrames;
+  const waitingForSpeech = voice?.automatic && voice.phase === "listening" && !voice.voicedFrames && !hasVoiceWork(voice);
   if (!game || modal || game.deadline || game.phase !== "open" || !game.hintWaiting || (voice && !waitingForSpeech)) return;
   game.hintWaiting = false;
   startCounting();
@@ -1295,7 +1310,7 @@ function submit(number, attempt = null) {
   const correct = number === question.sum;
   // Lock the question before side effects so only one submission can commit.
   game.phase = correct ? "correct" : "wrong";
-  cancelVoice();
+  if (correct || !attempt?.automatic) cancelVoice();
   stopCounting();
   game.tasks.clear();
   audio.cutEffects();
@@ -1321,7 +1336,8 @@ function submit(number, attempt = null) {
       $("voice-echo").hidden = true;
       game.phase = "open";
       game.result = null;
-      if (game.deadline) {
+      const listening = voice?.owner === question && voice.automatic ? voice : null;
+      if (game.deadline && !(listening && hasVoiceWork(listening))) {
         reveal();
         return;
       }
@@ -1331,6 +1347,7 @@ function submit(number, attempt = null) {
       delayHandsFreeForCue("poof");
       audio.cue("poof");
       startCounting();
+      if (listening) recognizeNextVoiceClip(listening);
     });
     return;
   }
@@ -1570,7 +1587,7 @@ function stopVoiceStatusCheck() {
 
 function refreshVoice({showLoading = true} = {}) {
   stopVoiceStatusCheck();
-  if (!navigator.mediaDevices?.getUserMedia) {
+  if (!navigator.mediaDevices?.getUserMedia || !("WebSocket" in window)) {
     voiceState = "unavailable";
     renderVoice();
     return;
@@ -1737,8 +1754,11 @@ function cancelVoice() {
   voice = null;
   clearTimeout(attempt.permissionLimit);
   clearTimeout(attempt.prepare);
-  clearTimeout(attempt.requestLimit);
-  attempt.request?.abort();
+  attempt.activeDecoder = null;
+  for (const decoder of attempt.decoders) decoder.close();
+  attempt.pendingDecoders.length = 0;
+  attempt.chunks = [];
+  attempt.bufferedFrames = 0;
   detachCapture(attempt);
   syncDucking();
   renderVoice();
@@ -1749,13 +1769,26 @@ function isVoiceCurrent(attempt) {
   if (modal) return attempt.owner === modal && modal.listenForCommands;
   return screen === "setup"
     ? attempt.owner === $("setup")
-    : game?.phase === "open" && attempt.owner === game.question;
+    : game?.question === attempt.owner && (game.phase === "open" || (attempt.automatic && game.phase === "wrong"));
+}
+
+function hasVoiceWork(attempt) {
+  return Boolean(attempt.activeDecoder) || attempt.pendingDecoders.length > 0 || (attempt.phase === "listening"
+    && (!attempt.automatic || attempt.voicedFrames >= attempt.rate * minimumSpeechSeconds));
 }
 
 function clearTestResult() {
   $("test-transcript").hidden = true;
   setText("test-result", "");
   setText("test-transcript-text", "");
+}
+
+function showTestPartial(language, transcript) {
+  if (!transcript.trim()) return;
+  const output = $("test-transcript-text");
+  output.lang = language === "zh" ? "zh-Hans" : "en";
+  setText("test-transcript-text", transcript);
+  $("test-transcript").hidden = false;
 }
 
 function showTestResult(language, number, transcript) {
@@ -1779,7 +1812,7 @@ function finishVoice(attempt, transcript = "") {
   tick();
   if (!isVoiceCurrent(attempt)) return;
   const wasTest = attempt.owner === $("setup");
-  cancelVoice();
+  if (!attempt.automatic) cancelVoice();
   if (attempt.automatic) {
     game.micRetryAt = performance.now() + (transcript === null ? 750 : 180);
     if (handleVoiceCommand(attempt, transcript) || modal) return;
@@ -1789,21 +1822,16 @@ function finishVoice(attempt, transcript = "") {
     showTestResult(attempt.language, number, transcript);
   } else if (number !== null) {
     submit(number, attempt);
-  } else if (game.deadline) {
+  } else if (game.deadline && !(attempt.automatic && hasVoiceWork(attempt))) {
     reveal();
   } else {
     showFeedback(localText(...messages.retry));
-    if (attempt.automatic && attempt.voicedFrames >= attempt.rate * .035) {
-      delayHandsFreeForCue("retry");
-      audio.cue("retry");
-    }
     maybeHint();
   }
 }
 
 function handleVoiceCommand(attempt, transcript) {
-  const phrase = normalizeSpeech(transcript).replace(/\s+/gu, attempt.language === "zh" ? "" : " ");
-  const command = voiceCommands[attempt.language].get(phrase);
+  const command = parseVoiceCommand(transcript, attempt.language);
   if (command === "finish") {
     endSession();
     return true;
@@ -1844,12 +1872,13 @@ function handleVoiceCommand(attempt, transcript) {
 }
 
 function beginVoice(owner, {automatic = false} = {}) {
-  if (voiceState !== "ready" || !navigator.mediaDevices?.getUserMedia) return;
+  if (voiceState !== "ready" || !navigator.mediaDevices?.getUserMedia || !("WebSocket" in window)) return;
   if (owner === $("setup")) clearTestResult();
   const attempt = {
-    owner, automatic, language: settings.language, phase: "preparing", chunks: [], frames: 0,
+    owner, automatic, language: settings.language, phase: "preparing", chunks: [], bufferedFrames: 0, frames: 0,
     meter: owner === $("setup") ? setupMeter : owner === modal ? pauseMeter : gameMeter,
-    voicedFrames: 0, lastSpeech: 0, ambient: .002, rate: 0, meterLevel: 0,
+    voicedFrames: 0, lastSpeech: 0, ambient: .001, rate: 0, meterLevel: 0,
+    activeDecoder: null, pendingDecoders: [], decoder: null, decoders: new Set(),
   };
   voice = attempt;
   attempt.permissionLimit = setTimeout(() => {
@@ -1880,7 +1909,9 @@ function beginVoice(owner, {automatic = false} = {}) {
     if (!context?.audioWorklet || !("AudioWorkletNode" in window)) throw new Error("Local audio capture unavailable");
     await loadWorklet(context);
     if (!isVoiceCurrent(attempt)) return;
-    if (!stream.getAudioTracks().some(track => track.readyState === "live")) throw new Error("Microphone disconnected");
+    const tracks = stream.getAudioTracks();
+    if (!tracks.some(track => track.readyState === "live")) throw new Error("Microphone disconnected");
+    if (automatic) for (const track of tracks) track.enabled = true;
     micProblem = null;
     audio.cue("micStart");
     attempt.prepare = setTimeout(() => startCapture(attempt), 185);
@@ -1894,7 +1925,6 @@ function beginVoice(owner, {automatic = false} = {}) {
 function startCapture(attempt) {
   tick();
   if (!isVoiceCurrent(attempt)) return;
-  clearTimeout(attempt.permissionLimit);
   const context = audio.context;
   try {
     const tracks = attempt.stream.getAudioTracks();
@@ -1905,15 +1935,24 @@ function startCapture(attempt) {
     attempt.recorder = new AudioWorkletNode(context, "number-buddies-recorder", {numberOfInputs: 1, numberOfOutputs: 1, outputChannelCount: [1]});
     attempt.monitor = context.createGain();
     attempt.monitor.gain.value = 0;
-    attempt.recorder.port.onmessage = event => receiveAudio(attempt, event.data);
+    attempt.recorder.port.onmessage = event => {
+      if (attempt.phase === "preparing") {
+        if (!isVoiceCurrent(attempt)) return;
+        clearTimeout(attempt.permissionLimit);
+        attempt.phase = "listening";
+        if (!attempt.automatic) attempt.limit = setTimeout(() => stopRecording(attempt), 5000);
+        renderVoice();
+        maybeHint();
+      }
+      receiveAudio(attempt, event.data);
+    };
     attempt.recorder.onprocessorerror = () => {
       if (!isVoiceCurrent(attempt)) return;
       if (attempt.automatic) releaseRoundMicrophone();
       reportMicProblem();
     };
-    for (const track of tracks) {
-      if (attempt.automatic) track.enabled = true;
-      else track.addEventListener("ended", () => stopRecording(attempt), {once: true});
+    if (!attempt.automatic) {
+      for (const track of tracks) track.addEventListener("ended", () => stopRecording(attempt), {once: true});
     }
     attempt.source.connect(attempt.recorder).connect(attempt.monitor).connect(context.destination);
   } catch {
@@ -1921,20 +1960,24 @@ function startCapture(attempt) {
     reportMicProblem();
     return;
   }
-  attempt.phase = "listening";
   audio.capture(true);
-  if (!attempt.automatic) attempt.limit = setTimeout(() => stopRecording(attempt), 5000);
-  renderVoice();
-  maybeHint();
+}
+
+function pushLeadIn(attempt, part) {
+  attempt.chunks.push(part);
+  attempt.bufferedFrames += part.length;
+  const maxLeadIn = attempt.rate * speechLeadInSeconds;
+  while (attempt.chunks.length > 1 && attempt.bufferedFrames - attempt.chunks[0].length >= maxLeadIn) {
+    attempt.bufferedFrames -= attempt.chunks.shift().length;
+  }
 }
 
 function receiveAudio(attempt, chunk) {
   if (!isVoiceCurrent(attempt) || attempt.phase !== "listening") return;
+  if (attempt.automatic && !modal && game.deadline && attempt.voicedFrames < attempt.rate * minimumSpeechSeconds) return;
   const available = attempt.maxFrames - attempt.frames;
   const part = chunk.length <= available ? chunk : chunk.subarray(0, available);
   if (!part.length) return;
-  attempt.chunks.push(part);
-  attempt.frames += part.length;
   let mean = 0;
   let square = 0;
   for (const sample of part) {
@@ -1946,106 +1989,108 @@ function receiveAudio(attempt, chunk) {
   const level = clamp((20 * Math.log10(rms) + 58) / 44, 0, 1);
   attempt.meterLevel += (level - attempt.meterLevel) * (level > attempt.meterLevel ? .65 : .19);
   setMeterLevel(attempt.meter, Math.round(attempt.meterLevel * meterSegments));
-  const threshold = clamp(attempt.ambient * 3, .006, .027);
+  const threshold = clamp(attempt.ambient * 3, .0018, .027);
   if (rms >= threshold) {
-    if (attempt.automatic && !attempt.voicedFrames) {
-      stopCounting();
-      attempt.limit = setTimeout(() => stopRecording(attempt), 5000);
+    if (!attempt.voicedFrames) {
+      if (attempt.automatic) {
+        stopCounting();
+        attempt.limit = setTimeout(() => stopRecording(attempt), 5000);
+      }
+      pushLeadIn(attempt, part);
+      attempt.frames = attempt.bufferedFrames;
+      attempt.voicedFrames = part.length;
+      attempt.lastSpeech = attempt.frames;
+      if (!attempt.automatic || attempt.pendingDecoders.length < 2) startStreamingUtterance(attempt);
+      attempt.chunks = [];
+      attempt.bufferedFrames = 0;
+    } else {
+      attempt.frames += part.length;
+      attempt.voicedFrames += part.length;
+      attempt.lastSpeech = attempt.frames;
+      attempt.chunks = [];
+      attempt.bufferedFrames = 0;
+      attempt.decoder?.append([part]);
     }
-    attempt.voicedFrames += part.length;
-    attempt.lastSpeech = attempt.frames;
   } else if (!attempt.voicedFrames) {
     attempt.ambient = .86 * attempt.ambient + .14 * rms;
-    if (attempt.automatic) {
-      // Keep a short lead-in while waiting instead of buffering the whole quiet period.
-      while (attempt.frames > attempt.rate * .2 && attempt.chunks.length > 1) {
-        attempt.frames -= attempt.chunks.shift().length;
-      }
-    }
+    // Keep quiet consonants that precede the first block loud enough to trigger recording.
+    pushLeadIn(attempt, part);
+    attempt.frames = attempt.bufferedFrames;
+  } else {
+    attempt.frames += part.length;
+    if (attempt.automatic) pushLeadIn(attempt, part);
+    attempt.decoder?.append([part]);
   }
-  const speechStarted = attempt.voicedFrames >= attempt.rate * .035;
-  if (attempt.frames >= attempt.maxFrames || (speechStarted && attempt.frames - attempt.lastSpeech >= attempt.rate * .6)) {
+  const speechStarted = attempt.automatic ? attempt.voicedFrames > 0 : attempt.voicedFrames >= attempt.rate * minimumSpeechSeconds;
+  const endSilence = modal ? pausedCommandSilenceSeconds : speechEndSilenceSeconds[attempt.language];
+  if (attempt.frames >= attempt.maxFrames || (speechStarted && attempt.frames - attempt.lastSpeech >= attempt.rate * endSilence)) {
     stopRecording(attempt);
+    if (attempt.automatic && part.length < chunk.length) receiveAudio(attempt, chunk.subarray(part.length));
   }
 }
 
-function makeWav(attempt) {
-  const samples = new Float32Array(attempt.frames);
-  let offset = 0;
-  for (const chunk of attempt.chunks) {
-    samples.set(chunk, offset);
-    offset += chunk.length;
-  }
-  const outputRate = 16000;
-  const ratio = attempt.rate / outputRate;
-  const length = Math.min(outputRate * 5, Math.floor(samples.length / ratio));
-  const buffer = new ArrayBuffer(44 + length * 2);
-  const view = new DataView(buffer);
-  const tag = (position, text) => [...text].forEach((letter, index) => view.setUint8(position + index, letter.charCodeAt(0)));
-  tag(0, "RIFF");
-  view.setUint32(4, 36 + length * 2, true);
-  tag(8, "WAVEfmt ");
-  view.setUint32(16, 16, true);
-  view.setUint16(20, 1, true);
-  view.setUint16(22, 1, true);
-  view.setUint32(24, outputRate, true);
-  view.setUint32(28, outputRate * 2, true);
-  view.setUint16(32, 2, true);
-  view.setUint16(34, 16, true);
-  tag(36, "data");
-  view.setUint32(40, length * 2, true);
-  for (let index = 0; index < length; index++) {
-    // Integrate across each destination sample to limit aliasing when reducing the rate.
-    const begin = index * ratio;
-    const end = (index + 1) * ratio;
-    let sum = 0;
-    for (let source = Math.floor(begin); source < end && source < samples.length; source++) {
-      const weight = Math.min(end, source + 1) - Math.max(begin, source);
-      sum += samples[source] * weight;
-    }
-    const sample = clamp(sum / ratio, -1, 1);
-    view.setInt16(44 + index * 2, Math.round(sample * (sample < 0 ? 32768 : 32767)), true);
-  }
-  return buffer;
+function startStreamingUtterance(attempt) {
+  const onPartial = attempt.owner === $("setup")
+    ? text => { if (isVoiceCurrent(attempt)) showTestPartial(attempt.language, text); }
+    : null;
+  const decoder = new StreamingUtterance(attempt.language, attempt.rate, {onPartial});
+  attempt.decoder = decoder;
+  attempt.decoders.add(decoder);
+  decoder.result.then(() => attempt.decoders.delete(decoder));
+  decoder.append(attempt.chunks);
 }
 
-async function stopRecording(attempt) {
+function stopRecording(attempt) {
   tick();
   if (!isVoiceCurrent(attempt) || attempt.phase !== "listening") return;
-  attempt.phase = "recognizing";
-  detachCapture(attempt);
-  syncDucking();
-  audio.cue("micStop");
-  renderVoice();
-  if (attempt.voicedFrames < attempt.rate * .035) {
-    finishVoice(attempt);
+  const {rate, voicedFrames} = attempt;
+  const decoder = attempt.decoder;
+  attempt.decoder = null;
+  const keepDecoder = Boolean(decoder) && voicedFrames >= rate * minimumSpeechSeconds
+    && (!attempt.automatic || attempt.pendingDecoders.length < 2);
+  if (keepDecoder) decoder.finish();
+  else decoder?.close();
+  if (!attempt.automatic) {
+    attempt.chunks = [];
+    attempt.bufferedFrames = 0;
+    attempt.phase = "recognizing";
+    detachCapture(attempt);
+    syncDucking();
+    audio.cue("micStop");
+    renderVoice();
+    if (keepDecoder) recognizeVoiceClip(attempt, decoder);
+    else finishVoice(attempt);
     return;
   }
-  const body = makeWav(attempt);
-  attempt.chunks = [];
-  const controller = new AbortController();
-  attempt.request = controller;
-  attempt.requestLimit = setTimeout(() => controller.abort(), 3000);
-  let transcript = null;
-  let recheckVoice = false;
-  try {
-    const response = await fetch(`/asr?language=${attempt.language}`, {
-      method: "POST", headers: {"Content-Type": "audio/wav"}, body, signal: controller.signal,
-    });
-    if (response.ok) {
-      const {text} = await response.json();
-      if (typeof text === "string") transcript = text;
-    } else {
-      recheckVoice = response.status >= 500;
-    }
-  } catch {
-    // A timed-out or canceled request has no score effect.
-    recheckVoice = true;
-  } finally {
-    clearTimeout(attempt.requestLimit);
+
+  clearTimeout(attempt.limit);
+  // Reuse only the quiet tail already collected since the last voiced block.
+  attempt.frames = attempt.bufferedFrames;
+  attempt.lastSpeech = 0;
+  attempt.voicedFrames = 0;
+  // Cap the backlog while keeping the earliest clips for the current question.
+  if (keepDecoder) attempt.pendingDecoders.push(decoder);
+  if (!modal && game.deadline && game.phase === "open" && !hasVoiceWork(attempt)) reveal();
+  else {
+    recognizeNextVoiceClip(attempt);
+    maybeHint();
   }
-  if (recheckVoice && isVoiceCurrent(attempt)) refreshVoice({showLoading: false});
+}
+
+function recognizeNextVoiceClip(attempt) {
+  if (!isVoiceCurrent(attempt) || attempt.activeDecoder || (!modal && game.phase !== "open")) return;
+  const decoder = attempt.pendingDecoders.shift();
+  if (decoder) recognizeVoiceClip(attempt, decoder);
+}
+
+async function recognizeVoiceClip(attempt, decoder) {
+  attempt.activeDecoder = decoder;
+  const transcript = await decoder.result;
+  if (!isVoiceCurrent(attempt) || attempt.activeDecoder !== decoder) return;
+  attempt.activeDecoder = null;
+  if (transcript === null) refreshVoice({showLoading: false});
   finishVoice(attempt, transcript);
+  if (attempt.automatic) recognizeNextVoiceClip(attempt);
 }
 
 function pressMic(owner) {

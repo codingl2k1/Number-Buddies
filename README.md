@@ -40,9 +40,9 @@ Every round ends with the Adventure Complete summary, which shows the equations 
 uv run serve.py
 ```
 
-Open [Number Buddies](http://127.0.0.1:8000). On the first run, uv sets up Python 3.12 and the pinned speech package. The launcher downloads the 163 MB SenseVoice INT8 archive and verifies its checksum before caching the model in `~/.cache/number-buddies` (or under `$XDG_CACHE_HOME`). Keyboard play is available while voice loads.
+Open [Number Buddies](http://127.0.0.1:8000). On the first run, uv sets up Python 3.12 and the pinned dependencies. The launcher downloads and loads the selected language's streaming Zipformer model in the background: Mandarin uses a 133 MB INT8 streaming Zipformer archive, and English uses a 57 MB streaming Kroko Zipformer archive. Downloads respect `https_proxy`, and the launcher verifies each archive before caching the model in `~/.cache/number-buddies` (or under `$XDG_CACHE_HOME`). Keyboard play is available while voice loads.
 
-After Python, the package, and the model are cached, launch with `uv run --offline serve.py`. The game and speech recognizer share the same loopback address. Recordings are processed in memory on the Mac.
+After Python, the package, and the models are cached, launch with `uv run --offline serve.py`. The game and speech recognizer share the same loopback address. Recordings are processed in memory on the Mac.
 
 To listen on another address or port, add `--host` or `--port`, as in `uv run serve.py --host 0.0.0.0 --port 8080`. The launcher prints the address it listens on. With `--host 0.0.0.0`, other devices on the network can open the game at this computer's network address, such as `http://192.168.1.5:8080`, and send speech to the recognizer, so share it only on a network you trust. Browsers allow the microphone only on secure pages, which over plain HTTP means loopback addresses such as `127.0.0.1` and `localhost`. Voice play therefore needs a browser on this computer, and other devices play with the keyboard.
 
@@ -50,7 +50,9 @@ To listen on another address or port, add `--host` or `--port`, as in `uv run se
 
 Choose a round length, pace, difficulty, and scene in Quick Setup. You can also switch scenes from Pause during a round. The language setting applies to both the interface and speech recognition. In Mandarin mode, voice answers must be recognized as Chinese number words. Select **Test Mic** to grant browser microphone permission and try saying a number.
 
-**Hands-free voice play** is on by default. Allow microphone access when the round starts. Read the equation on screen, wait for **Listening**, then say one number. With sound effects enabled, a short chime cues each turn. A correct answer advances the round automatically. A wrong answer brings up counting blocks and another try. Unclear speech gets a retry cue and leaves the score alone.
+**Hands-free voice play** is on by default. Allow microphone access when the round starts. Read the equation on screen, wait for **Listening**, then say one number. With sound effects enabled, a short chime cues each turn. The microphone keeps listening while the game checks your answer, so you can pause briefly and try again on the same equation. A correct answer advances the round automatically. A wrong answer brings up counting blocks and another try. Unclear speech leaves the score alone.
+
+The browser streams short PCM packets over WebSocket directly to the local streaming Zipformer recognizer as soon as you start speaking, and validates the final result after a short pause.
 
 While a round is on screen, the game keeps the screen on, because voice play can go the whole round without a tap. Like the microphone, this works only on a secure page.
 
