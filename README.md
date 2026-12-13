@@ -28,9 +28,15 @@ A correct answer brings confetti and sends stars to the jar. A wrong answer brin
 
 ### Round summary
 
-Every round ends with the Adventure Complete summary, which shows the equations solved and revealed, stars earned, the best Rainbow Streak, and any new stickers.
+Every round ends with the Adventure Complete summary, which shows the equations solved and revealed, stars earned, the best Rainbow Streak, Quick Voice Bonuses, and any new stickers.
 
-![Adventure Complete summary with two new stickers](docs/screenshots/round-summary.png)
+![Adventure Complete summary with the Magic Wand and Happy Daisy ready to add to the album](docs/screenshots/round-summary.png)
+
+### Sticker Album
+
+Open the Sticker Book from Quick Setup or the game’s top bar. Tap a glowing silhouette to place an earned sticker, or tap a locked silhouette to see how to earn it.
+
+![Sticker Album with the Dreamy Sky and Sweet Tales pages open, showing placed stickers, locked silhouettes, and Sleepy Moon ready to stick](docs/screenshots/sticker-album.png)
 
 ## Run it
 
