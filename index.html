@@ -746,10 +746,10 @@
     <button id="pause-title-button" class="soft" type="button" data-en="Return to Title" data-zh="返回首页"></button>
   </div>
 </dialog>
-<dialog id="book-dialog" class="panel album-dialog" aria-labelledby="book-title">
+<dialog id="book-dialog" class="panel album-dialog" data-album="zh" aria-labelledby="book-title">
   <div class="album-head">
     <div class="album-title-group">
-      <h2 id="book-title"><span class="album-title-mark" aria-hidden="true">🎀</span><span data-en="Sticker Album" data-zh="贴纸手册"></span></h2>
+      <h2 id="book-title"><span id="album-title-mark" class="album-title-mark" aria-hidden="true">🎀</span><span data-en="Sticker Album" data-zh="贴纸手册"></span></h2>
       <div class="album-pills">
         <span id="book-count" class="album-pill"></span>
         <span id="book-total" class="album-pill"></span>
@@ -758,7 +758,10 @@
     </div>
     <button id="close-book" class="close-button" type="button" data-en-label="Close Sticker Album" data-zh-label="关闭贴纸手册" autofocus>×</button>
   </div>
+  <div id="album-switcher" class="album-switcher" role="tablist" data-en-label="Sticker albums" data-zh-label="贴纸册分类"></div>
+  <p id="album-status-banner" class="album-status-banner" hidden></p>
   <div class="album-progress-bar" aria-hidden="true"><span id="book-progress-fill" class="album-progress-fill"></span></div>
+  <nav id="album-spread-nav" class="album-spread-nav" data-en-label="Album pages" data-zh-label="手册翻页"></nav>
   <div id="album-tabs" class="album-tabs" role="tablist"></div>
   <div id="album-spread" class="album-spread"></div>
   <p id="album-note" class="album-note" aria-live="polite"></p>
@@ -783,14 +786,24 @@ import {evaluateQuickBonus, formatResponseSeconds} from "./resources/bonus.js";
 import {buddy, tokens} from "./resources/numbers.js";
 import {scenes, defaultScene} from "./resources/scenes/index.js";
 import {
+  ALBUMS,
+  ALBUM_BY_ID,
   STICKER_PAGES,
   STICKERS,
   PENDING_PACKS,
   STICKER_BY_ID,
+  isDecember,
+  albumPages,
+  albumStickers,
+  albumSpreads,
+  albumTrack,
+  syncSeasonalProgress,
   stickerProgress,
   stickerState,
   unplacedStickerIds,
-  evaluateStickers,
+  defaultAlbumForLanguage,
+  recordAnswer,
+  recordRoundCompleted,
   normalizeRewards,
   stickerSvgMarkup,
 } from "./resources/stickers/catalog.js";
@@ -803,6 +816,8 @@ const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
 const icon = name => `<svg class="icon" aria-hidden="true"><use href="#i-${name}"/></svg>`;
 const localText = (english, chinese) => settings.language === "zh" ? chinese : english;
 const star = (className = "") => `<svg viewBox="0 0 30 30" class="${className}" aria-hidden="true"><use href="#i-star" width="30" height="30"/></svg>`;
+const COUNTRY_FLAGS = {SE: "🇸🇪", NL: "🇳🇱", FR: "🇫🇷", DE: "🇩🇪", ES: "🇪🇸"};
+let activeAlbumId = ALBUMS[0].id;
 let activeAlbumPage = STICKER_PAGES[0].id;
 let summaryStickerIds = [];
 
@@ -855,6 +870,9 @@ function renderSummaryStickers() {
   if (screen !== "summary") return;
   const entries = summaryStickerIds.filter(id => STICKER_BY_ID.has(id));
   const pending = unplacedStickerIds(rewards).length;
+  const currentAlbum = settings.language === "en" ? "en" : "zh";
+  const currentStickers = albumStickers(currentAlbum);
+  const currentPlaced = currentStickers.filter(item => rewards.placed.includes(item.id)).length;
   if (entries.length) {
     setText("summary-sticker-count", localText(
       `New stickers earned: ${entries.length}`,
@@ -867,8 +885,8 @@ function renderSummaryStickers() {
     ));
   } else {
     setText("summary-sticker-count", localText(
-      `Album collection: ${rewards.placed.length} / ${STICKERS.length}`,
-      `贴纸手册已收集：${rewards.placed.length} / ${STICKERS.length}`,
+      `Euro English Album: ${currentPlaced} / ${currentStickers.length}`,
+      `中文贴纸手册已收集：${currentPlaced} / ${currentStickers.length}`,
     ));
   }
   $("summary-stickers").innerHTML = entries.map(summaryStickerCard).join("");
@@ -886,28 +904,41 @@ function setAlbumNote(text, tone = "") {
   note.textContent = text;
 }
 
-function defaultAlbumNote() {
-  const pending = unplacedStickerIds(rewards).length;
-  if (pending > 0) {
+function defaultAlbumNote(albumId = activeAlbumId) {
+  const albumReady = unplacedStickerIds(rewards, albumId).length;
+  const totalReady = unplacedStickerIds(rewards).length;
+  if (albumReady > 0) {
     return {
       text: localText(
-        `✨ ${pending} new sticker${pending > 1 ? "s are" : " is"} ready! Tap a glowing silhouette to stick it in.`,
-        `✨ 有 ${pending} 张新贴纸准备好了！点一下发光的剪影，把彩色贴纸贴进手册吧！`,
+        `✨ ${albumReady} new sticker${albumReady > 1 ? "s are" : " is"} ready in this album! Tap a glowing silhouette to stick it in.`,
+        `✨ 本册有 ${albumReady} 张新贴纸准备好了！点一下发光的剪影，把彩色贴纸贴进手册吧！`,
       ),
       tone: "ready",
     };
   }
-  if (rewards.placed.length === STICKERS.length) {
+  if (totalReady > 0) {
+    return {
+      text: localText(
+        `✨ ${totalReady} new sticker${totalReady > 1 ? "s are" : " is"} ready in another album tab (look for the pink dot)!`,
+        `✨ 其他贴纸册有 ${totalReady} 张新贴纸待贴上，点上方带小红点的分册去贴上吧！`,
+      ),
+      tone: "ready",
+    };
+  }
+  const items = albumStickers(albumId);
+  const placedInAlbum = items.filter(item => rewards.placed.includes(item.id)).length;
+  if (placedInAlbum === items.length) {
     return {
       text: localText(
         "🎉 Amazing! You collected every sticker in this album! Tap any sticker to make it bounce.",
-        "🎉 太厉害啦！你已经集齐整本贴纸手册！点一点彩色贴纸看看它们蹦蹦跳跳吧！",
+        "🎉 太厉害啦！你已经集齐这本贴纸册的全部贴纸！点一点彩色贴纸看看它们蹦蹦跳跳吧！",
       ),
       tone: "placed",
     };
   }
+  const album = ALBUM_BY_ID.get(albumId);
   return {
-    text: localText(
+    text: album ? localText(...album.ruleNote) : localText(
       "Tap a silhouette shadow to see how to earn it, or tap colorful stickers to play!",
       "点一点灰色的贴纸剪影可以查看获得条件，点一点彩色贴纸听听可爱音效哦！",
     ),
@@ -915,11 +946,20 @@ function defaultAlbumNote() {
   };
 }
 
-function renderStickerSlot(item, {stuckId = null} = {}) {
+function ensureValidAlbumPage() {
+  const pages = albumPages(activeAlbumId);
+  if (!pages.some(page => page.id === activeAlbumPage)) {
+    activeAlbumPage = pages[0].id;
+  }
+  return pages;
+}
+
+function renderStickerSlot(item, {stuckId = null, now = new Date()} = {}) {
   const state = stickerState(item, rewards);
-  const {current, target} = stickerProgress(item, rewards);
+  const {current, target} = stickerProgress(item, rewards, now);
   const name = localText(...item.name);
   const isStuckNow = stuckId === item.id;
+  const ctx = {activeLanguage: settings.language, isDecember: isDecember(now)};
   let meta;
   let ariaLabel;
   if (state === "ready") {
@@ -929,11 +969,15 @@ function renderStickerSlot(item, {stuckId = null} = {}) {
     meta = localText("Stuck ✓", "已贴上 ✓");
     ariaLabel = `${name} — ${localText(...item.unlockedNote)}`;
   } else {
-    meta = item.progressText(current, target, settings.language);
+    meta = item.progressText(current, target, settings.language, ctx);
     ariaLabel = `${name} — ${meta}`;
   }
   const extraClass = isStuckNow ? " just-stuck" : "";
+  const flag = item.country && COUNTRY_FLAGS[item.country]
+    ? `<span class="sticker-country-flag" aria-hidden="true">${COUNTRY_FLAGS[item.country]}</span>`
+    : "";
   return `<button class="sticker-slot${extraClass}" type="button" data-sticker-id="${item.id}" data-state="${state}" style="--tilt:${item.tilt}deg" aria-label="${ariaLabel}">
+    ${flag}
     <span class="sticker-slot-visual">
       ${stickerSvgMarkup(item, {mode: state})}
       ${state === "ready" ? '<span class="ready-sparkle" aria-hidden="true">✨</span>' : ""}
@@ -944,39 +988,147 @@ function renderStickerSlot(item, {stuckId = null} = {}) {
   </button>`;
 }
 
+function renderAlbumBanner(albumId, now) {
+  const banner = $("album-status-banner");
+  const dec = isDecember(now);
+  if (albumId === "christmas") {
+    banner.hidden = false;
+    if (dec && settings.language === "en") {
+      banner.dataset.tone = "season-open";
+      banner.textContent = localText(
+        `🎄 December Limited Open (${now.getFullYear()})! Your English answers are unlocking Christmas stickers now (resets next year).`,
+        `🎄 ${now.getFullYear()} 年 12 月限定开放中！英语模式答题正在累积圣诞进度（跨年重置）。`,
+      );
+    } else if (dec) {
+      banner.dataset.tone = "switch-lang";
+      banner.textContent = localText(
+        `🎄 December Limited Open (${now.getFullYear()})! Switch to English mode to earn Christmas progress (resets next year).`,
+        `🎄 ${now.getFullYear()} 年 12 月限定开放中！切换到「英语」模式答题即可累积圣诞贴纸进度（跨年不保留）。`,
+      );
+    } else {
+      banner.dataset.tone = "season-locked";
+      banner.textContent = localText(
+        "❄️ December English Limited · Opens every December in English mode (unfinished progress resets each year; collected stickers stay forever).",
+        "❄️ 每年 12 月英语模式限定开放（未解锁进度跨年不保留，已收集的圣诞贴纸永久珍藏）。",
+      );
+    }
+    return;
+  }
+  if (albumId === "en" && settings.language !== "en") {
+    banner.hidden = false;
+    banner.dataset.tone = "switch-lang";
+    banner.textContent = "💡 当前为普通话模式（可自由浏览），切换到「英语」模式答题即可累积欧陆英语星星解锁！";
+    return;
+  }
+  if (albumId === "zh" && settings.language !== "zh") {
+    banner.hidden = false;
+    banner.dataset.tone = "switch-lang";
+    banner.textContent = "💡 Previewing Mandarin Album — switch to Mandarin mode to earn stars for these 8 pages!";
+    return;
+  }
+  banner.hidden = true;
+}
+
 function renderStickerBook({stuckId = null, note = null} = {}) {
-  const placedCount = rewards.placed.length;
-  const readyIds = unplacedStickerIds(rewards);
-  setText("book-count", localText(`${placedCount} / ${STICKERS.length} stuck`, `已贴上 ${placedCount} / ${STICKERS.length}`));
-  setText("book-total", localText(`⭐ ${rewards.stars} stars`, `⭐ ${rewards.stars} 颗星星`));
+  const now = new Date();
+  if (syncSeasonalProgress(rewards, now)) writeStorage(REWARDS_KEY, rewards);
+  const album = ALBUM_BY_ID.get(activeAlbumId) ?? ALBUMS[0];
+  activeAlbumId = album.id;
+  const pages = ensureValidAlbumPage();
+  const spreads = albumSpreads(activeAlbumId);
+  const pageIndex = Math.max(0, pages.findIndex(page => page.id === activeAlbumPage));
+  const activeSpreadIndex = Math.floor(pageIndex / 2);
+  const spreadPages = spreads[activeSpreadIndex] ?? spreads[0];
+  const spreadPageIds = new Set(spreadPages.map(page => page.id));
+
+  const items = albumStickers(activeAlbumId);
+  const placedCount = items.filter(item => rewards.placed.includes(item.id)).length;
+  const track = albumTrack(rewards, activeAlbumId);
+  const readyIds = unplacedStickerIds(rewards, activeAlbumId);
+
+  $("book-dialog").dataset.album = activeAlbumId;
+  setText("album-title-mark", album.icon);
+  setText("book-count", localText(`${placedCount} / ${items.length} stuck`, `已贴上 ${placedCount} / ${items.length}`));
+  if (activeAlbumId === "christmas") {
+    setText("book-total", localText(`🎄 ${track.stars} Dec stars`, `🎄 ${track.stars} 颗圣诞星`));
+  } else if (activeAlbumId === "en") {
+    setText("book-total", localText(`⭐ ${track.stars} EN stars`, `⭐ ${track.stars} 颗英语星`));
+  } else {
+    setText("book-total", localText(`⭐ ${track.stars} ZH stars`, `⭐ ${track.stars} 颗中文星`));
+  }
+
   const readyPill = $("book-ready-pill");
   readyPill.hidden = readyIds.length === 0;
   if (readyIds.length > 0) {
     readyPill.textContent = localText(`✨ ${readyIds.length} ready to stick!`, `✨ ${readyIds.length} 张待贴上`);
   }
-  $("book-progress-fill").style.width = `${Math.round((placedCount / STICKERS.length) * 100)}%`;
+  $("book-progress-fill").style.width = `${Math.round((placedCount / items.length) * 100)}%`;
 
-  $("album-tabs").innerHTML = STICKER_PAGES.map(page => {
-    const pageStickers = STICKERS.filter(item => item.page === page.id);
-    const hasReady = pageStickers.some(item => stickerState(item, rewards) === "ready");
-    const active = page.id === activeAlbumPage;
-    return `<button class="album-tab" type="button" role="tab" aria-selected="${active}" data-page="${page.id}" style="--tab-accent:${page.accent};--tab-bg:${page.tabBg}">
-      <span>${localText(`Page ${page.number} · ${page.title[0]}`, `第 ${page.number} 页 · ${page.title[1]}`)}</span>
+  $("album-switcher").innerHTML = ALBUMS.map(entry => {
+    const entryItems = albumStickers(entry.id);
+    const entryPlaced = entryItems.filter(item => rewards.placed.includes(item.id)).length;
+    const hasReady = unplacedStickerIds(rewards, entry.id).length > 0;
+    const selected = entry.id === activeAlbumId;
+    return `<button class="album-book-tab" type="button" role="tab" aria-selected="${selected}" data-album="${entry.id}" style="--album-accent:${entry.accent};--album-tab-bg:${entry.tabBg}">
+      <span>${entry.icon} ${localText(...entry.title)}</span>
+      <span class="album-book-tab-count">${entryPlaced}/${entryItems.length}</span>
       ${hasReady ? '<span class="album-tab-dot" aria-hidden="true"></span>' : ""}
     </button>`;
   }).join("");
 
-  $("album-spread").innerHTML = STICKER_PAGES.map(page => {
-    const pageStickers = STICKERS.filter(item => item.page === page.id);
+  renderAlbumBanner(activeAlbumId, now);
+
+  const spreadNav = $("album-spread-nav");
+  if (spreads.length > 1) {
+    spreadNav.hidden = false;
+    spreadNav.innerHTML = `
+      <button class="spread-arrow" type="button" data-spread-step="-1" ${activeSpreadIndex === 0 ? "disabled" : ""} aria-label="${localText("Previous pages", "上一跨页")}">◀</button>
+      <div class="spread-pills">
+        ${spreads.map((pair, idx) => {
+          const left = pair[0];
+          const right = pair[pair.length - 1];
+          const label = left.number === right.number
+            ? localText(`Page ${left.number}`, `第 ${left.number} 页`)
+            : localText(`Pages ${left.number}–${right.number}`, `第 ${left.number}–${right.number} 页`);
+          const pairIds = new Set(pair.map(p => p.id));
+          const hasReady = items.some(item => pairIds.has(item.page) && stickerState(item, rewards) === "ready");
+          const current = idx === activeSpreadIndex;
+          return `<button class="spread-pill" type="button" data-spread-index="${idx}" ${current ? 'aria-current="page"' : ""} style="--pill-accent:${left.accent};--pill-bg:${left.tabBg}">
+            <span>${label}</span>
+            ${hasReady ? '<span class="album-tab-dot" aria-hidden="true"></span>' : ""}
+          </button>`;
+        }).join("")}
+      </div>
+      <button class="spread-arrow" type="button" data-spread-step="1" ${activeSpreadIndex === spreads.length - 1 ? "disabled" : ""} aria-label="${localText("Next pages", "下一跨页")}">▶</button>
+    `;
+  } else {
+    spreadNav.hidden = true;
+    spreadNav.innerHTML = "";
+  }
+
+  $("album-tabs").innerHTML = pages.map(page => {
+    const pageStickers = items.filter(item => item.page === page.id);
+    const hasReady = pageStickers.some(item => stickerState(item, rewards) === "ready");
+    const active = page.id === activeAlbumPage;
+    return `<button class="album-tab" type="button" role="tab" aria-selected="${active}" data-page="${page.id}" style="--tab-accent:${page.accent};--tab-bg:${page.tabBg}">
+      <span>${localText(`P${page.number} · ${page.title[0]}`, `${page.number} · ${page.title[1]}`)}</span>
+      ${hasReady ? '<span class="album-tab-dot" aria-hidden="true"></span>' : ""}
+    </button>`;
+  }).join("");
+
+  $("album-spread").innerHTML = pages.map((page, idx) => {
+    const pageStickers = items.filter(item => item.page === page.id);
     const pagePlaced = pageStickers.filter(item => rewards.placed.includes(item.id)).length;
     const active = page.id === activeAlbumPage;
-    return `<section class="album-page" data-page="${page.id}" data-active="${active}" style="--page-accent:${page.accent};--page-tab-bg:${page.tabBg}">
+    const inSpread = spreadPageIds.has(page.id);
+    const side = idx % 2 === 0 ? "left" : "right";
+    return `<section class="album-page" data-page="${page.id}" data-active="${active}" data-in-spread="${inSpread}" data-side="${side}" style="--page-accent:${page.accent};--page-tab-bg:${page.tabBg}">
       <div class="album-page-head">
         <span class="album-page-tag"><span class="album-page-num">${page.number}</span>${localText(...page.title)}</span>
         <span class="album-page-count">${pagePlaced} / ${pageStickers.length}</span>
       </div>
       <div class="album-grid">
-        ${pageStickers.map(item => renderStickerSlot(item, {stuckId})).join("")}
+        ${pageStickers.map(item => renderStickerSlot(item, {stuckId, now})).join("")}
       </div>
     </section>`;
   }).join("");
@@ -993,7 +1145,7 @@ function renderStickerBook({stuckId = null, note = null} = {}) {
     </div>
   `;
 
-  const resolvedNote = note ?? defaultAlbumNote();
+  const resolvedNote = note ?? defaultAlbumNote(activeAlbumId);
   setAlbumNote(resolvedNote.text, resolvedNote.tone);
 }
 
@@ -1042,12 +1194,16 @@ function handleStickerSlotClick(button) {
     return;
   }
 
-  const {remaining} = stickerProgress(item, rewards);
+  const now = new Date();
+  const {remaining} = stickerProgress(item, rewards, now);
   playAlbumSound("tap");
   button.classList.remove("locked-nudge");
   void button.offsetWidth;
   button.classList.add("locked-nudge");
-  setAlbumNote(item.hint(remaining, settings.language), "");
+  setAlbumNote(item.hint(remaining, settings.language, {
+    activeLanguage: settings.language,
+    isDecember: isDecember(now),
+  }), "");
 }
 
 const SETTINGS_KEY = "number-buddies.settings";
@@ -1773,14 +1929,15 @@ function closeQuestion(needsReview) {
 function addStars(earned, bonusTier = "none") {
   const before = game.stars;
   game.stars += earned;
-  rewards.stars += earned;
-  rewards.stats.totalSolved++;
-  if (settings.scene === "lagoon") rewards.stats.lagoonSolved++;
-  if (bonusTier !== "none") rewards.stats.quickSolved++;
-  if (bonusTier === "lightning") rewards.stats.lightningSolved++;
-  rewards.stats.bestStreak = Math.max(rewards.stats.bestStreak, game.streak);
   const milestones = Math.floor(game.stars / 5) - Math.floor(before / 5);
-  const newlyEarned = evaluateStickers(rewards);
+  const {newlyEarned} = recordAnswer(rewards, {
+    language: settings.language,
+    earned,
+    bonusTier,
+    scene: settings.scene,
+    op: game.question?.op ?? "+",
+    streak: game.streak,
+  });
   for (const id of newlyEarned) {
     if (!game.stickers.includes(id)) game.stickers.push(id);
   }
@@ -2101,8 +2258,7 @@ function endSession() {
   audio.cue("finale");
   document.body.classList.remove("round-ending");
   if (summary.solved > 0) {
-    rewards.stats.roundsCompleted++;
-    const roundUnlocked = evaluateStickers(rewards);
+    const {newlyEarned: roundUnlocked} = recordRoundCompleted(rewards, {language: settings.language});
     for (const id of roundUnlocked) {
       if (!summary.stickers.includes(id)) summary.stickers.push(id);
     }
@@ -2164,8 +2320,10 @@ function openDialog(kind, {listenForCommands = false} = {}) {
     cancelVoice();
   }
   if (kind === "book") {
-    const firstReady = STICKERS.find(item => stickerState(item, rewards) === "ready");
-    if (firstReady) activeAlbumPage = firstReady.page;
+    if (syncSeasonalProgress(rewards)) writeStorage(REWARDS_KEY, rewards);
+    activeAlbumId = defaultAlbumForLanguage(settings.language, rewards);
+    const firstReady = albumStickers(activeAlbumId).find(item => stickerState(item, rewards) === "ready");
+    activeAlbumPage = firstReady ? firstReady.page : albumPages(activeAlbumId)[0].id;
     $("album-more").open = false;
     renderStickerBook();
   }
@@ -3379,10 +3537,54 @@ $("pause-button").addEventListener("click", () => openDialog("pause"));
 $("game-book").addEventListener("click", () => openDialog("book"));
 $("setup-book").addEventListener("click", () => openDialog("book"));
 $("summary-book").addEventListener("click", () => openDialog("book"));
+$("album-switcher").addEventListener("click", event => {
+  const tab = event.target.closest(".album-book-tab");
+  if (!tab || tab.dataset.album === activeAlbumId) return;
+  activeAlbumId = tab.dataset.album;
+  const firstReady = albumStickers(activeAlbumId).find(item => stickerState(item, rewards) === "ready");
+  activeAlbumPage = firstReady ? firstReady.page : albumPages(activeAlbumId)[0].id;
+  playUiTap();
+  renderStickerBook();
+});
+$("album-spread-nav").addEventListener("click", event => {
+  const spreads = albumSpreads(activeAlbumId);
+  const pages = albumPages(activeAlbumId);
+  const currentIdx = Math.floor(Math.max(0, pages.findIndex(p => p.id === activeAlbumPage)) / 2);
+  const pill = event.target.closest(".spread-pill");
+  if (pill) {
+    const nextIdx = Number(pill.dataset.spreadIndex);
+    if (nextIdx === currentIdx || !spreads[nextIdx]) return;
+    activeAlbumPage = spreads[nextIdx][0].id;
+    playUiTap();
+    renderStickerBook();
+    return;
+  }
+  const arrow = event.target.closest(".spread-arrow");
+  if (arrow && !arrow.disabled) {
+    const nextIdx = clamp(currentIdx + Number(arrow.dataset.spreadStep), 0, spreads.length - 1);
+    if (nextIdx === currentIdx) return;
+    activeAlbumPage = spreads[nextIdx][0].id;
+    playUiTap();
+    renderStickerBook();
+  }
+});
 $("album-tabs").addEventListener("click", event => {
   const tab = event.target.closest(".album-tab");
   if (!tab || tab.dataset.page === activeAlbumPage) return;
   activeAlbumPage = tab.dataset.page;
+  playUiTap();
+  renderStickerBook();
+});
+$("book-dialog").addEventListener("keydown", event => {
+  if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+  const spreads = albumSpreads(activeAlbumId);
+  if (spreads.length <= 1) return;
+  const pages = albumPages(activeAlbumId);
+  const currentIdx = Math.floor(Math.max(0, pages.findIndex(p => p.id === activeAlbumPage)) / 2);
+  const nextIdx = clamp(currentIdx + (event.key === "ArrowRight" ? 1 : -1), 0, spreads.length - 1);
+  if (nextIdx === currentIdx) return;
+  event.preventDefault();
+  activeAlbumPage = spreads[nextIdx][0].id;
   playUiTap();
   renderStickerBook();
 });

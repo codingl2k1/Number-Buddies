@@ -1,4 +1,4 @@
-/* Sticker Album (手册模式) styling, silhouettes, die-cut vinyl stickers, and tap-to-stick feedback. */
+/* Sticker Album (手册模式) styling, multi-album switcher, spread flipping, silhouettes, die-cut vinyl stickers, and tap-to-stick feedback. */
 
 .book-link,
 #game-book {
@@ -33,14 +33,25 @@
 
 /* ── Open Sticker Album Dialog ─────────────────────────────────────── */
 .album-dialog {
-  width: min(94vw, 840px);
+  width: min(94vw, 860px);
   max-height: 92svh;
-  padding: clamp(14px, 2.3vw, 22px);
+  padding: clamp(14px, 2.2vw, 22px);
   border: 3px solid #fff;
   border-radius: 30px;
   background: linear-gradient(160deg, #ffeef4 0%, #fff7e8 54%, #f4eeff 100%);
   box-shadow: 0 10px 0 #d5a8bb5e, 0 24px 60px #2b233942;
   color: #3d3348;
+  transition: background .25s ease;
+}
+
+.album-dialog[data-album="en"] {
+  background: linear-gradient(160deg, #fff3e6 0%, #fffaf0 52%, #e9f8f4 100%);
+  box-shadow: 0 10px 0 #d7b79e5e, 0 24px 60px #2b233942;
+}
+
+.album-dialog[data-album="christmas"] {
+  background: linear-gradient(160deg, #e7f7ed 0%, #fff9ef 52%, #ffecef 100%);
+  box-shadow: 0 10px 0 #9fc8ae5e, 0 24px 60px #2b233942;
 }
 
 .album-dialog::backdrop {
@@ -53,7 +64,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  margin-bottom: 12px;
+  margin-bottom: 10px;
 }
 
 .album-title-group {
@@ -69,7 +80,7 @@
   align-items: center;
   gap: 8px;
   color: #463254;
-  font-size: clamp(1.28rem, 2.4vw, 1.65rem);
+  font-size: clamp(1.24rem, 2.3vw, 1.6rem);
 }
 
 .album-title-mark {
@@ -99,7 +110,7 @@
   border-radius: 999px;
   border: 1px solid #ead8e1;
   background: #fffdf8e8;
-  font-size: .76rem;
+  font-size: .75rem;
   font-weight: 850;
   color: #5b4968;
 }
@@ -111,9 +122,91 @@
   box-shadow: 0 2px 8px #f4b74440;
 }
 
+/* ── Top-Level Album Switcher (Mandarin / English / Christmas) ─────── */
+.album-switcher {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.album-book-tab {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 6px 10px;
+  border: 2px solid #eadbe5;
+  border-radius: 15px;
+  background: #fffcf7e6;
+  color: #5f4d6d;
+  font-size: .8rem;
+  font-weight: 850;
+  transition: transform .15s ease, border-color .18s, background-color .18s, box-shadow .18s;
+}
+
+.album-book-tab:hover {
+  transform: translateY(-1px);
+  border-color: color-mix(in srgb, var(--album-accent, #f48fb1) 60%, #eadbe5);
+}
+
+.album-book-tab[aria-selected="true"] {
+  border-color: var(--album-accent, #f48fb1);
+  background: var(--album-tab-bg, #ffe7ef);
+  color: #362545;
+  box-shadow: 0 3px 0 color-mix(in srgb, var(--album-accent, #f48fb1) 42%, transparent);
+}
+
+.album-book-tab-count {
+  font-size: .7rem;
+  font-weight: 800;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: #ffffffbf;
+  color: #6b587a;
+}
+
+.album-book-tab[aria-selected="true"] .album-book-tab-count {
+  background: #fff;
+  color: #3f2d50;
+}
+
+.album-status-banner {
+  margin: 0 0 10px;
+  padding: 6px 12px;
+  border-radius: 13px;
+  border: 1px solid #eadce5;
+  background: #fffdf8db;
+  color: #5a4868;
+  font-size: .75rem;
+  font-weight: 800;
+  text-align: center;
+  line-height: 1.35;
+}
+
+.album-status-banner[data-tone="season-open"] {
+  border-color: #9ad4b0;
+  background: #ebf9f0;
+  color: #255c3c;
+}
+
+.album-status-banner[data-tone="season-locked"] {
+  border-color: #c2d7ec;
+  background: #eff7ff;
+  color: #355473;
+}
+
+.album-status-banner[data-tone="switch-lang"] {
+  border-color: #f0ca86;
+  background: #fff8e3;
+  color: #785016;
+}
+
 .album-progress-bar {
   height: 8px;
-  margin-bottom: 14px;
+  margin-bottom: 10px;
   border-radius: 999px;
   background: #efe2ea;
   overflow: hidden;
@@ -129,27 +222,99 @@
   transition: width .42s cubic-bezier(.22, 1, .36, 1);
 }
 
+.album-dialog[data-album="en"] .album-progress-fill {
+  background: linear-gradient(90deg, #f3a168, #ffd26a 52%, #59c4ad);
+}
+
+.album-dialog[data-album="christmas"] .album-progress-fill {
+  background: linear-gradient(90deg, #52b87c, #ffd26a 52%, #ee7283);
+}
+
+/* ── Desktop Two-Page Spread Navigator ─────────────────────────────── */
+.album-spread-nav {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.spread-arrow {
+  display: inline-grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: 2px solid #e6d7e3;
+  border-radius: 12px;
+  background: #fffcf7;
+  color: #543f63;
+  font-size: .92rem;
+  font-weight: 900;
+  transition: background-color .15s, border-color .15s, opacity .15s;
+}
+
+.spread-arrow:hover:not(:disabled) {
+  background: #fff2f7;
+  border-color: #d9a7c2;
+}
+
+.spread-arrow:disabled {
+  opacity: .38;
+}
+
+.spread-pills {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+}
+
+.spread-pill {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 34px;
+  padding: 4px 12px;
+  border: 2px solid #e7d9e3;
+  border-radius: 999px;
+  background: #fffcf7;
+  color: #655273;
+  font-size: .76rem;
+  font-weight: 850;
+  transition: border-color .15s, background-color .15s;
+}
+
+.spread-pill[aria-current="page"] {
+  border-color: var(--pill-accent, #f48fb1);
+  background: var(--pill-bg, #ffe7ef);
+  color: #362545;
+  box-shadow: 0 2px 0 color-mix(in srgb, var(--pill-accent, #f48fb1) 40%, transparent);
+}
+
 /* ── Mobile Page Tabs (hidden on wide two-page spread) ─────────────── */
 .album-tabs {
   display: none;
-  grid-template-columns: 1fr 1fr;
-  gap: 8px;
+  flex-wrap: wrap;
+  gap: 6px;
   margin-bottom: 10px;
 }
 
 .album-tab {
   position: relative;
+  flex: 1 1 calc(50% - 6px);
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 6px;
-  min-height: 38px;
-  padding: 6px 10px;
+  min-height: 36px;
+  padding: 5px 9px;
   border: 2px solid #eadbe5;
-  border-radius: 14px;
+  border-radius: 13px;
   background: #fffaf4;
   color: #6a5678;
-  font-size: .8rem;
+  font-size: .75rem;
   font-weight: 850;
 }
 
@@ -163,6 +328,7 @@
 .album-tab-dot {
   width: 9px;
   height: 9px;
+  flex: none;
   border-radius: 50%;
   background: #f26894;
   box-shadow: 0 0 0 2px #fff;
@@ -179,6 +345,14 @@
   background: linear-gradient(90deg, #f3c6d6 0%, #f7d9e4 48%, #d9c0d8 50%, #e9dcfa 52%, #ddd0f8 100%);
   border: 2px solid #fff;
   box-shadow: inset 0 1px 0 #fff, 0 6px 18px #66496b21;
+}
+
+.album-dialog[data-album="en"] .album-spread {
+  background: linear-gradient(90deg, #f6d5bc 0%, #fae3d0 48%, #d9cabd 50%, #d8f1ea 52%, #cbe9e2 100%);
+}
+
+.album-dialog[data-album="christmas"] .album-spread {
+  background: linear-gradient(90deg, #c2e5ce 0%, #d7f0df 48%, #c7b8bc 50%, #f7d3d9 52%, #f4c6ce 100%);
 }
 
 /* Center spine rings on desktop */
@@ -215,11 +389,15 @@
   box-shadow: 0 3px 10px #6d55631c;
 }
 
-.album-page:first-child {
+.album-page[data-in-spread="false"] {
+  display: none;
+}
+
+.album-page[data-side="left"] {
   box-shadow: inset -12px 0 16px -14px #7b5d7442, 0 3px 10px #6d55631c;
 }
 
-.album-page:last-child {
+.album-page[data-side="right"] {
   box-shadow: inset 12px 0 16px -14px #7b5d7442, 0 3px 10px #6d55631c;
 }
 
@@ -237,17 +415,19 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 4px 11px;
+  min-width: 0;
+  padding: 4px 10px;
   border-radius: 12px;
   background: var(--page-tab-bg, #ffe7ef);
   color: #463254;
-  font-size: .82rem;
+  font-size: .79rem;
   font-weight: 900;
 }
 
 .album-page-num {
   display: inline-grid;
   place-items: center;
+  flex: none;
   width: 20px;
   height: 20px;
   border-radius: 50%;
@@ -297,6 +477,20 @@
   transform: scale(.97);
 }
 
+.sticker-country-flag {
+  position: absolute;
+  top: 5px;
+  left: 6px;
+  font-size: .76rem;
+  line-height: 1;
+  pointer-events: none;
+  opacity: .92;
+}
+
+.sticker-slot[data-state="locked"] .sticker-country-flag {
+  opacity: .65;
+}
+
 .sticker-slot-visual {
   position: relative;
   width: 72px;
@@ -313,14 +507,14 @@
 }
 
 .sticker-slot-name {
-  font-size: .72rem;
+  font-size: .7rem;
   font-weight: 850;
   line-height: 1.15;
   color: #463852;
 }
 
 .sticker-slot-meta {
-  font-size: .64rem;
+  font-size: .63rem;
   font-weight: 800;
   line-height: 1.1;
   padding: 2px 6px;
@@ -622,24 +816,45 @@
 /* ── Responsive Layout (Single-page flip on narrow viewports) ──────── */
 @media (max-width: 740px) {
   .album-dialog {
-    width: min(95vw, 500px);
+    width: min(95vw, 520px);
+  }
+  .album-switcher {
+    gap: 6px;
+  }
+  .album-book-tab {
+    flex-direction: column;
+    gap: 2px;
+    padding: 6px 4px;
+    font-size: .72rem;
+  }
+  .album-spread-nav {
+    display: none;
   }
   .album-tabs {
-    display: grid;
+    display: flex;
   }
   .album-spread {
     grid-template-columns: 1fr;
     padding: 8px;
     background: linear-gradient(155deg, #f5cad9, #e4d6fa);
   }
+  .album-dialog[data-album="en"] .album-spread {
+    background: linear-gradient(155deg, #f6d5bc, #cbe9e2);
+  }
+  .album-dialog[data-album="christmas"] .album-spread {
+    background: linear-gradient(155deg, #c2e5ce, #f4c6ce);
+  }
   .album-spread::before {
     display: none;
+  }
+  .album-page[data-in-spread="false"] {
+    display: block;
   }
   .album-page[data-active="false"] {
     display: none;
   }
-  .album-page:first-child,
-  .album-page:last-child {
+  .album-page[data-side="left"],
+  .album-page[data-side="right"] {
     box-shadow: 0 3px 10px #6d55631c;
   }
 }
