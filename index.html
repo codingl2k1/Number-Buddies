@@ -371,11 +371,6 @@
   .dialog-actions .primary { min-height: 43px; }
   .dialog-actions .soft { text-align: center; }
   .book-total { font-weight: 850; font-size: .84rem; color: var(--muted); }
-  .sticker-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-block: 12px 4px; }
-  .sticker { margin: 0; display: grid; justify-items: center; align-content: center; min-width: 0; min-height: 91px; border: 1px solid #e1e5ce; border-radius: 15px; background: #f9f2dd; padding: 5px; text-align: center; }
-  .sticker svg { width: 54px; max-width: 95%; height: 53px; }
-  .sticker figcaption { font-size: .67rem; font-weight: 800; }
-  .sticker.locked { background: #f0f1e5; color: #55665d; }
   .summary-screen { width: min(94%, 540px); min-height: 100svh; margin-inline: auto; display: grid; place-items: center; padding-block: 25px; }
   .summary { width: 100%; padding: clamp(19px, 4vw, 36px); text-align: center; }
   .summary-emblem { width: 64px; height: 63px; margin: 0 auto 11px; }
@@ -384,8 +379,6 @@
   .stats > div { background: #f2f6e5; padding: 7px 3px; border-radius: 12px; }
   .stats dt { font-size: .73rem; color: var(--muted); font-weight: 800; }
   .stats dd { font-size: 1.43rem; font-weight: 950; margin: 1px 0 0; }
-  .summary .sticker-grid { display: flex; flex-wrap: wrap; justify-content: center; }
-  .summary .sticker { width: 91px; }
   .summary-copy { color: var(--muted); font-size: .85rem; font-weight: 800; }
   @media (max-width: 820px) {
     .screen { width: min(94%, 680px); }
@@ -437,10 +430,32 @@
   }
 </style>
 <link rel="stylesheet" href="./resources/scenes/scene.css">
+<link rel="stylesheet" href="./resources/stickers/book.css">
 </head>
 <body data-screen="setup">
 <svg class="sr-only" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
   <defs>
+    <filter id="sticker-silhouette" color-interpolation-filters="sRGB">
+      <feColorMatrix type="matrix" values="0 0 0 0 0.77  0 0 0 0 0.73  0 0 0 0 0.70  0 0 0 0.62 0"/>
+    </filter>
+    <filter id="sticker-ready-shadow" x="-16%" y="-16%" width="132%" height="132%" color-interpolation-filters="sRGB">
+      <feColorMatrix type="matrix" values="0 0 0 0 0.94  0 0 0 0 0.68  0 0 0 0 0.34  0 0 0 0.78 0" result="tint"/>
+      <feDropShadow in="tint" dx="0" dy="0" stdDeviation="2.5" flood-color="#ffca4b" flood-opacity="0.78"/>
+    </filter>
+    <filter id="sticker-diecut" x="-20%" y="-20%" width="140%" height="140%" color-interpolation-filters="sRGB">
+      <feMorphology in="SourceAlpha" operator="dilate" radius="2.6" result="dilated"/>
+      <feGaussianBlur in="dilated" stdDeviation="0.9" result="smooth"/>
+      <feComponentTransfer in="smooth" result="roundedMask">
+        <feFuncA type="linear" slope="16" intercept="-5"/>
+      </feComponentTransfer>
+      <feFlood flood-color="#ffffff" result="white"/>
+      <feComposite in="white" in2="roundedMask" operator="in" result="vinylBorder"/>
+      <feDropShadow in="vinylBorder" dx="0" dy="2.2" stdDeviation="2.1" flood-color="#5c4760" flood-opacity="0.24" result="shadowedBorder"/>
+      <feMerge>
+        <feMergeNode in="shadowedBorder"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
     <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 4.5 20 12 8 19.5z"/></symbol>
     <symbol id="i-book" viewBox="0 0 24 24"><path d="M12 5c-3-2-7-2-9-.5v14C6 17 9 17 12 19c3-2 6-2 9-.5v-14C19 3 15 3 12 5Zm0 0v14M6 8h3m6 3h3m-3-3h3"/></symbol>
     <symbol id="i-music" viewBox="0 0 24 24"><path d="M9 18V5l11-2v13M9 8l11-2"/><ellipse cx="6" cy="18" rx="3" ry="2.3"/><ellipse cx="17" cy="16" rx="3" ry="2.3"/><path class="mute-mark" d="m3 3 18 18" stroke-width="2.5"/></symbol>
@@ -479,7 +494,7 @@
     <div class="panel setup-card">
       <div class="card-head">
         <h2 data-en="Quick Setup" data-zh="游戏设置"></h2>
-        <button id="setup-book" class="soft book-link" type="button"><svg class="icon" aria-hidden="true"><use href="#i-book"/></svg><span data-en="Sticker Book" data-zh="贴纸册"></span></button>
+        <button id="setup-book" class="soft book-link" type="button"><svg class="icon" aria-hidden="true"><use href="#i-book"/></svg><span data-en="Sticker Book" data-zh="贴纸册"></span><span id="setup-book-badge" class="book-badge" hidden></span></button>
       </div>
       <div id="setup-settings" class="settings"></div>
       <div class="voice-check">
@@ -519,7 +534,7 @@
       <div class="tools">
         <button class="round" type="button" data-audio="musicEnabled" aria-pressed="true" data-en-label="Music" data-zh-label="音乐"><svg class="icon" aria-hidden="true"><use href="#i-music"/></svg></button>
         <button class="round" type="button" data-audio="sfxEnabled" aria-pressed="true" data-en-label="Sound effects" data-zh-label="音效"><svg class="icon" aria-hidden="true"><use href="#i-sound"/></svg></button>
-        <button id="game-book" class="round" type="button" data-en-label="Sticker Book" data-zh-label="贴纸册"><svg class="icon" aria-hidden="true"><use href="#i-book"/></svg></button>
+        <button id="game-book" class="round" type="button" data-en-label="Sticker Book" data-zh-label="贴纸册"><svg class="icon" aria-hidden="true"><use href="#i-book"/></svg><span id="game-book-badge" class="book-badge" hidden></span></button>
         <button id="pause-button" class="round" type="button" data-en-label="Pause" data-zh-label="暂停"><svg class="icon" aria-hidden="true"><use href="#i-pause"/></svg></button>
       </div>
     </header>
@@ -593,7 +608,8 @@
         <div><dt data-en="Best Rainbow Streak" data-zh="最长连对"></dt><dd id="summary-streak">0</dd></div>
       </dl>
       <p id="summary-sticker-count" class="book-total"></p>
-      <div id="summary-stickers" class="sticker-grid" hidden></div>
+      <div id="summary-stickers" class="summary-stickers" hidden></div>
+      <button id="summary-book" class="soft summary-open-book" type="button" hidden><svg class="icon" aria-hidden="true"><use href="#i-book"/></svg><span id="summary-book-label"></span></button>
       <p class="summary-copy" data-en="Great job! Time to rest your eyes!" data-zh="做得真棒！休息一下眼睛吧！"></p>
       <div class="dialog-actions"><button id="again" class="primary" type="button" data-en="Play Another Round" data-zh="再玩一轮"></button><button id="summary-title-button" class="soft" type="button" data-en="Back to Title" data-zh="返回首页"></button></div>
     </div>
@@ -613,16 +629,44 @@
     <button id="pause-title-button" class="soft" type="button" data-en="Return to Title" data-zh="返回首页"></button>
   </div>
 </dialog>
-<dialog id="book-dialog" class="panel" aria-labelledby="book-title">
-  <div class="card-head"><h2 id="book-title" data-en="Sticker Book" data-zh="贴纸册"></h2><button id="close-book" class="close-button" type="button" data-en-label="Close Sticker Book" data-zh-label="关闭贴纸册" autofocus>×</button></div>
-  <p id="book-total" class="book-total"></p>
-  <div id="stickers" class="sticker-grid"></div>
+<dialog id="book-dialog" class="panel album-dialog" aria-labelledby="book-title">
+  <div class="album-head">
+    <div class="album-title-group">
+      <h2 id="book-title"><span class="album-title-mark" aria-hidden="true">🎀</span><span data-en="Sticker Album" data-zh="贴纸手册"></span></h2>
+      <div class="album-pills">
+        <span id="book-count" class="album-pill"></span>
+        <span id="book-total" class="album-pill"></span>
+        <span id="book-ready-pill" class="album-pill ready-pill" hidden></span>
+      </div>
+    </div>
+    <button id="close-book" class="close-button" type="button" data-en-label="Close Sticker Album" data-zh-label="关闭贴纸手册" autofocus>×</button>
+  </div>
+  <div class="album-progress-bar" aria-hidden="true"><span id="book-progress-fill" class="album-progress-fill"></span></div>
+  <div id="album-tabs" class="album-tabs" role="tablist"></div>
+  <div id="album-spread" class="album-spread"></div>
+  <p id="album-note" class="album-note" aria-live="polite"></p>
+  <details id="album-more" class="album-more">
+    <summary id="album-more-summary"></summary>
+    <div id="album-more-body" class="album-more-body"></div>
+  </details>
 </dialog>
 <script type="module">
 import {GameAudio} from "./resources/audio/index.js";
 import {StreamingUtterance} from "./resources/audio/recognition.js";
 import {buddy, tokens} from "./resources/numbers.js";
 import {scenes, defaultScene} from "./resources/scenes/index.js";
+import {
+  STICKER_PAGES,
+  STICKERS,
+  PENDING_PACKS,
+  STICKER_BY_ID,
+  stickerProgress,
+  stickerState,
+  unplacedStickerIds,
+  evaluateStickers,
+  normalizeRewards,
+  stickerSvgMarkup,
+} from "./resources/stickers/catalog.js";
 
 const $ = id => document.getElementById(id);
 const setText = (id, text) => {
@@ -632,21 +676,251 @@ const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
 const icon = name => `<svg class="icon" aria-hidden="true"><use href="#i-${name}"/></svg>`;
 const localText = (english, chinese) => settings.language === "zh" ? chinese : english;
 const star = (className = "") => `<svg viewBox="0 0 30 30" class="${className}" aria-hidden="true"><use href="#i-star" width="30" height="30"/></svg>`;
-const catalog = [
-  ["dinosaur", "Dinosaur", "恐龙", '<path d="M7 45c7 4 13 1 16-4 3-5 3-12 8-17l-2-7 7 2 6-7 2 6q12-1 12 11 0 7-15 7l-1 12q11-2 12 4H21Q10 53 7 45Z" fill="#83c889"/><path d="M41 27v.1m9 4v.1M26 44l6-2" stroke-width="3"/><path d="m18 40 3-6 6 2" fill="#e7ce63"/>'],
-  ["unicorn", "Unicorn", "独角兽", '<path d="m36 22 9-16 2 19" fill="#f7d16c"/><path d="M48 28 53 14l-13 6c-19-4-29 9-26 23l-6 7 22 7 8-14c17 3 23-1 19-8Z" fill="#fff0e5"/><path d="M37 21C19 9 8 28 12 42l-5 9 11 3c2-8 8-8 8-15-1-11 3-14 11-18Z" fill="#c2a8ea"/><path d="M43 32v.1m9 7v.1" stroke-width="3"/>'],
-  ["rocket", "Rocket", "火箭", '<path d="m25 36-13 8 4-14 10-4m10 14 7 7 5-13-4-6" fill="#ff967b"/><path d="M23 38C21 23 34 9 49 7c2 16-8 31-16 35Z" fill="#efefe4"/><circle cx="37" cy="23" r="5" fill="#78cbdc"/><path d="M28 45c5 4-2 10-10 12 1-6 3-12 10-12Z" fill="#ffd76e"/>'],
-  ["cat", "Cat", "小猫", '<path d="M14 34 11 12q0-4 4-2l15 9h6l13-9q5-2 5 3l-3 22c3 25-39 28-40 5Z" fill="#ffce69"/><path d="m15 16 9 6-8 5Zm34 0-8 6 8 5Z" fill="#f1978e" stroke="none"/><path d="M24 36v.1m16 0V36m-12 7q4 4 8 0m-25-5-6-2m6 6-6 1m48-5 6-2m-6 6 6 1" stroke-width="2.5"/>'],
-  ["ice-cream", "Ice Cream", "冰淇淋", '<path d="m19 32 10 24q3 6 6 0l11-24Z" fill="#e9bd79"/><path d="m23 40 15 10m-12-1 14-10" stroke="#bd8d4b"/><path d="M17 35c-11-7-3-27 7-27 13-10 24 0 26 10 9 4 9 21-2 21-5 2-10-1-13-4-5 6-14 5-18 0Z" fill="#f6aab8"/><path d="M25 21v.1m16 0V21m-11 6q3 4 6 0" stroke-width="2.5"/>'],
-  ["rainbow", "Rainbow", "彩虹", '<path d="M7 43a25 25 0 0 1 50 0" fill="none" stroke="#f3978e" stroke-width="7"/><path d="M13 43a19 19 0 0 1 38 0" fill="none" stroke="#ffd270" stroke-width="7"/><path d="M19 43a13 13 0 0 1 26 0" fill="none" stroke="#7cbfba" stroke-width="6"/><path d="M3 47q0-7 7-6 4-10 11-2 8 3 3 11H7q-4 0-4-3Zm36 1q-2-8 6-8 3-8 11-3 10 3 5 12H44q-4 1-5-1Z" fill="#f9f9ef"/>'],
-];
+let activeAlbumPage = STICKER_PAGES[0].id;
+let summaryStickerIds = [];
 
-function sticker(entry, locked = false) {
-  const [, english, chinese, art] = entry;
-  const drawing = locked ? '<rect x="20" y="29" width="24" height="19" rx="5" fill="#cad4c3"/><path d="M25 29v-7a7 7 0 0 1 14 0v7m-7 7v4" fill="none"/>' : art;
-  const caption = localText(english, chinese);
-  const name = locked ? `${localText("Locked", "未解锁")} <span class="sr-only">${caption}</span>` : caption;
-  return `<figure class="sticker${locked ? " locked" : ""}"><svg aria-hidden="true" viewBox="0 0 64 64"><g stroke="#354841" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${drawing}</g></svg><figcaption>${name}</figcaption></figure>`;
+function summaryStickerCard(id) {
+  const item = STICKER_BY_ID.get(id);
+  if (!item) return "";
+  const state = stickerState(item, rewards);
+  const mode = state === "placed" ? "placed" : "ready";
+  const caption = localText(...item.name);
+  const tag = state === "placed" ? localText("Stuck ✓", "已贴上 ✓") : localText("Tap in book!", "去手册贴上");
+  return `<figure class="summary-sticker-card">${stickerSvgMarkup(item, {mode})}<figcaption>${caption}<br><small>${tag}</small></figcaption></figure>`;
+}
+
+function stickBurstMarkup() {
+  const colors = ["#ff92b6", "#ffd859", "#92d8f8", "#c5a9f7", "#8ce0b3"];
+  return `<span class="stick-burst" aria-hidden="true">${Array.from({length: 8}, (_, index) => {
+    const angle = (index / 8) * Math.PI * 2;
+    const distance = 26 + (index % 2) * 10;
+    const sx = `${(Math.cos(angle) * distance).toFixed(1)}px`;
+    const sy = `${(Math.sin(angle) * distance).toFixed(1)}px`;
+    const fill = colors[index % colors.length];
+    const shape = index % 2 === 0
+      ? '<path d="m6 0 1.6 4.1L12 6l-4.4 1.9L6 12 4.4 7.9 0 6l4.4-1.9Z"/>'
+      : '<circle cx="6" cy="6" r="3.4"/>';
+    return `<svg class="stick-spark" viewBox="0 0 12 12" fill="${fill}" style="--sx:${sx};--sy:${sy};animation-delay:${index * 18}ms">${shape}</svg>`;
+  }).join("")}</span>`;
+}
+
+function renderBookBadges() {
+  const pending = unplacedStickerIds(rewards).length;
+  for (const id of ["setup-book-badge", "game-book-badge"]) {
+    const badge = $(id);
+    badge.hidden = pending === 0;
+    if (pending > 0) badge.textContent = String(pending);
+  }
+  const setupBook = $("setup-book");
+  const gameBook = $("game-book");
+  if (pending > 0) {
+    const note = localText(`Sticker Album (${pending} new to stick)`, `贴纸手册（有 ${pending} 张新贴纸待贴上）`);
+    setupBook.setAttribute("aria-label", note);
+    gameBook.setAttribute("aria-label", note);
+  } else {
+    setupBook.removeAttribute("aria-label");
+    gameBook.setAttribute("aria-label", localText("Sticker Book", "贴纸册"));
+  }
+  renderSummaryStickers();
+}
+
+function renderSummaryStickers() {
+  if (screen !== "summary") return;
+  const entries = summaryStickerIds.filter(id => STICKER_BY_ID.has(id));
+  const pending = unplacedStickerIds(rewards).length;
+  if (entries.length) {
+    setText("summary-sticker-count", localText(
+      `New stickers earned: ${entries.length}`,
+      `本轮新解锁贴纸：${entries.length} 张`,
+    ));
+  } else if (pending > 0) {
+    setText("summary-sticker-count", localText(
+      `${pending} sticker${pending > 1 ? "s" : ""} waiting in your album!`,
+      `贴纸手册里还有 ${pending} 张贴纸等你贴上！`,
+    ));
+  } else {
+    setText("summary-sticker-count", localText(
+      `Album collection: ${rewards.placed.length} / ${STICKERS.length}`,
+      `贴纸手册已收集：${rewards.placed.length} / ${STICKERS.length}`,
+    ));
+  }
+  $("summary-stickers").innerHTML = entries.map(summaryStickerCard).join("");
+  $("summary-stickers").hidden = !entries.length;
+  const openBtn = $("summary-book");
+  openBtn.hidden = pending === 0 && entries.length === 0;
+  setText("summary-book-label", pending > 0
+    ? localText(`Stick in Album (${pending})!`, `去贴纸手册贴上！（${pending}）`)
+    : localText("Open Sticker Album", "打开贴纸手册"));
+}
+
+function setAlbumNote(text, tone = "") {
+  const note = $("album-note");
+  note.dataset.tone = tone;
+  note.textContent = text;
+}
+
+function defaultAlbumNote() {
+  const pending = unplacedStickerIds(rewards).length;
+  if (pending > 0) {
+    return {
+      text: localText(
+        `✨ ${pending} new sticker${pending > 1 ? "s are" : " is"} ready! Tap a glowing silhouette to stick it in.`,
+        `✨ 有 ${pending} 张新贴纸准备好了！点一下发光的剪影，把彩色贴纸贴进手册吧！`,
+      ),
+      tone: "ready",
+    };
+  }
+  if (rewards.placed.length === STICKERS.length) {
+    return {
+      text: localText(
+        "🎉 Amazing! You collected every sticker in this album! Tap any sticker to make it bounce.",
+        "🎉 太厉害啦！你已经集齐整本贴纸手册！点一点彩色贴纸看看它们蹦蹦跳跳吧！",
+      ),
+      tone: "placed",
+    };
+  }
+  return {
+    text: localText(
+      "Tap a silhouette shadow to see how to earn it, or tap colorful stickers to play!",
+      "点一点灰色的贴纸剪影可以查看获得条件，点一点彩色贴纸听听可爱音效哦！",
+    ),
+    tone: "",
+  };
+}
+
+function renderStickerSlot(item, {stuckId = null} = {}) {
+  const state = stickerState(item, rewards);
+  const {current, target} = stickerProgress(item, rewards);
+  const name = localText(...item.name);
+  const isStuckNow = stuckId === item.id;
+  let meta;
+  let ariaLabel;
+  if (state === "ready") {
+    meta = localText("Tap to stick!", "点我贴上");
+    ariaLabel = localText(`${name} — ready! Tap to stick in album.`, `${name}，已解锁！点一下贴进手册。`);
+  } else if (state === "placed") {
+    meta = localText("Stuck ✓", "已贴上 ✓");
+    ariaLabel = `${name} — ${localText(...item.unlockedNote)}`;
+  } else {
+    meta = item.progressText(current, target, settings.language);
+    ariaLabel = `${name} — ${meta}`;
+  }
+  const extraClass = isStuckNow ? " just-stuck" : "";
+  return `<button class="sticker-slot${extraClass}" type="button" data-sticker-id="${item.id}" data-state="${state}" style="--tilt:${item.tilt}deg" aria-label="${ariaLabel}">
+    <span class="sticker-slot-visual">
+      ${stickerSvgMarkup(item, {mode: state})}
+      ${state === "ready" ? '<span class="ready-sparkle" aria-hidden="true">✨</span>' : ""}
+      ${isStuckNow ? stickBurstMarkup() : ""}
+    </span>
+    <span class="sticker-slot-name">${name}</span>
+    <span class="sticker-slot-meta">${meta}</span>
+  </button>`;
+}
+
+function renderStickerBook({stuckId = null, note = null} = {}) {
+  const placedCount = rewards.placed.length;
+  const readyIds = unplacedStickerIds(rewards);
+  setText("book-count", localText(`${placedCount} / ${STICKERS.length} stuck`, `已贴上 ${placedCount} / ${STICKERS.length}`));
+  setText("book-total", localText(`⭐ ${rewards.stars} stars`, `⭐ ${rewards.stars} 颗星星`));
+  const readyPill = $("book-ready-pill");
+  readyPill.hidden = readyIds.length === 0;
+  if (readyIds.length > 0) {
+    readyPill.textContent = localText(`✨ ${readyIds.length} ready to stick!`, `✨ ${readyIds.length} 张待贴上`);
+  }
+  $("book-progress-fill").style.width = `${Math.round((placedCount / STICKERS.length) * 100)}%`;
+
+  $("album-tabs").innerHTML = STICKER_PAGES.map(page => {
+    const pageStickers = STICKERS.filter(item => item.page === page.id);
+    const hasReady = pageStickers.some(item => stickerState(item, rewards) === "ready");
+    const active = page.id === activeAlbumPage;
+    return `<button class="album-tab" type="button" role="tab" aria-selected="${active}" data-page="${page.id}" style="--tab-accent:${page.accent};--tab-bg:${page.tabBg}">
+      <span>${localText(`Page ${page.number} · ${page.title[0]}`, `第 ${page.number} 页 · ${page.title[1]}`)}</span>
+      ${hasReady ? '<span class="album-tab-dot" aria-hidden="true"></span>' : ""}
+    </button>`;
+  }).join("");
+
+  $("album-spread").innerHTML = STICKER_PAGES.map(page => {
+    const pageStickers = STICKERS.filter(item => item.page === page.id);
+    const pagePlaced = pageStickers.filter(item => rewards.placed.includes(item.id)).length;
+    const active = page.id === activeAlbumPage;
+    return `<section class="album-page" data-page="${page.id}" data-active="${active}" style="--page-accent:${page.accent};--page-tab-bg:${page.tabBg}">
+      <div class="album-page-head">
+        <span class="album-page-tag"><span class="album-page-num">${page.number}</span>${localText(...page.title)}</span>
+        <span class="album-page-count">${pagePlaced} / ${pageStickers.length}</span>
+      </div>
+      <div class="album-grid">
+        ${pageStickers.map(item => renderStickerSlot(item, {stuckId})).join("")}
+      </div>
+    </section>`;
+  }).join("");
+
+  const pack = PENDING_PACKS[0];
+  setText("album-more-summary", localText(
+    `More albums (Planned): ${pack.name[0]}`,
+    `更多主题（待设计）：${pack.name[1]}`,
+  ));
+  $("album-more-body").innerHTML = `
+    <p class="album-more-desc">${localText(...pack.description)}</p>
+    <div class="pending-previews">
+      ${pack.stickers.map(draft => `<span class="pending-chip">${stickerSvgMarkup(draft, {mode: "locked"})}<span>${localText(...draft.name)}</span></span>`).join("")}
+    </div>
+  `;
+
+  const resolvedNote = note ?? defaultAlbumNote();
+  setAlbumNote(resolvedNote.text, resolvedNote.tone);
+}
+
+function playAlbumSound(cueName) {
+  delayHandsFreeForCue(cueName);
+  if (audio.context?.state === "running") audio.cue(cueName);
+  else if (settings.sfxEnabled) unlockAudio().then(() => audio.cue(cueName));
+}
+
+function handleStickerSlotClick(button) {
+  const id = button.dataset.stickerId;
+  const item = STICKER_BY_ID.get(id);
+  if (!item) return;
+  const state = stickerState(item, rewards);
+  const name = localText(...item.name);
+
+  if (state === "ready") {
+    rewards.placed.push(id);
+    writeStorage(REWARDS_KEY, rewards);
+    playAlbumSound("sticker");
+    renderBookBadges();
+    renderStickerBook({
+      stuckId: id,
+      note: {
+        text: localText(
+          `🎉 Yay! You stuck "${name}" into your album! (${item.unlockedNote[0]})`,
+          `🎉 太棒啦！你亲手贴上了「${name}」贴纸！（${item.unlockedNote[1]}）`,
+        ),
+        tone: "placed",
+      },
+    });
+    const refreshed = $("album-spread").querySelector(`[data-sticker-id="${id}"]`);
+    refreshed?.focus({preventScroll: true});
+    return;
+  }
+
+  if (state === "placed") {
+    playAlbumSound("poke");
+    button.classList.remove("sticker-bounce");
+    void button.offsetWidth;
+    button.classList.add("sticker-bounce");
+    setAlbumNote(localText(
+      `✨ ${name} — ${item.unlockedNote[0]}`,
+      `✨ ${name} · ${item.unlockedNote[1]}`,
+    ), "placed");
+    return;
+  }
+
+  const {remaining} = stickerProgress(item, rewards);
+  playAlbumSound("tap");
+  button.classList.remove("locked-nudge");
+  void button.offsetWidth;
+  button.classList.add("locked-nudge");
+  setAlbumNote(item.hint(remaining, settings.language), "");
 }
 
 const SETTINGS_KEY = "number-buddies.settings";
@@ -698,10 +972,8 @@ for (const key of Object.keys(defaults)) {
 }
 if (updateVoiceDefaults) writeStorage(SETTINGS_KEY, settings);
 const savedRewards = readStorage(REWARDS_KEY);
-const rewards = {
-  stars: Number.isSafeInteger(savedRewards.stars) && savedRewards.stars >= 0 ? savedRewards.stars : 0,
-  unlocked: Array.isArray(savedRewards.unlocked) ? catalog.map(([id]) => id).filter(id => savedRewards.unlocked.includes(id)) : [],
-};
+const rewards = normalizeRewards(savedRewards);
+if (savedRewards.version !== rewards.version) writeStorage(REWARDS_KEY, rewards);
 
 function choices(key, location) {
   const [english, chinese, entries] = options[key];
@@ -761,6 +1033,7 @@ function renderLanguage() {
     element.setAttribute("aria-label", localText(element.dataset.enLabel, element.dataset.zhLabel));
   }
   renderScene();
+  renderBookBadges();
 }
 
 function syncSettings() {
@@ -1368,21 +1641,19 @@ function closeQuestion(needsReview) {
 
 function addStars(earned) {
   const before = game.stars;
-  const beforeLifetime = rewards.stars;
   game.stars += earned;
   rewards.stars += earned;
+  rewards.stats.totalSolved++;
+  if (settings.scene === "lagoon") rewards.stats.lagoonSolved++;
+  rewards.stats.bestStreak = Math.max(rewards.stats.bestStreak, game.streak);
   const milestones = Math.floor(game.stars / 5) - Math.floor(before / 5);
-  const unlocks = Math.floor(rewards.stars / 10) - Math.floor(beforeLifetime / 10);
-  let unlocked = 0;
-  for (const [id] of catalog) {
-    if (unlocked >= unlocks) break;
-    if (rewards.unlocked.includes(id)) continue;
-    rewards.unlocked.push(id);
-    game.stickers.push(id);
-    unlocked++;
+  const newlyEarned = evaluateStickers(rewards);
+  for (const id of newlyEarned) {
+    if (!game.stickers.includes(id)) game.stickers.push(id);
   }
   writeStorage(REWARDS_KEY, rewards);
-  return {milestones, unlocked};
+  renderBookBadges();
+  return {milestones, unlocked: newlyEarned.length};
 }
 
 function addBalloons(count) {
@@ -1525,7 +1796,7 @@ function submit(number, attempt = null) {
   const {milestones, unlocked} = addStars(earned);
   const scale = question.pace.scale;
   renderScore();
-  const headline = unlocked ? localText("New sticker! ", "新贴纸！") : localText("Awesome! ", "太棒了！");
+  const headline = unlocked ? localText("New sticker ready! ", "新贴纸可贴上！") : localText("Awesome! ", "太棒了！");
   showFeedback(`${headline}${question.a} ${operatorSymbol(question.op)} ${question.b} = ${number}`, "good");
   if (reducedMotion.matches) {
     game.displayedStars = game.stars;
@@ -1570,16 +1841,22 @@ function endSession() {
   audio.cutEffects();
   audio.cue("finale");
   document.body.classList.remove("round-ending");
-  const entries = catalog.filter(([id]) => summary.stickers.includes(id));
+  if (summary.solved > 0) {
+    rewards.stats.roundsCompleted++;
+    const roundUnlocked = evaluateStickers(rewards);
+    for (const id of roundUnlocked) {
+      if (!summary.stickers.includes(id)) summary.stickers.push(id);
+    }
+    writeStorage(REWARDS_KEY, rewards);
+  }
+  summaryStickerIds = [...summary.stickers];
   setText("summary-solved", String(summary.solved));
   setText("summary-revealed", String(summary.revealed));
   setText("summary-stars", String(summary.stars));
   setText("summary-streak", String(summary.best));
-  setText("summary-sticker-count", localText(`New stickers: ${entries.length}`, `新贴纸：${entries.length}`));
-  $("summary-stickers").innerHTML = entries.map(entry => sticker(entry)).join("");
-  $("summary-stickers").hidden = !entries.length;
   stopVoiceStatusCheck();
   switchScreen("summary");
+  renderBookBadges();
   $("summary-title").focus();
 }
 
@@ -1616,8 +1893,10 @@ function openDialog(kind, {listenForCommands = false} = {}) {
     cancelVoice();
   }
   if (kind === "book") {
-    setText("book-total", localText(`${rewards.stars} lifetime stars`, `累计 ${rewards.stars} 颗星星`));
-    $("stickers").innerHTML = catalog.map(entry => sticker(entry, !rewards.unlocked.includes(entry[0]))).join("");
+    const firstReady = STICKERS.find(item => stickerState(item, rewards) === "ready");
+    if (firstReady) activeAlbumPage = firstReady.page;
+    $("album-more").open = false;
+    renderStickerBook();
   }
   dialog.showModal();
   $(kind === "pause" ? "resume" : "close-book").focus();
@@ -2469,6 +2748,18 @@ $("finish").addEventListener("click", () => {
 $("pause-button").addEventListener("click", () => openDialog("pause"));
 $("game-book").addEventListener("click", () => openDialog("book"));
 $("setup-book").addEventListener("click", () => openDialog("book"));
+$("summary-book").addEventListener("click", () => openDialog("book"));
+$("album-tabs").addEventListener("click", event => {
+  const tab = event.target.closest(".album-tab");
+  if (!tab || tab.dataset.page === activeAlbumPage) return;
+  activeAlbumPage = tab.dataset.page;
+  playUiTap();
+  renderStickerBook();
+});
+$("album-spread").addEventListener("click", event => {
+  const slot = event.target.closest(".sticker-slot");
+  if (slot) handleStickerSlotClick(slot);
+});
 $("close-pause").addEventListener("click", () => closeDialog());
 $("resume").addEventListener("click", () => closeDialog());
 $("close-book").addEventListener("click", () => closeDialog());

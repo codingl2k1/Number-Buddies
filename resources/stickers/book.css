@@ -1,0 +1,664 @@
+/* Sticker Album (手册模式) styling, silhouettes, die-cut vinyl stickers, and tap-to-stick feedback. */
+
+.book-link,
+#game-book {
+  position: relative;
+}
+
+.book-badge {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  min-width: 21px;
+  height: 21px;
+  padding: 0 5px;
+  display: inline-grid;
+  place-items: center;
+  border: 2px solid #fffdf6;
+  border-radius: 999px;
+  background: linear-gradient(#ff9cb8, #f26894);
+  color: #fff;
+  font-size: .7rem;
+  font-weight: 900;
+  line-height: 1;
+  box-shadow: 0 2px 6px #c8457266;
+  animation: badge-bob 1.9s ease-in-out infinite;
+  pointer-events: none;
+}
+
+@keyframes badge-bob {
+  0%, 100% { transform: translateY(0) scale(1); }
+  50% { transform: translateY(-3px) scale(1.08); }
+}
+
+/* ── Open Sticker Album Dialog ─────────────────────────────────────── */
+.album-dialog {
+  width: min(94vw, 840px);
+  max-height: 92svh;
+  padding: clamp(14px, 2.3vw, 22px);
+  border: 3px solid #fff;
+  border-radius: 30px;
+  background: linear-gradient(160deg, #ffeef4 0%, #fff7e8 54%, #f4eeff 100%);
+  box-shadow: 0 10px 0 #d5a8bb5e, 0 24px 60px #2b233942;
+  color: #3d3348;
+}
+
+.album-dialog::backdrop {
+  background: #2b24388c;
+  backdrop-filter: blur(3px);
+}
+
+.album-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.album-title-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  min-width: 0;
+}
+
+.album-title-group h2 {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: #463254;
+  font-size: clamp(1.28rem, 2.4vw, 1.65rem);
+}
+
+.album-title-mark {
+  display: inline-grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 12px;
+  background: linear-gradient(#ffe699, #ffca63);
+  border: 2px solid #fff;
+  box-shadow: 0 3px 0 #d89b374d;
+  font-size: 1.05rem;
+}
+
+.album-pills {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.album-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid #ead8e1;
+  background: #fffdf8e8;
+  font-size: .76rem;
+  font-weight: 850;
+  color: #5b4968;
+}
+
+.album-pill.ready-pill {
+  border-color: #f0b25a;
+  background: linear-gradient(#fff6cf, #ffe79e);
+  color: #7b4a12;
+  box-shadow: 0 2px 8px #f4b74440;
+}
+
+.album-progress-bar {
+  height: 8px;
+  margin-bottom: 14px;
+  border-radius: 999px;
+  background: #efe2ea;
+  overflow: hidden;
+  border: 1px solid #fff;
+}
+
+.album-progress-fill {
+  display: block;
+  height: 100%;
+  width: 0;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #ff99b8, #ffd26a 52%, #a690f0);
+  transition: width .42s cubic-bezier(.22, 1, .36, 1);
+}
+
+/* ── Mobile Page Tabs (hidden on wide two-page spread) ─────────────── */
+.album-tabs {
+  display: none;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.album-tab {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 38px;
+  padding: 6px 10px;
+  border: 2px solid #eadbe5;
+  border-radius: 14px;
+  background: #fffaf4;
+  color: #6a5678;
+  font-size: .8rem;
+  font-weight: 850;
+}
+
+.album-tab[aria-selected="true"] {
+  border-color: var(--tab-accent, #f48fb1);
+  background: var(--tab-bg, #ffe7ef);
+  color: #3f2b4e;
+  box-shadow: 0 2px 0 color-mix(in srgb, var(--tab-accent, #f48fb1) 45%, transparent);
+}
+
+.album-tab-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #f26894;
+  box-shadow: 0 0 0 2px #fff;
+}
+
+/* ── Open Two-Page Spread ──────────────────────────────────────────── */
+.album-spread {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 16px;
+  padding: 12px;
+  border-radius: 24px;
+  background: linear-gradient(90deg, #f3c6d6 0%, #f7d9e4 48%, #d9c0d8 50%, #e9dcfa 52%, #ddd0f8 100%);
+  border: 2px solid #fff;
+  box-shadow: inset 0 1px 0 #fff, 0 6px 18px #66496b21;
+}
+
+/* Center spine rings on desktop */
+.album-spread::before {
+  content: "";
+  position: absolute;
+  top: 24px;
+  bottom: 24px;
+  left: 50%;
+  width: 24px;
+  translate: -50% 0;
+  pointer-events: none;
+  z-index: 3;
+  background:
+    repeating-linear-gradient(
+      to bottom,
+      transparent 0 18px,
+      #fff9f0 18px 25px,
+      #c9b2c9 25px 28px,
+      transparent 28px 54px
+    );
+  filter: drop-shadow(0 2px 2px #4c395433);
+}
+
+.album-page {
+  position: relative;
+  min-width: 0;
+  padding: 14px 14px 16px;
+  border-radius: 18px;
+  border: 1px solid #f0e4d8;
+  background-color: #fffdf6;
+  background-image: radial-gradient(#e7d8cb 1px, transparent 1px);
+  background-size: 16px 16px;
+  box-shadow: 0 3px 10px #6d55631c;
+}
+
+.album-page:first-child {
+  box-shadow: inset -12px 0 16px -14px #7b5d7442, 0 3px 10px #6d55631c;
+}
+
+.album-page:last-child {
+  box-shadow: inset 12px 0 16px -14px #7b5d7442, 0 3px 10px #6d55631c;
+}
+
+.album-page-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 11px;
+  padding-bottom: 8px;
+  border-bottom: 2px dashed #eee1d3;
+}
+
+.album-page-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 11px;
+  border-radius: 12px;
+  background: var(--page-tab-bg, #ffe7ef);
+  color: #463254;
+  font-size: .82rem;
+  font-weight: 900;
+}
+
+.album-page-num {
+  display: inline-grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--page-accent, #f48fb1);
+  color: #fff;
+  font-size: .7rem;
+  font-weight: 900;
+}
+
+.album-page-count {
+  font-size: .74rem;
+  font-weight: 850;
+  color: #7c6b86;
+  white-space: nowrap;
+}
+
+.album-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 9px;
+}
+
+/* ── Individual Sticker Slots (locked / ready / placed) ────────────── */
+.sticker-slot {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  min-width: 0;
+  min-height: 118px;
+  padding: 9px 5px 7px;
+  border-radius: 18px;
+  border: 2px dashed #ddd0c1;
+  background: #f9f3e7b8;
+  color: #5b4d63;
+  text-align: center;
+  transition: transform .18s ease-out, border-color .18s, background-color .18s, box-shadow .18s;
+}
+
+.sticker-slot:hover {
+  transform: translateY(-2px);
+}
+
+.sticker-slot:active {
+  transform: scale(.97);
+}
+
+.sticker-slot-visual {
+  position: relative;
+  width: 72px;
+  height: 72px;
+  display: grid;
+  place-items: center;
+  flex: none;
+}
+
+.sticker-art {
+  width: 100%;
+  height: 100%;
+  transition: transform .24s cubic-bezier(.22, 1, .36, 1);
+}
+
+.sticker-slot-name {
+  font-size: .72rem;
+  font-weight: 850;
+  line-height: 1.15;
+  color: #463852;
+}
+
+.sticker-slot-meta {
+  font-size: .64rem;
+  font-weight: 800;
+  line-height: 1.1;
+  padding: 2px 6px;
+  border-radius: 999px;
+  background: #efe7da;
+  color: #76677d;
+  white-space: nowrap;
+}
+
+/* State 1: Locked silhouette */
+.sticker-slot[data-state="locked"] {
+  border-color: #dfd3c4;
+  background: #f8f2e7a8;
+}
+
+.sticker-slot[data-state="locked"] .sticker-slot-name {
+  color: #84778c;
+}
+
+.sticker-slot[data-state="locked"]:hover {
+  border-color: #c9b5d1;
+  background: #fdf6ee;
+}
+
+/* State 2: Ready to stick (tap to place!) */
+.sticker-slot[data-state="ready"] {
+  border: 2px dashed #ed9e3c;
+  background: radial-gradient(circle at 50% 42%, #fffef2, #ffefc2 90%);
+  box-shadow: 0 0 0 3px #ffe5947a, 0 5px 14px #e59c3938;
+  animation: ready-pulse 1.8s ease-in-out infinite;
+}
+
+.sticker-slot[data-state="ready"]:hover {
+  transform: translateY(-3px) scale(1.03);
+  box-shadow: 0 0 0 4px #ffd86f99, 0 8px 18px #e59c394d;
+}
+
+.sticker-slot[data-state="ready"] .sticker-art {
+  animation: ready-wiggle 2.2s ease-in-out infinite;
+}
+
+.sticker-slot[data-state="ready"] .sticker-slot-meta {
+  background: linear-gradient(#ff9cb8, #f26894);
+  color: #fff;
+  padding: 2px 7px;
+  box-shadow: 0 2px 6px #df53844d;
+}
+
+.ready-sparkle {
+  position: absolute;
+  top: 0;
+  right: 0;
+  font-size: .92rem;
+  line-height: 1;
+  animation: sparkle-twinkle 1.4s ease-in-out infinite;
+  pointer-events: none;
+}
+
+@keyframes ready-pulse {
+  0%, 100% { box-shadow: 0 0 0 3px #ffe59466, 0 5px 12px #e59c392b; }
+  50% { box-shadow: 0 0 0 6px #ffe07c99, 0 8px 18px #e59c394f; }
+}
+
+@keyframes ready-wiggle {
+  0%, 100% { transform: rotate(-2deg) scale(.98); }
+  50% { transform: rotate(3deg) scale(1.04); }
+}
+
+@keyframes sparkle-twinkle {
+  0%, 100% { transform: scale(.85) rotate(-8deg); opacity: .75; }
+  50% { transform: scale(1.18) rotate(12deg); opacity: 1; }
+}
+
+/* State 3: Placed colorful die-cut sticker */
+.sticker-slot[data-state="placed"] {
+  border: 1.5px dotted #e7d9cc;
+  background: #fffdf899;
+}
+
+.sticker-slot[data-state="placed"]:hover {
+  border-color: #f3b5c9;
+  background: #fff9fb;
+}
+
+.sticker-slot[data-state="placed"] .sticker-art {
+  transform: rotate(var(--tilt, 0deg));
+}
+
+.sticker-slot[data-state="placed"]:hover .sticker-art {
+  transform: rotate(calc(var(--tilt, 0deg) * .5)) scale(1.08);
+}
+
+.sticker-slot[data-state="placed"] .sticker-slot-meta {
+  background: #eaf7e5;
+  color: #3b744f;
+}
+
+/* Tap-to-stick animation & jelly bounce */
+.sticker-slot.just-stuck .sticker-art {
+  animation: stick-down .62s cubic-bezier(.2, 1.32, .38, 1) both;
+}
+
+@keyframes stick-down {
+  0% { opacity: .4; transform: translateY(-22px) scale(1.48) rotate(-14deg); }
+  52% { opacity: 1; transform: translateY(3px) scale(.88) rotate(5deg); }
+  76% { transform: translateY(-2px) scale(1.07) rotate(calc(var(--tilt, 0deg) - 2deg)); }
+  100% { transform: translateY(0) scale(1) rotate(var(--tilt, 0deg)); }
+}
+
+.sticker-slot.sticker-bounce .sticker-art {
+  animation: sticker-jelly .46s ease-out both;
+}
+
+@keyframes sticker-jelly {
+  0%, 100% { transform: rotate(var(--tilt, 0deg)) scale(1); }
+  25% { transform: rotate(var(--tilt, 0deg)) scale(1.14, .88); }
+  55% { transform: rotate(calc(var(--tilt, 0deg) - 5deg)) scale(.93, 1.11); }
+  80% { transform: rotate(calc(var(--tilt, 0deg) + 3deg)) scale(1.03, .98); }
+}
+
+.sticker-slot.locked-nudge .sticker-art {
+  animation: locked-wobble .38s ease-in-out both;
+}
+
+@keyframes locked-wobble {
+  25% { transform: rotate(-6deg); }
+  55% { transform: rotate(5deg); }
+  80% { transform: rotate(-3deg); }
+}
+
+/* Burst sparkles when sticking a new sticker */
+.stick-burst {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 4;
+}
+
+.stick-spark {
+  position: absolute;
+  left: 50%;
+  top: 46%;
+  width: 12px;
+  height: 12px;
+  margin: -6px 0 0 -6px;
+  animation: spark-pop .68s ease-out both;
+}
+
+@keyframes spark-pop {
+  0% { opacity: 0; transform: translate(0, 0) scale(.3) rotate(0deg); }
+  20% { opacity: 1; }
+  100% { opacity: 0; transform: translate(var(--sx), var(--sy)) scale(1.1) rotate(120deg); }
+}
+
+/* ── Cozy Detail / Hint Strip ──────────────────────────────────────── */
+.album-note {
+  margin: 12px 0 0;
+  padding: 9px 14px;
+  border-radius: 15px;
+  border: 1px solid #eedde7;
+  background: #fffdf8f2;
+  color: #564263;
+  font-size: .82rem;
+  font-weight: 800;
+  text-align: center;
+  line-height: 1.4;
+}
+
+.album-note[data-tone="ready"] {
+  border-color: #f3c16e;
+  background: #fff9df;
+  color: #7c4d12;
+}
+
+.album-note[data-tone="placed"] {
+  border-color: #cde3c6;
+  background: #f3fbee;
+  color: #2f6041;
+}
+
+/* ── Collapsed Pending Boy Edition Footer ──────────────────────────── */
+.album-more {
+  margin-top: 10px;
+  border-radius: 14px;
+  border: 1px dashed #dcccd9;
+  background: #fff9f5a8;
+  font-size: .75rem;
+  color: #75657e;
+}
+
+.album-more summary {
+  padding: 7px 12px;
+  font-weight: 800;
+  cursor: pointer;
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.album-more summary::-webkit-details-marker {
+  display: none;
+}
+
+.album-more summary::after {
+  content: "▾";
+  font-size: .8rem;
+}
+
+.album-more[open] summary::after {
+  content: "▴";
+}
+
+.album-more-body {
+  padding: 4px 12px 12px;
+  border-top: 1px dashed #e5d8e2;
+}
+
+.album-more-desc {
+  margin: 6px 0 10px;
+  line-height: 1.45;
+  font-weight: 650;
+}
+
+.pending-previews {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+}
+
+.pending-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px 5px 6px;
+  border-radius: 12px;
+  border: 1px dashed #d6c8d5;
+  background: #faf6f1;
+  font-weight: 800;
+  color: #74667d;
+}
+
+.pending-chip svg {
+  width: 34px;
+  height: 34px;
+}
+
+/* ── Summary Screen Sticker Preview ────────────────────────────────── */
+.summary-stickers {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin-block: 10px 6px;
+}
+
+.summary-sticker-card {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  width: 96px;
+  margin: 0;
+  padding: 8px 6px;
+  border-radius: 16px;
+  border: 2px dashed #f0b25a;
+  background: linear-gradient(#fffdf0, #ffefc5);
+  box-shadow: 0 3px 10px #df9d362e;
+}
+
+.summary-sticker-card svg {
+  width: 58px;
+  height: 58px;
+}
+
+.summary-sticker-card figcaption {
+  font-size: .7rem;
+  font-weight: 850;
+  color: #6a4417;
+}
+
+.summary-open-book {
+  margin: 6px auto 4px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  border-color: #f1b45a;
+  background: linear-gradient(#fff6cf, #ffe399);
+  color: #6e4110;
+  box-shadow: 0 2px #d9a0436e;
+}
+
+.summary-open-book:hover {
+  background: linear-gradient(#fff9de, #ffeaad);
+}
+
+/* ── Responsive Layout (Single-page flip on narrow viewports) ──────── */
+@media (max-width: 740px) {
+  .album-dialog {
+    width: min(95vw, 500px);
+  }
+  .album-tabs {
+    display: grid;
+  }
+  .album-spread {
+    grid-template-columns: 1fr;
+    padding: 8px;
+    background: linear-gradient(155deg, #f5cad9, #e4d6fa);
+  }
+  .album-spread::before {
+    display: none;
+  }
+  .album-page[data-active="false"] {
+    display: none;
+  }
+  .album-page:first-child,
+  .album-page:last-child {
+    box-shadow: 0 3px 10px #6d55631c;
+  }
+}
+
+@media (max-width: 400px) {
+  .album-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .book-badge,
+  .sticker-slot[data-state="ready"],
+  .sticker-slot[data-state="ready"] .sticker-art,
+  .ready-sparkle,
+  .sticker-slot.just-stuck .sticker-art,
+  .sticker-slot.sticker-bounce .sticker-art,
+  .sticker-slot.locked-nudge .sticker-art,
+  .stick-spark {
+    animation: none !important;
+  }
+}
