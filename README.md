@@ -1,6 +1,14 @@
 # Number Buddies · 数字好朋友
 
-A bilingual addition and subtraction game with local Mandarin and English speech recognition. The game runs in Chrome or Safari on Apple Silicon.
+Number Buddies is a bilingual addition and subtraction game for kids. Practice arithmetic in English or Mandarin Chinese by saying each answer aloud or typing it. Play in Chrome or Safari on an Apple Silicon Mac.
+
+数字好朋友是一款中英双语儿童加减法游戏。孩子可以用普通话或英语说出答案，也可以用键盘作答。游戏可在搭载 Apple 芯片的 Mac 上通过 Chrome 或 Safari 运行。
+
+[Run locally](#run-it) · [How to play](#play) · [Screenshots](#screenshots)
+
+- Choose addition, subtraction, or mixed practice and adjust the difficulty. Animated counting blocks help children work through a question.
+- Hear questions read aloud and answer hands-free. Speech recognition and text-to-speech run locally with sherpa-onnx and work offline after setup and model downloads.
+- Earn stars for correct answers and collect stickers in the Sticker Album.
 
 ## Screenshots
 
