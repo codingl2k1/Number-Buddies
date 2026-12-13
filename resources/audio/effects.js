@@ -21,3 +21,4 @@ export const cueMap = {
 };
 
 export const countPitches = [72, 74, 76, 79, 81, 84, 86, 88, 91, 93];
+export const takeAwayPitches = [69, 67, 64, 62, 60, 57, 55, 52, 50, 48];

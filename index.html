@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#d2f2f8">
-<title>Number Buddies 数字好朋友 · 儿童加法游戏 | Addition Game for Kids</title>
-<meta name="description" content="Number Buddies 数字好朋友 is a bilingual addition game for kids: say the answer in English or Mandarin. 双语儿童加法游戏，用中文或英文说出答案，收集星星和贴纸。">
+<title>Number Buddies 数字好朋友 · 儿童加减法游戏 | Addition &amp; Subtraction Game for Kids</title>
+<meta name="description" content="Number Buddies 数字好朋友 is a bilingual addition and subtraction game for kids: say the answer in English or Mandarin. 双语儿童加减法游戏，用中文或英文说出答案，收集星星和贴纸。">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Number Buddies">
-<meta property="og:title" content="Number Buddies 数字好朋友 · 儿童加法游戏 | Addition Game for Kids">
-<meta property="og:description" content="Number Buddies 数字好朋友 is a bilingual addition game for kids: say the answer in English or Mandarin. 双语儿童加法游戏，用中文或英文说出答案，收集星星和贴纸。">
+<meta property="og:title" content="Number Buddies 数字好朋友 · 儿童加减法游戏 | Addition &amp; Subtraction Game for Kids">
+<meta property="og:description" content="Number Buddies 数字好朋友 is a bilingual addition and subtraction game for kids: say the answer in English or Mandarin. 双语儿童加减法游戏，用中文或英文说出答案，收集星星和贴纸。">
 <meta property="og:image" content="./docs/screenshots/title-en.png">
 <meta property="og:image:type" content="image/png">
 <meta property="og:image:width" content="1280">
@@ -26,10 +26,10 @@
   "@type": ["VideoGame", "LearningResource"],
   "name": "Number Buddies 数字好朋友",
   "alternateName": ["Number Buddies", "数字好朋友"],
-  "description": "Number Buddies 数字好朋友 is a bilingual addition game for kids: say the answer in English or Mandarin. 双语儿童加法游戏，用中文或英文说出答案，收集星星和贴纸。",
+  "description": "Number Buddies 数字好朋友 is a bilingual addition and subtraction game for kids: say the answer in English or Mandarin. 双语儿童加减法游戏，用中文或英文说出答案，收集星星和贴纸。",
   "inLanguage": ["zh-Hans", "en"],
   "learningResourceType": "Educational game",
-  "teaches": "Addition",
+  "teaches": ["Addition", "Subtraction"],
   "genre": ["Educational game", "Math game"],
   "applicationCategory": "GameApplication",
   "gamePlatform": "Web browser",
@@ -58,7 +58,7 @@
   .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
   html:lang(zh) { font-family: "PingFang SC", "Microsoft YaHei", system-ui, sans-serif; }
   .screen { width: min(1180px, calc(100% - 64px)); margin-inline: auto; }
-  .setup { min-height: 100vh; min-height: 100svh; display: grid; grid-template-columns: minmax(0, 1fr) minmax(375px, 482px); align-items: center; gap: clamp(35px, 6vw, 94px); padding-block: 38px 54px; }
+  .setup { min-height: 100vh; min-height: 100svh; display: grid; grid-template-columns: minmax(0, 1fr) minmax(375px, 482px); align-items: center; gap: clamp(35px, 6vw, 94px); padding-block: 24px 36px; }
   .intro { padding-top: 18px; position: relative; text-align: center; }
   .intro-title { margin: 0; font-size: clamp(3.55rem, 7.4vw, 7.4rem); line-height: .88; letter-spacing: -.085em; font-weight: 950; color: #274837; text-shadow: 0 4px #fffde9, 0 8px 0 #60865b28; animation: logo-bob 5s ease-in-out infinite; }
   .intro-title :last-child { display: block; color: #35764e; }
@@ -74,7 +74,7 @@
   @keyframes wave { 0%, 70%, 100% { rotate: 0deg; } 15%, 45% { rotate: 19deg; } 30%, 60% { rotate: -14deg; } }
   .panel { background: var(--cream); border: 2px solid white; border-radius: 32px; box-shadow: 0 8px 0 #47785c36, 0 18px 45px #2b593429; }
   .setup-card { padding: clamp(19px, 2.6vw, 31px); }
-  .card-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 15px; }
+  .card-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
   h1, h2, p { overflow-wrap: break-word; }
   h2 { font-size: clamp(1.35rem, 2.5vw, 1.8rem); letter-spacing: -.035em; margin: 0; line-height: 1.13; font-weight: 850; }
   .soft, .close-button, .round, .choice > span { border: 1px solid #d4e0cf; background: #f3f7e9; border-radius: 13px; font-weight: 800; }
@@ -83,13 +83,13 @@
   .title-music { display: inline-flex; align-items: center; justify-content: center; gap: 7px; margin-top: 12px; min-width: 130px; font-size: .85rem; }
   .book-link { display: flex; align-items: center; gap: 7px; text-align: left; font-size: .78rem; white-space: nowrap; }
   .icon { width: 21px; height: 21px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-  .settings { display: grid; gap: 12px; }
+  .settings { display: grid; gap: 10px; }
   .settings fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
   .settings legend { font-size: .82rem; font-weight: 850; margin: 0 0 5px; padding: 0; }
   .choices { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 5px; }
   .scene-choices { grid-auto-flow: row; grid-template-columns: repeat(auto-fit, minmax(min(100%, 108px), 1fr)); }
   .choice { position: relative; display: block; cursor: pointer; }
-  .choice > span { height: 100%; min-height: 40px; padding: 5px 2px; display: grid; place-content: center; justify-items: center; text-align: center; font-size: .76rem; line-height: 1.1; background: #f6f7ed; border-radius: 11px; }
+  .choice > span { height: 100%; min-height: 36px; padding: 5px 2px; display: grid; place-content: center; justify-items: center; text-align: center; font-size: .76rem; line-height: 1.1; background: #f6f7ed; border-radius: 11px; }
   .choice small { margin-top: 3px; color: #576a52; font-size: .82em; }
   .choice input:checked + span { background: #ddefc8; border-color: #78a767; box-shadow: inset 0 0 0 1px #78a767; color: #254d36; }
   .choice input:focus-visible + span { outline: 3px solid #1764a0; outline-offset: 2px; }
@@ -179,7 +179,7 @@
   @keyframes enter-playfield { from { opacity: .55; transform: translateY(12px) scale(.98); } }
   .stage { position: relative; width: 100%; margin-block-start: clamp(56px, 8svh, 88px); border-radius: 28px; }
   .stage:focus-visible { outline-offset: 5px; }
-  .equation { display: grid; grid-template-columns: 1fr .5fr 1fr .5fr 1.15fr; align-items: start; justify-items: center; gap: clamp(1px, 1vw, 12px); }
+  .equation { display: grid; grid-template-columns: 1.15fr .45fr 1fr .45fr 1.15fr; align-items: start; justify-items: center; gap: clamp(1px, 1vw, 12px); }
   .operand { min-width: 0; width: 100%; display: grid; justify-items: center; }
   .answer-slot { position: relative; min-width: 0; width: 100%; display: grid; justify-items: center; }
   .mascot-slot, .answer-box { position: relative; isolation: isolate; height: var(--mascot-height); width: 100%; display: flex; justify-content: center; align-items: flex-end; }
@@ -188,6 +188,7 @@
   .buddy { width: 100%; max-width: 100%; height: 100%; }
   .buddy-art { transform-origin: 50% 81%; transform-box: fill-box; animation: float-buddy 3.4s ease-in-out infinite; }
   .operand:nth-child(3) .buddy-art, .parade .buddy:nth-child(2) .buddy-art { animation-delay: -.65s; }
+  .mascot-slot .multi-digit:nth-child(2) .buddy-art { animation-delay: -.35s; }
   .buddy-shadow { transform-origin: center; transform-box: fill-box; animation: breathe-shadow 3.4s ease-in-out infinite; }
   .eyes { transform-origin: center; transform-box: fill-box; animation: blink 4.3s ease infinite; }
   .face-listen, .face-happy { display: none; }
@@ -216,8 +217,8 @@
     font-weight: 900;
     font-variant-numeric: tabular-nums;
   }
-  .answer-box .result-digit { flex: 0 1 auto; width: min(78%, calc(var(--mascot-height) * .78)); min-width: 0; z-index: 1; }
-  .answer-box .result-digit + .result-digit { margin-left: -8%; }
+  .mascot-slot .multi-digit, .answer-box .result-digit { flex: 0 1 auto; width: min(78%, calc(var(--mascot-height) * .78)); min-width: 0; z-index: 1; }
+  .mascot-slot .multi-digit + .multi-digit, .answer-box .result-digit + .result-digit { margin-left: -8%; }
   .answer-portal {
     width: min(78%, calc(var(--mascot-height) * .78));
     height: 83%;
@@ -245,13 +246,22 @@
   .tokens { visibility: hidden; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); width: min(100%, 127px); gap: 3px; min-height: 44px; align-content: start; margin-top: 10px; }
   .equation[data-hint] .tokens { visibility: visible; }
   .tokens svg { width: 100%; max-height: 21px; }
+  .tokens .token:nth-child(11), .tokens .token:nth-child(12), .tokens .token:nth-child(13), .tokens .token:nth-child(14), .tokens .token:nth-child(15) { margin-top: 4px; }
   .tokens .zero-token { grid-column: 1 / -1; width: 48px; max-width: 80%; max-height: 31px; justify-self: center; }
   .zero-token.active path, .zero-token.counted path { fill: #fff0b5; stroke: #a77927; }
   .token { color: var(--token); }
   .token .tile { fill: currentColor; opacity: .72; }
+  .token .token-body { transition: opacity .15s; }
+  .token .cross-mark { opacity: 0; transition: opacity .15s; }
   .token.counted .tile, .token.active .tile { opacity: 1; stroke: #72541d; stroke-width: 1.9; }
   .token.active { filter: drop-shadow(0 0 5px #e8ad2e); scale: 1.17; }
   .token.active .tile { fill: #ffd65d; }
+  .token.removed .token-body { opacity: .28; }
+  .token.removed .tile { stroke-dasharray: 3 2; }
+  .token.removed .cross-mark { opacity: .88; }
+  .token.removing { scale: .92; filter: drop-shadow(0 0 5px #d96b59); }
+  .token.removing .token-body { opacity: .45; }
+  .token.removing .cross-mark { opacity: 1; }
   .token .tile, .token { transition: fill .13s, scale .13s; }
   .echo { position: absolute; z-index: 3; left: 50%; bottom: calc(100% + 2px); translate: -50%; max-width: 87%; white-space: nowrap; border: 1px solid #fff; border-radius: 20px; background: var(--scene-paper); box-shadow: 0 2px var(--scene-shadow); padding: 5px 14px; font-size: .83rem; text-align: center; font-weight: 850; animation: echo-pop .3s both; pointer-events: none; }
   @keyframes echo-pop { from { scale: .5; } 68% { scale: 1.1; } to { scale: 1; } }
@@ -421,7 +431,7 @@
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation-duration: 0s !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; transition-duration: 0s !important; }
     .celebration, .rainbow, .answer-box::before, .mic-button::before, .mic-button::after { display: none !important; }
-    .token.active, .game[data-attentive="true"] .answer-portal, .game[data-attentive="true"] .mic-signal { scale: 1; }
+    .token.active, .token.removing, .game[data-attentive="true"] .answer-portal, .game[data-attentive="true"] .mic-signal { scale: 1; }
     .game[data-attentive="true"] .operand .mascot-slot { translate: none; rotate: none; }
     .reward-area button, .intro-title, .playfield, .buddy-art, .buddy-shadow, .eyes, .answer-portal, .answer-portal svg { animation: none !important; }
   }
@@ -461,8 +471,8 @@
   <section id="setup" class="screen setup" aria-labelledby="title">
     <div class="intro">
       <h1 class="intro-title" id="title"><span data-en="Number" data-zh="数字"></span> <span data-en="Buddies" data-zh="好朋友"></span></h1>
-      <p class="intro-copy" data-en="A little addition adventure." data-zh="一起来玩加法吧！"></p>
-      <noscript><p class="intro-copy">Number Buddies 数字好朋友 is a bilingual addition game for kids. It needs JavaScript to run. 请启用 JavaScript 来运行这个游戏。</p></noscript>
+      <p class="intro-copy" data-en="A little addition &amp; subtraction adventure." data-zh="一起来玩加减法吧！"></p>
+      <noscript><p class="intro-copy">Number Buddies 数字好朋友 is a bilingual addition and subtraction game for kids. It needs JavaScript to run. 请启用 JavaScript 来运行这个游戏。</p></noscript>
       <div id="parade" class="parade" aria-hidden="true"></div>
       <button id="title-music" class="soft title-music" type="button" hidden><svg class="icon" aria-hidden="true"><use href="#i-music"/></svg><span id="title-music-label"></span></button>
     </div>
@@ -550,7 +560,7 @@
             <div id="left-number" class="number-plaque"></div>
             <div id="left-tokens" class="tokens"></div>
           </div>
-          <svg class="operator" viewBox="0 0 50 50" aria-hidden="true"><path d="M25 10v29M10 25h30" stroke="#bc5877" stroke-width="9" stroke-linecap="round" transform="translate(0 3)"/><path d="M25 10v29M10 25h30" stroke="currentColor" stroke-width="9" stroke-linecap="round"/></svg>
+          <svg id="operator" class="operator" viewBox="0 0 50 50" aria-hidden="true"><path d="M25 10v29M10 25h30" stroke="#bc5877" stroke-width="9" stroke-linecap="round" transform="translate(0 3)"/><path d="M25 10v29M10 25h30" stroke="currentColor" stroke-width="9" stroke-linecap="round"/></svg>
           <div class="operand" aria-hidden="true">
             <div id="right-buddy" class="mascot-slot"></div>
             <div id="right-number" class="number-plaque"></div>
@@ -642,7 +652,7 @@ function sticker(entry, locked = false) {
 const SETTINGS_KEY = "number-buddies.settings";
 const REWARDS_KEY = "number-buddies.rewards";
 const defaults = {
-  duration: "10", pace: "normal", difficulty: "seedling", language: "zh", scene: defaultScene.id,
+  duration: "10", pace: "normal", operation: "add", difficulty: "seedling", language: "zh", scene: defaultScene.id,
   music: .18, sfx: .55, musicEnabled: true, sfxEnabled: true, handsFree: true,
 };
 const pace = {
@@ -653,9 +663,14 @@ const pace = {
 const options = {
   duration: ["Round Time", "游戏时长", [["5", "5 min", "5 分钟"], ["10", "10 min", "10 分钟"], ["15", "15 min", "15 分钟"], ["unlimited", "∞ Unlimited", "∞ 不限时"]]],
   pace: ["Game Speed", "游戏节奏", [["relaxed", "🐢 Relaxed", "🐢 慢慢来"], ["normal", "🐇 Normal", "🐇 刚刚好"], ["fast", "🚀 Fast", "🚀 加速"]]],
+  operation: ["Operation", "运算", [
+    ["add", "+ Addition", "+ 加法"],
+    ["sub", "− Subtraction", "− 减法"],
+    ["mixed", "+ − Mixed", "+ − 混合"],
+  ]],
   difficulty: ["Difficulty", "难度", [
-    ["seedling", "🌱 Seedling", "🌱 新手", ["Sum 0–10", "和为 0–10"]],
-    ["explorer", "🧭 Explorer", "🧭 探索者", ["Sum 0–18", "和为 0–18"]],
+    ["seedling", "🌱 Seedling", "🌱 新手", ["0–10", "10 以内"]],
+    ["explorer", "🧭 Explorer", "🧭 探索者", ["0–18", "18 以内"]],
   ]],
   language: ["Language", "语言", [["zh", "Mandarin", "普通话"], ["en", "English", "英语"]]],
   scene: ["Scene", "场景", scenes.map(({id, name}) => [id, ...name])],
@@ -712,6 +727,7 @@ function soundSettings(location) {
 }
 
 $("setup-settings").innerHTML = choices("duration", "setup") + choices("pace", "setup")
+  + choices("operation", "setup")
   + `<div class="setting-pair">${choices("difficulty", "setup")}${choices("language", "setup")}</div>`
   + choices("scene", "setup") + soundSettings("setup");
 $("pause-settings").innerHTML = choices("pace", "pause") + choices("scene", "pause") + soundSettings("pause");
@@ -767,15 +783,32 @@ function shuffled(items) {
 }
 
 class Deck {
-  constructor(maximum) {
-    this.pairs = [];
-    this.pool = [];
+  constructor(maximum, operation = "add") {
+    this.operation = operation;
+    this.facts = {};
+    this.pools = {};
     this.reviews = new Map();
+    this.opBag = [];
     this.last = null;
-    for (let a = 0; a <= 9; a++) {
-      for (let b = 0; b <= 9 && a + b <= maximum; b++) {
-        this.pairs.push({a, b, key: 10 * a + b});
+    if (operation !== "sub") {
+      const addFacts = [];
+      for (let a = 0; a <= 9; a++) {
+        for (let b = 0; b <= 9 && a + b <= maximum; b++) {
+          addFacts.push({a, b, op: "+", answer: a + b, key: `+:${a}:${b}`});
+        }
       }
+      this.facts["+"] = addFacts;
+      this.pools["+"] = [];
+    }
+    if (operation !== "add") {
+      const subFacts = [];
+      for (let a = 0; a <= maximum; a++) {
+        for (let b = 0; b <= Math.min(9, a); b++) {
+          subFacts.push({a, b, op: "-", answer: a - b, key: `-:${a}:${b}`});
+        }
+      }
+      this.facts["-"] = subFacts;
+      this.pools["-"] = [];
     }
   }
 
@@ -783,21 +816,30 @@ class Deck {
     this.reviews.set(pair.key, {pair, due: questionNumber + 4});
   }
 
-  refill() {
-    const present = new Set(this.pool.map(pair => pair.key));
-    const missing = this.pairs.filter(pair => !present.has(pair.key));
-    const smallFacts = shuffled(missing.filter(pair => Math.min(pair.a, pair.b) <= 1));
-    const otherFacts = shuffled(missing.filter(pair => Math.min(pair.a, pair.b) > 1));
+  nextOp() {
+    if (this.operation === "add") return "+";
+    if (this.operation === "sub") return "-";
+    if (!this.opBag.length) this.opBag = shuffled(["+", "+", "-", "-"]);
+    return this.opBag.pop();
+  }
+
+  refill(op) {
+    const pool = this.pools[op];
+    const present = new Set(pool.map(pair => pair.key));
+    const missing = this.facts[op].filter(pair => !present.has(pair.key));
+    const isSmall = pair => pair.op === "-" ? Math.min(pair.b, pair.answer) <= 1 : Math.min(pair.a, pair.b) <= 1;
+    const smallFacts = shuffled(missing.filter(isSmall));
+    const otherFacts = shuffled(missing.filter(pair => !isSmall(pair)));
     // Distribute the zero and one facts across the deck with a random starting offset.
     let offset = Math.random();
     const share = smallFacts.length / missing.length;
     while (smallFacts.length || otherFacts.length) {
       offset += share;
       if (!otherFacts.length || (smallFacts.length && offset >= 1)) {
-        this.pool.push(smallFacts.pop());
+        pool.push(smallFacts.pop());
         offset -= 1;
       } else {
-        this.pool.push(otherFacts.pop());
+        pool.push(otherFacts.pop());
       }
     }
   }
@@ -809,13 +851,15 @@ class Deck {
       pair = review.pair;
       this.reviews.delete(pair.key);
     } else {
+      const op = this.nextOp();
+      const pool = this.pools[op];
       const available = candidate => candidate.key !== this.last && !this.reviews.has(candidate.key);
-      let index = this.pool.findIndex(available);
+      let index = pool.findIndex(available);
       if (index < 0) {
-        this.refill();
-        index = this.pool.findIndex(available);
+        this.refill(op);
+        index = pool.findIndex(available);
       }
-      [pair] = this.pool.splice(index, 1);
+      [pair] = pool.splice(index, 1);
     }
     this.last = pair.key;
     return pair;
@@ -1038,7 +1082,7 @@ function startSession() {
   audio.cutEffects();
   const session = {
     duration: settings.duration === "unlimited" ? Infinity : Number(settings.duration) * 60000,
-    deck: new Deck(settings.difficulty === "seedling" ? 10 : 18),
+    deck: new Deck(settings.difficulty === "seedling" ? 10 : 18, settings.operation),
     elapsed: 0, anchor: performance.now(), number: 0, stars: 0, displayedStars: 0, streak: 0, best: 0,
     solved: 0, revealed: 0, stickers: [], tasks: new Map(), wrapping: false, deadline: false,
     microphone: null, micRetryAt: 0,
@@ -1074,6 +1118,22 @@ function animateQuestionArrival() {
   card.classList.add("arrival");
 }
 
+function renderNumberBuddies(value, extraClass = "") {
+  const digits = [...String(value)];
+  const className = [digits.length > 1 ? "multi-digit" : "", extraClass].filter(Boolean).join(" ");
+  return digits.map(digit => buddy(Number(digit), className)).join("");
+}
+
+function operatorMarkup(op) {
+  return op === "-"
+    ? '<path d="M9 25h32" stroke="#df7a38" stroke-width="9.5" stroke-linecap="round" transform="translate(0 3)"/><path d="M9 25h32" stroke="currentColor" stroke-width="9.5" stroke-linecap="round"/>'
+    : '<path d="M25 10v29M10 25h30" stroke="#bc5877" stroke-width="9" stroke-linecap="round" transform="translate(0 3)"/><path d="M25 10v29M10 25h30" stroke="currentColor" stroke-width="9" stroke-linecap="round"/>';
+}
+
+function operatorSymbol(op) {
+  return op === "-" ? "−" : "+";
+}
+
 function newQuestion() {
   if (!game || game.wrapping || game.elapsed >= game.duration) {
     if (game) endSession();
@@ -1081,7 +1141,7 @@ function newQuestion() {
   }
   game.tasks.clear();
   const pair = game.deck.next(++game.number);
-  const question = {...pair, sum: pair.a + pair.b, wrong: 0, pace: pace[settings.pace]};
+  const question = {...pair, wrong: 0, pace: pace[settings.pace]};
   game.question = question;
   game.phase = "open";
   game.typed = "";
@@ -1089,13 +1149,15 @@ function newQuestion() {
   game.counting = false;
   game.result = null;
   $("game").style.setProperty("--speed", question.pace.scale);
-  $("left-buddy").innerHTML = buddy(pair.a);
-  $("right-buddy").innerHTML = buddy(pair.b);
+  $("left-buddy").innerHTML = renderNumberBuddies(pair.a);
+  $("right-buddy").innerHTML = renderNumberBuddies(pair.b);
+  $("operator").innerHTML = operatorMarkup(pair.op);
+  $("operator").dataset.op = pair.op;
   for (const operand of $("equation").querySelectorAll(".operand.poked")) operand.classList.remove("poked");
   setText("left-number", String(pair.a));
   setText("right-number", String(pair.b));
   $("left-tokens").innerHTML = tokens(pair.a);
-  $("right-tokens").innerHTML = tokens(pair.b);
+  $("right-tokens").innerHTML = pair.op === "-" ? (pair.b === 0 ? tokens(0) : "") : tokens(pair.b);
   delete $("equation").dataset.hint;
   game.tiles = [...$("game").querySelectorAll(".token, .zero-token")];
   $("voice-echo").hidden = true;
@@ -1103,7 +1165,10 @@ function newQuestion() {
   $("jar").classList.remove("jar-land");
   const label = localText(`Question ${game.number}`, `第 ${game.number} 题`);
   setText("question-label", label);
-  setText("question-announcement", localText(`${pair.a} plus ${pair.b} equals what?`, `${pair.a} 加 ${pair.b} 等于几？`));
+  const spoken = pair.op === "-"
+    ? localText(`${pair.a} minus ${pair.b} equals what?`, `${pair.a} 减 ${pair.b} 等于几？`)
+    : localText(`${pair.a} plus ${pair.b} equals what?`, `${pair.a} 加 ${pair.b} 等于几？`);
+  setText("question-announcement", spoken);
   showFeedback(localText(...messages.ready));
   renderAnswer();
   renderControls();
@@ -1129,10 +1194,15 @@ function showFeedback(text, tone = "") {
 }
 
 function renderEquationText() {
-  const {a, b} = game.question;
+  const {a, b, op} = game.question;
+  const symbol = operatorSymbol(op);
   const right = game.result ?? (game.typed || "?");
-  const count = game.counting ? localText(`Counting ${a} and ${b} blocks`, `数一数 ${a} 和 ${b} 个方块`) : "";
-  setText("equation-text", count ? `${a} + ${b} = ${right} · ${count}` : `${a} + ${b} = ${right}`);
+  const count = game.counting
+    ? (op === "-"
+      ? localText(`Starting with ${a} blocks, taking away ${b}`, `从 ${a} 个方块中拿走 ${b} 个`)
+      : localText(`Counting ${a} and ${b} blocks`, `数一数 ${a} 和 ${b} 个方块`))
+    : "";
+  setText("equation-text", count ? `${a} ${symbol} ${b} = ${right} · ${count}` : `${a} ${symbol} ${b} = ${right}`);
 }
 
 const portal = document.createElement("div");
@@ -1169,12 +1239,22 @@ function renderControls() {
   renderVoice();
 }
 
+function applySubtractionHintState() {
+  if (!game || game.question?.op !== "-") return;
+  const {a, b} = game.question;
+  const leftTokens = [...$("left-tokens").querySelectorAll(".token")];
+  leftTokens.forEach((tile, index) => {
+    tile.classList.toggle("removed", index >= a - b);
+  });
+}
+
 function stopCounting() {
   if (!game) return;
   cancelTask("count");
   if (!game.counting) return;
   game.counting = false;
-  game.tiles.forEach(tile => tile.classList.remove("active", "counted"));
+  game.tiles.forEach(tile => tile.classList.remove("active", "counted", "removing"));
+  if ("hint" in $("equation").dataset) applySubtractionHintState();
   renderEquationText();
   audio.cutEffects();
 }
@@ -1184,8 +1264,75 @@ function startCounting({revealAll = false} = {}) {
   game.counting = true;
   $("equation").dataset.hint = "";
   renderEquationText();
+  const {a, b, op, pace: questionPace} = game.question;
+  if (op === "-") {
+    const leftTokens = [...$("left-tokens").querySelectorAll(".token")];
+    const leftZero = $("left-tokens").querySelector(".zero-token");
+    const rightZero = $("right-tokens").querySelector(".zero-token");
+    leftTokens.forEach(tile => tile.classList.remove("active", "counted", "removed", "removing"));
+    leftZero?.classList.remove("active", "counted");
+    rightZero?.classList.remove("active", "counted");
+    const remaining = leftTokens.slice(0, a - b);
+    const toRemove = leftTokens.slice(a - b).reverse();
+    const steps = [];
+    if (revealAll) {
+      if (remaining.length) {
+        toRemove.forEach(tile => tile.classList.add("removed"));
+        remaining.forEach(tile => {
+          tile.classList.add("counted");
+          steps.push({tile, kind: "count"});
+        });
+      } else if (toRemove.length) {
+        toRemove.forEach(tile => steps.push({tile, kind: "remove"}));
+      } else if (leftZero) {
+        leftZero.classList.add("counted");
+        steps.push({tile: leftZero, kind: "zero"});
+      }
+    } else {
+      if (b === 0 && rightZero) steps.push({tile: rightZero, kind: "zero"});
+      toRemove.forEach(tile => steps.push({tile, kind: "remove"}));
+      if (remaining.length) {
+        remaining.forEach(tile => steps.push({tile, kind: "count"}));
+      } else if (leftZero) {
+        steps.push({tile: leftZero, kind: "zero"});
+      }
+    }
+    const interval = revealAll
+      ? Math.min(210, questionPace.feedback / (steps.length + 1))
+      : (steps.length > 12 ? 150 : 190);
+    let index = 0;
+    let removedBlocks = 0;
+    let countedBlocks = 0;
+    const step = () => {
+      steps[index - 1]?.tile.classList.remove("active", "removing");
+      const current = steps[index];
+      if (!current) {
+        if (!revealAll) {
+          game.counting = false;
+          game.tiles.forEach(block => block.classList.remove("active", "counted", "removing"));
+          applySubtractionHintState();
+          renderEquationText();
+        }
+        return;
+      }
+      if (current.kind === "remove") {
+        current.tile.classList.add("removing", "removed");
+        audio.takeAway(removedBlocks++);
+      } else if (current.kind === "count") {
+        current.tile.classList.add("active", "counted");
+        audio.count(countedBlocks++);
+      } else {
+        current.tile.classList.add("active", "counted");
+      }
+      index++;
+      schedule("count", interval, step);
+    };
+    step();
+    return;
+  }
+
   const tiles = game.tiles;
-  const interval = revealAll ? Math.min(210, game.question.pace.feedback / (tiles.length + 1)) : 190;
+  const interval = revealAll ? Math.min(210, questionPace.feedback / (tiles.length + 1)) : 190;
   if (revealAll) tiles.forEach(tile => tile.classList.add("counted"));
   let index = 0;
   let countedBlocks = 0;
@@ -1301,7 +1448,7 @@ function reveal() {
   game.hintWaiting = false;
   game.phase = "reveal";
   game.typed = "";
-  game.result = game.question.sum;
+  game.result = game.question.answer;
   game.revealed++;
   game.streak = 0;
   closeQuestion(true);
@@ -1309,7 +1456,10 @@ function reveal() {
   $("voice-echo").hidden = true;
   renderAnswer();
   renderControls();
-  showFeedback(localText(`The answer is ${game.result}. Let's count!`, `答案是 ${game.result}。一起数一数！`), "good");
+  const revealCopy = game.question.op === "-"
+    ? localText(`The answer is ${game.result}. Let's count what's left!`, `答案是 ${game.result}。数一数还剩几个！`)
+    : localText(`The answer is ${game.result}. Let's count!`, `答案是 ${game.result}。一起数一数！`);
+  showFeedback(revealCopy, "good");
   audio.cue("flip", game.question.pace.scale);
   startCounting({revealAll: true});
   schedule("feedback", game.question.pace.feedback, nextOrSummary);
@@ -1319,7 +1469,7 @@ function submit(number, attempt = null) {
   if (!game || modal || game.phase !== "open" || (game.deadline && !attempt)) return;
   if (attempt && attempt.owner !== game.question) return;
   const question = game.question;
-  const correct = number === question.sum;
+  const correct = number === question.answer;
   // Lock the question before side effects so only one submission can commit.
   game.phase = correct ? "correct" : "wrong";
   if (correct || !attempt?.automatic) cancelVoice();
@@ -1376,7 +1526,7 @@ function submit(number, attempt = null) {
   const scale = question.pace.scale;
   renderScore();
   const headline = unlocked ? localText("New sticker! ", "新贴纸！") : localText("Awesome! ", "太棒了！");
-  showFeedback(`${headline}${question.a} + ${question.b} = ${number}`, "good");
+  showFeedback(`${headline}${question.a} ${operatorSymbol(question.op)} ${question.b} = ${number}`, "good");
   if (reducedMotion.matches) {
     game.displayedStars = game.stars;
     renderScore();
@@ -1834,7 +1984,7 @@ function logVoiceFailure(attempt, transcript, parsed, reason) {
     : modal
       ? "pause"
       : game?.question
-        ? `q=${game.question.a}+${game.question.b}=${game.question.sum}`
+        ? `q=${game.question.a}${game.question.op}${game.question.b}=${game.question.answer}`
         : "";
   const entry = {language: attempt.language, context, reason, transcript, parsed};
   console.warn("[ASR]", entry);
@@ -1864,7 +2014,7 @@ function finishVoice(attempt, transcript = "") {
     logVoiceFailure(attempt, null, null, "error");
   } else if (number === null) {
     logVoiceFailure(attempt, transcript, null, transcript.trim() ? "unrecognized" : "empty");
-  } else if (!wasTest && game?.question && number !== game.question.sum) {
+  } else if (!wasTest && game?.question && number !== game.question.answer) {
     logVoiceFailure(attempt, transcript, number, "mismatch");
   }
   if (wasTest) {
@@ -1902,20 +2052,30 @@ function handleVoiceCommand(attempt, transcript) {
     return true;
   }
   if (command === "repeat") {
-    const {a, b, pace: questionPace} = game.question;
-    showFeedback(localText(`What is ${a} + ${b}?`, `${a} + ${b} 等于几？`));
+    const {a, b, op, pace: questionPace} = game.question;
+    const symbol = operatorSymbol(op);
+    showFeedback(localText(`What is ${a} ${symbol} ${b}?`, `${a} ${symbol} ${b} 等于几？`));
     animateQuestionArrival();
     delayHandsFreeForCue("arrival", questionPace.scale);
     audio.cue("arrival", questionPace.scale);
     return true;
   }
   if (command === "hint") {
-    const {a, b} = game.question;
+    const {a, b, op} = game.question;
     cancelTask("hint");
     game.hintWaiting = false;
-    const hint = b === 0
-      ? localText("Adding zero keeps your number the same.", "加零以后，数字不变。")
-      : localText(`Start with ${englishNumbers[a]}. Count ${englishNumbers[b]} more.`, `从${mandarinNumbers[a]}开始，往后数${mandarinNumbers[b]}个数。`);
+    let hint;
+    if (op === "-") {
+      hint = b === 0
+        ? localText("Taking away zero keeps your number the same.", "减零以后，数字不变。")
+        : b === a
+          ? localText("Taking away the whole number leaves zero.", "全部拿走以后，剩下零。")
+          : localText(`Start with ${englishNumbers[a]}. Count back ${englishNumbers[b]}.`, `从${mandarinNumbers[a]}开始，往前数${mandarinNumbers[b]}个数。`);
+    } else {
+      hint = b === 0
+        ? localText("Adding zero keeps your number the same.", "加零以后，数字不变。")
+        : localText(`Start with ${englishNumbers[a]}. Count ${englishNumbers[b]} more.`, `从${mandarinNumbers[a]}开始，往后数${mandarinNumbers[b]}个数。`);
+    }
     showFeedback(hint);
     startCounting();
     return true;

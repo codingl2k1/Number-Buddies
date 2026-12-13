@@ -110,12 +110,16 @@ export function buddy(digit, extraClass = "") {
   </svg>`;
 }
 
-export function tokens(digit) {
-  if (!digit) {
+export function tokens(number) {
+  if (!number) {
     return '<svg class="zero-token" viewBox="0 0 48 31"><path d="M11 25c-11 0-11-10-4-12 0-8 11-10 15-5 6-6 14-3 15 3 10-1 12 14 2 14Z" fill="#fcfdf2" stroke="#74938b" stroke-width="2" stroke-dasharray="3 3"/></svg>';
   }
-  const {colour} = digits[digit];
-  return Array.from({length: digit}, (_, index) => `<svg class="token" viewBox="0 0 23 22" style="--token:${colour}"><rect class="tile" x="1" y="1" width="21" height="20" rx="6" stroke="#28352b" stroke-opacity=".53"/>
+  return Array.from({length: number}, (_, index) => {
+    const colour = number >= 10
+      ? (index < 10 ? digits[1].colour : digits[number % 10].colour)
+      : digits[number].colour;
+    return `<svg class="token" viewBox="0 0 23 22" style="--token:${colour}"><g class="token-body"><rect class="tile" x="1" y="1" width="21" height="20" rx="6" stroke="#28352b" stroke-opacity=".53"/>
      ${index % 3 === 0 ? '<path d="m11.5 5.5 1.5 3 3.2.4-2.3 2.3.5 3.2-2.9-1.5-2.9 1.5.6-3.2-2.4-2.3 3.2-.4Z" fill="#fff8dc"/>' : '<path d="M8.5 9v.1m6 0V9m-5.7 3q2.7 3 5.4 0" stroke="#2b2d42" stroke-width="1.2" stroke-linecap="round" fill="none"/>'}
-    </svg>`).join("");
+    </g><path class="cross-mark" d="M5.5 5.5l12 11M17.5 5.5l-12 11" fill="none" stroke="#8b3a34" stroke-width="2.6" stroke-linecap="round"/></svg>`;
+  }).join("");
 }

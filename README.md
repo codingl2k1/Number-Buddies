@@ -1,6 +1,6 @@
 # Number Buddies · 数字好朋友
 
-A bilingual addition game with local Mandarin and English speech recognition. The game runs in Chrome or Safari on Apple Silicon.
+A bilingual addition and subtraction game with local Mandarin and English speech recognition. The game runs in Chrome or Safari on Apple Silicon.
 
 ## Screenshots
 
@@ -48,7 +48,7 @@ To listen on another address or port, add `--host` or `--port`, as in `uv run se
 
 ## Play
 
-Choose a round length, pace, difficulty, and scene in Quick Setup. You can also switch scenes from Pause during a round. The language setting applies to both the interface and speech recognition. In Mandarin mode, voice answers must be recognized as Chinese number words. Select **Test Mic** to grant browser microphone permission and try saying a number.
+Choose a round length, pace, operation (`+` Addition, `−` Subtraction, or `+ −` Mixed; subtraction never produces negative answers), difficulty, and scene in Quick Setup. You can also switch scenes from Pause during a round. The language setting applies to both the interface and speech recognition. In Mandarin mode, voice answers must be recognized as Chinese number words. Select **Test Mic** to grant browser microphone permission and try saying a number.
 
 **Hands-free voice play** is on by default. Allow microphone access when the round starts. Read the equation on screen, wait for **Listening**, then say one number. With sound effects enabled, a short chime cues each turn. The microphone keeps listening while the game checks your answer, so you can pause briefly and try again on the same equation. A correct answer advances the round automatically. A wrong answer brings up counting blocks and another try. Unclear speech leaves the score alone.
 

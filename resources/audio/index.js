@@ -1,4 +1,4 @@
-import {countPitches, cueMap} from "./effects.js";
+import {countPitches, cueMap, takeAwayPitches} from "./effects.js";
 import {musicTracks} from "./music.js";
 
 const oscillatorTail = .01;
@@ -108,6 +108,12 @@ export class GameAudio {
   count(index) {
     if (this.capturing || !this.settings.sfxEnabled || !this.context) return;
     this.notes([[countPitches[index % countPitches.length], 0, .14, .16]], this.sfx, this.context.currentTime, 1, true);
+  }
+
+  takeAway(index) {
+    if (this.capturing || !this.settings.sfxEnabled || !this.context) return;
+    const pitch = takeAwayPitches[Math.min(index, takeAwayPitches.length - 1)];
+    this.notes([[pitch, 0, .12, .14]], this.sfx, this.context.currentTime, 1, true);
   }
 
   cutEffects() {
