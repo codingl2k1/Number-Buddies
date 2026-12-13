@@ -47,6 +47,7 @@
   }
   *, *::before, *::after { box-sizing: border-box; }
   body { margin: 0; min-width: 280px; min-height: 100vh; background: #eaf6e4; }
+  body[data-screen="game"] { min-height: 100dvh; }
   [hidden] { display: none !important; }
   button, input { font: inherit; }
   button { -webkit-tap-highlight-color: transparent; }
@@ -145,6 +146,7 @@
     flex-direction: column;
     width: min(1320px, calc(100% - 64px));
     min-height: 100svh;
+    min-height: 100dvh;
     padding-block: 20px 12px;
     color: var(--scene-ink);
   }
@@ -436,7 +438,7 @@
     .parade { width: min(52vw, 254px); margin-top: 5px; }
     .setup-card { width: min(100%, 500px); }
   }
-  @media (max-width: 630px) {
+  @media (max-width: 630px), (max-width: 900px) and (orientation: portrait), (orientation: landscape) and (max-height: 500px) {
     .game { width: calc(100% - 28px); padding-block: 12px; }
     .hud { flex-wrap: wrap; gap: 7px; }
     .hud-text { font-size: .76rem; }
@@ -459,6 +461,64 @@
     .stage { margin-block-start: 32px; }
     .reward-area { position: relative; top: auto; justify-content: center; flex-wrap: wrap; margin-top: 7px; }
     .reward-area:empty { display: none; }
+  }
+  @media (orientation: portrait) {
+    .game { --mascot-height: clamp(120px, min(33vw, 27svh), 262px); }
+    .playfield {
+      justify-content: center;
+      padding-block: clamp(24px, calc((100dvh - 540px) / 4), 128px) 24px;
+    }
+    .stage { margin-block-start: clamp(32px, calc(9dvh - 20px), 76px); }
+  }
+  @media (orientation: portrait) and (max-width: 480px) {
+    .hud { display: grid; grid-template-columns: auto minmax(0, 1fr); }
+    .tools { grid-area: 1 / 2; justify-self: end; }
+    #question-label { grid-area: 2 / 1; }
+    .session-hud { grid-area: 2 / 2; }
+  }
+  @media (orientation: portrait), (orientation: landscape) and (max-height: 500px) {
+    .controls { margin-block: 0; }
+    .operator { width: min(100%, 54px); min-width: 0; }
+    .echo, .bonus-pop { left: auto; right: 0; translate: none; width: max-content; max-width: none; }
+    .stage:has(.bonus-pop:not([hidden])) { margin-block-start: 76px; }
+    .hints { width: 100%; min-width: 0; }
+    .controls .voice-help[open] { flex-basis: 100%; min-width: 0; }
+    .controls .voice-help summary + p { position: static; translate: none; width: min(100%, 380px); margin: 6px auto 0; }
+  }
+  @media (orientation: portrait) and (max-height: 700px), (orientation: landscape) and (max-height: 500px) {
+    .game {
+      --mascot-height: clamp(86px, 20dvh, 132px);
+      --plaque-height: clamp(44px, 8.5dvh, 56px);
+      padding-block: 8px;
+    }
+    .playfield { padding-block: 6px; }
+    .controls { gap: 6px; }
+    .feedback { min-height: 28px; padding-block: 5px; }
+    .dock { row-gap: 0; }
+    .dock:has(.assist button:not([hidden])) { row-gap: 6px; }
+    .mic-row { padding-block: 5px; }
+    .mic-button, .mic-signal { width: 44px; height: 44px; flex-basis: 44px; }
+    .echo { bottom: calc(100% - 5px); padding: 3px 10px; }
+    .bonus-pop { bottom: calc(100% + 22px); padding-block: 4px; }
+    .stage { margin-block-start: 16px; }
+    .stage:has(.echo:not([hidden])) { margin-block-start: 24px; }
+    .stage:has(.bonus-pop:not([hidden])) { margin-block-start: 60px; }
+    .tokens { min-height: 32px; margin-block-start: 6px; }
+    .equation:not([data-hint]) .tokens { display: none; }
+    .reward-area { gap: 2px; }
+    .reward-area button { width: 30px; height: 36px; }
+  }
+  @media (orientation: landscape) and (max-height: 500px) {
+    .session-hud { order: 0; flex: 1 1 140px; }
+    .playfield { flex-direction: row; gap: clamp(12px, 3vw, 28px); }
+    .controls { flex: 2; min-width: 0; }
+    .stage { flex: 3; min-width: 0; margin-block-start: 0; }
+    .stage:has(.echo:not([hidden])) { margin-block-start: 20px; }
+    .stage:has(.bonus-pop:not([hidden])) { margin-block-start: 48px; }
+    .mic-row .voice-meter { display: none; }
+  }
+  @media (pointer: coarse) {
+    .keyboard-copy, .mic-label:has(kbd) span + span, .hints:has(.voice-help[hidden]) { display: none; }
   }
   @media (max-width: 370px) {
     .setting-pair { gap: 6px; }
