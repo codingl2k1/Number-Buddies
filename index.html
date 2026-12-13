@@ -652,7 +652,7 @@ function sticker(entry, locked = false) {
 const SETTINGS_KEY = "number-buddies.settings";
 const REWARDS_KEY = "number-buddies.rewards";
 const defaults = {
-  duration: "10", pace: "normal", operation: "add", difficulty: "seedling", language: "zh", scene: defaultScene.id,
+  duration: "5", pace: "normal", operation: "add", difficulty: "seedling", language: "zh", scene: defaultScene.id,
   music: .18, sfx: .55, musicEnabled: true, sfxEnabled: true, handsFree: true,
 };
 const pace = {
@@ -661,7 +661,7 @@ const pace = {
   fast: {hint: 4000, feedback: 1200, scale: 2 / 3},
 };
 const options = {
-  duration: ["Round Time", "游戏时长", [["5", "5 min", "5 分钟"], ["10", "10 min", "10 分钟"], ["15", "15 min", "15 分钟"], ["unlimited", "∞ Unlimited", "∞ 不限时"]]],
+  duration: ["Round Time", "游戏时长", [["3", "3 min", "3 分钟"], ["5", "5 min", "5 分钟"], ["10", "10 min", "10 分钟"], ["unlimited", "∞ Unlimited", "∞ 不限时"]]],
   pace: ["Game Speed", "游戏节奏", [["relaxed", "🐢 Relaxed", "🐢 慢慢来"], ["normal", "🐇 Normal", "🐇 刚刚好"], ["fast", "🚀 Fast", "🚀 加速"]]],
   operation: ["Operation", "运算", [
     ["add", "+ Addition", "+ 加法"],
@@ -1054,7 +1054,7 @@ function renderClock() {
   $("timer-fill").style.width = percent;
   $("timer-sun").style.left = percent;
   setText("timer-value", `${String(Math.floor(seconds / 60)).padStart(2, "0")}:${String(seconds % 60).padStart(2, "0")}`);
-  document.body.classList.toggle("round-ending", remaining <= 120000);
+  document.body.classList.toggle("round-ending", remaining <= Math.min(120000, game.duration / 3));
 }
 
 function beginWrap() {
