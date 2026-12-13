@@ -97,3 +97,7 @@ For the live voice check, try every number from 0 to 18 in both languages in Chr
 - To add a scene, copy [Sunny Meadow](resources/scenes/sunny-meadow.js) or [Moonlight Lagoon](resources/scenes/moonlight-lagoon.js). Give the copy a unique ID and names in both languages, then add it to the list in [the scene registry](resources/scenes/index.js).
 - Use the `scene-backdrop` and `scene-foreground` classes to place SVG art in the sky or along the bottom of the screen. Each scene supplies its own sky colours, listening glow, and animations.
 - The browser tab icon is [favicon.svg](resources/favicon.svg), which shows Buddy 3 on a green badge. Safari cannot display an SVG tab icon, so after changing it, regenerate [the PNG fallback](resources/favicon-32x32.png) with `rsvg-convert -w 32 -h 32 resources/favicon.svg -o resources/favicon-32x32.png` (`rsvg-convert` comes from Homebrew's `librsvg`).
+
+## License
+
+The [Number Buddies Noncommercial License](LICENSE.md) allows noncommercial use, modification, and sharing of the original game code and assets. Commercial use requires prior written permission from the copyright holder, [codingl2k1](https://github.com/codingl2k1). Third-party dependencies and downloaded speech models are governed by their respective terms.
