@@ -1,64 +1,72 @@
 {
-  "numbers": {
-    "zh": {
-      "零": 0, "〇": 0, "铃": 0,
-      "一": 1, "幺": 1, "衣": 1,
-      "二": 2, "两": 2, "兩": 2, "耳": 2,
-      "三": 3, "山": 3,
-      "四": 4, "思": 4, "丝": 4,
-      "五": 5, "我": 5, "午": 5, "舞": 5, "武": 5, "无": 5,
-      "六": 6, "溜": 6, "留": 6, "流": 6, "陆": 6,
-      "七": 7, "齐": 7, "期": 7, "气": 7,
-      "八": 8, "爸": 8, "吧": 8, "巴": 8, "把": 8, "拔": 8,
-      "九": 9, "玖": 9, "久": 9, "酒": 9, "旧": 9, "救": 9,
-      "十": 10, "一十": 10, "时": 10, "石": 10, "实": 10, "拾": 10,
-      "十一": 11, "一十一": 11, "谁": 11,
-      "十二": 12, "一十二": 12,
-      "十三": 13, "一十三": 13,
-      "十四": 14, "一十四": 14,
-      "十五": 15, "一十五": 15,
-      "十六": 16, "一十六": 16,
-      "十七": 17, "一十七": 17,
-      "十八": 18, "一十八": 18
+  "zh": {
+    "joinWords": true,
+    "digits": false,
+    "fillers": ["呃", "嗯", "哦", "啊", "噢"],
+    "prefixes": ["答案是", "等於", "等于", "是"],
+    "numbers": {
+      "0": { "canonical": ["零", "〇"], "aliases": ["铃"] },
+      "1": { "canonical": ["一", "幺"], "aliases": ["衣"] },
+      "2": { "canonical": ["二", "两", "兩"], "aliases": ["耳"], "ambiguous": ["啊", "阿"] },
+      "3": { "canonical": ["三"], "aliases": ["山"] },
+      "4": { "canonical": ["四"], "aliases": ["思", "丝"] },
+      "5": { "canonical": ["五"], "aliases": ["午", "舞", "武", "无"], "ambiguous": ["我"] },
+      "6": { "canonical": ["六"], "aliases": ["溜", "留", "流", "陆"] },
+      "7": { "canonical": ["七"], "aliases": ["齐", "期", "气"] },
+      "8": { "canonical": ["八"], "aliases": ["巴", "把", "拔"], "ambiguous": ["爸", "吧"] },
+      "9": { "canonical": ["九"], "aliases": ["玖", "久", "酒", "旧", "救"] },
+      "10": { "canonical": ["十"], "aliases": ["一十", "时", "石", "实", "拾"] },
+      "11": { "canonical": ["十一"], "aliases": ["一十一", "谁"] },
+      "12": { "canonical": ["十二"], "aliases": ["一十二"] },
+      "13": { "canonical": ["十三"], "aliases": ["一十三"] },
+      "14": { "canonical": ["十四"], "aliases": ["一十四"] },
+      "15": { "canonical": ["十五"], "aliases": ["一十五"] },
+      "16": { "canonical": ["十六"], "aliases": ["一十六"] },
+      "17": { "canonical": ["十七"], "aliases": ["一十七"] },
+      "18": { "canonical": ["十八"], "aliases": ["一十八"] }
     },
-    "en": {
-      "zero": 0, "oh": 0,
-      "one": 1, "won": 1, "why": 1, "wan": 1,
-      "two": 2, "to": 2, "too": 2,
-      "three": 3, "tree": 3, "free": 3,
-      "four": 4, "for": 4, "fore": 4,
-      "five": 5, "fine": 5,
-      "six": 6, "sicks": 6, "sick": 6, "sex": 6,
-      "seven": 7,
-      "eight": 8, "ate": 8,
-      "nine": 9, "none": 9, "nein": 9, "no": 9, "now": 9, "night": 9, "nice": 9,
-      "ten": 10, "tin": 10, "then": 10,
-      "eleven": 11, "i love it": 11, "love it": 11,
-      "twelve": 12,
-      "thirteen": 13, "thirty": 13, "thir teen": 13, "thir team": 13,
-      "fourteen": 14, "forty": 14, "four teen": 14, "four team": 14, "for teen": 14, "for team": 14,
-      "fifteen": 15, "fifty": 15, "fif teen": 15, "fif team": 15,
-      "sixteen": 16, "sixty": 16, "six teen": 16, "six team": 16,
-      "seventeen": 17, "seventy": 17, "seven teen": 17, "seven team": 17,
-      "eighteen": 18, "eighty": 18, "eight teen": 18, "eight team": 18
+    "commands": {
+      "pause": ["暂停", "暂停游戏"],
+      "resume": ["继续", "继续游戏"],
+      "finish": ["结束本轮", "结束游戏"],
+      "reveal": ["看答案", "告诉我"],
+      "repeat": ["再看一遍", "再说一遍", "重复题目"],
+      "hint": ["提示", "给我提示"]
     }
   },
-  "commands": {
-    "zh": {
-      "暂停": "pause", "暂停游戏": "pause",
-      "继续": "resume", "继续游戏": "resume",
-      "结束本轮": "finish", "结束游戏": "finish",
-      "看答案": "reveal", "告诉我": "reveal",
-      "再看一遍": "repeat", "再说一遍": "repeat", "重复题目": "repeat",
-      "提示": "hint", "给我提示": "hint"
+  "en": {
+    "joinWords": false,
+    "digits": true,
+    "fillers": ["um", "uh", "er", "ah"],
+    "prefixes": ["the answer is", "it is", "it's", "equals"],
+    "numbers": {
+      "0": { "canonical": ["zero"], "aliases": ["oh"] },
+      "1": { "canonical": ["one"], "aliases": ["won", "why", "wan"] },
+      "2": { "canonical": ["two"], "aliases": ["to", "too"] },
+      "3": { "canonical": ["three"], "aliases": ["tree", "free"] },
+      "4": { "canonical": ["four"], "aliases": ["for", "fore"] },
+      "5": { "canonical": ["five"], "aliases": ["fine"] },
+      "6": { "canonical": ["six"], "aliases": ["sicks", "sick", "sex"] },
+      "7": { "canonical": ["seven"] },
+      "8": { "canonical": ["eight"], "aliases": ["ate"] },
+      "9": { "canonical": ["nine"], "aliases": ["none", "nein", "no", "now", "night", "nice"] },
+      "10": { "canonical": ["ten"], "aliases": ["tin", "then"] },
+      "11": { "canonical": ["eleven"], "aliases": ["i love it", "love it"] },
+      "12": { "canonical": ["twelve"] },
+      "13": { "canonical": ["thirteen"], "aliases": ["thirty", "thir teen", "thir team"] },
+      "14": { "canonical": ["fourteen"], "aliases": ["forty", "four teen", "four team", "for teen", "for team"] },
+      "15": { "canonical": ["fifteen"], "aliases": ["fifty", "fif teen", "fif team"] },
+      "16": { "canonical": ["sixteen"], "aliases": ["sixty", "six teen", "six team"] },
+      "17": { "canonical": ["seventeen"], "aliases": ["seventy", "seven teen", "seven team"] },
+      "18": { "canonical": ["eighteen"], "aliases": ["eighty", "eight teen", "eight team"] }
     },
-    "en": {
-      "pause": "pause", "pause game": "pause",
-      "resume": "resume", "continue": "resume",
-      "finish round": "finish", "finish the round": "finish", "finish session": "finish",
-      "show answer": "reveal", "show the answer": "reveal", "show me": "reveal",
-      "repeat": "repeat", "repeat question": "repeat", "repeat the question": "repeat",
-      "hint": "hint", "give me a hint": "hint", "i need a hint": "hint", "can i have a hint": "hint"
+    "commands": {
+      "pause": ["pause", "pause game"],
+      "resume": ["resume", "continue"],
+      "finish": ["finish round", "finish the round", "finish session"],
+      "reveal": ["show answer", "show the answer", "show me"],
+      "repeat": ["repeat", "repeat question", "repeat the question"],
+      "hint": ["hint", "give me a hint", "i need a hint", "can i have a hint"]
     }
   }
 }

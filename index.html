@@ -653,6 +653,7 @@
 <script type="module">
 import {GameAudio} from "./resources/audio/index.js";
 import {StreamingUtterance} from "./resources/audio/recognition.js";
+import {loadSpeechParser} from "./resources/audio/transcripts.js";
 import {buddy, tokens} from "./resources/numbers.js";
 import {scenes, defaultScene} from "./resources/scenes/index.js";
 import {
@@ -1139,48 +1140,7 @@ class Deck {
   }
 }
 
-const mandarinNumbers = ["零", "一", "二", "三", "四", "五", "六", "七", "八", "九", "十", "十一", "十二", "十三", "十四", "十五", "十六", "十七", "十八"];
-const englishNumbers = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve", "thirteen", "fourteen", "fifteen", "sixteen", "seventeen", "eighteen"];
-const speechMap = await fetch("./resources/audio/transcripts.json", {cache: "no-store"})
-  .then(response => (response.ok ? response.json() : null))
-  .catch(() => null);
-const transcripts = {
-  zh: new Map([...mandarinNumbers.map((word, index) => [word, index]), ...Object.entries(speechMap?.numbers?.zh ?? {})]),
-  en: new Map([...englishNumbers.map((word, index) => [word, index]), ...Object.entries(speechMap?.numbers?.en ?? {})]),
-};
-const canonicalNumbers = {
-  zh: new Map([...mandarinNumbers.map((word, index) => [word, index]), ["〇", 0], ["幺", 1], ["两", 2], ["兩", 2]]),
-  en: new Map(englishNumbers.map((word, index) => [word, index])),
-};
-const voiceCommands = {
-  zh: new Map(Object.entries(speechMap?.commands?.zh ?? {})),
-  en: new Map(Object.entries(speechMap?.commands?.en ?? {})),
-};
-
-function normalizeSpeech(transcript) {
-  if (typeof transcript !== "string") return "";
-  return transcript.normalize("NFKC").trim().toLowerCase().replace(/[.!?,;:。！？、，；…]+$/u, "").trimEnd();
-}
-
-function parseVoiceCommand(transcript, language) {
-  const phrase = normalizeSpeech(transcript).replace(/\s+/gu, language === "zh" ? "" : " ");
-  return voiceCommands[language].get(phrase);
-}
-
-function parseAnswer(transcript, language) {
-  const phrase = normalizeSpeech(transcript);
-  const answer = language === "zh"
-    ? phrase.replace(/\s+/gu, "").replace(/^[呃嗯哦啊噢]+/u, "").replace(/^(?:答案是|等於|等于|是)/u, "")
-    : phrase.replace(/^(?:(?:um+|uh+|er+|ah+)\s+)+/u, "").replace(/^(?:the answer is|it is|it['’]s|equals)\s+/u, "");
-  if (language === "en" && /^(?:[0-9]|1[0-8])$/u.test(answer)) return Number(answer);
-  const direct = transcripts[language].get(answer);
-  if (direct !== undefined) return direct;
-  // Accept 2–3× repetitions of a canonical number (e.g. "五五", "five five") without matching "爸爸".
-  const repeat = language === "zh"
-    ? answer.match(/^(.+?)\1{1,2}$/u)
-    : answer.match(/^(\S+)(?:\s+\1){1,2}$/u);
-  return repeat ? (canonicalNumbers[language].get(repeat[1]) ?? null) : null;
-}
+const speech = await loadSpeechParser();
 
 const audio = new GameAudio(settings);
 const titleMusic = $("title-music");
@@ -1751,7 +1711,7 @@ function submit(number, attempt = null) {
   game.typed = "";
   game.result = number;
   if (attempt) {
-    const display = attempt.language === "zh" ? mandarinNumbers[number] : String(number);
+    const display = attempt.language === "zh" ? speech.numberWord(number, "zh") : String(number);
     setText("voice-echo", localText(`Heard “${display}”`, `听到“${display}”`));
     $("voice-echo").hidden = false;
     audio.cue("echo", correct ? question.pace.scale : 1);
@@ -2288,7 +2248,8 @@ function finishVoice(attempt, transcript = "") {
       return;
     }
   }
-  const number = parseAnswer(transcript, attempt.language);
+  const expected = !wasTest && attempt.owner === game?.question ? game.question.answer : null;
+  const number = speech.parseAnswer(transcript, attempt.language, {expected});
   if (transcript === null) {
     logVoiceFailure(attempt, null, null, "error");
   } else if (number === null) {
@@ -2309,7 +2270,7 @@ function finishVoice(attempt, transcript = "") {
 }
 
 function handleVoiceCommand(attempt, transcript) {
-  const command = parseVoiceCommand(transcript, attempt.language);
+  const command = speech.parseCommand(transcript, attempt.language);
   if (command === "finish") {
     endSession();
     return true;
@@ -2349,11 +2310,11 @@ function handleVoiceCommand(attempt, transcript) {
         ? localText("Taking away zero keeps your number the same.", "减零以后，数字不变。")
         : b === a
           ? localText("Taking away the whole number leaves zero.", "全部拿走以后，剩下零。")
-          : localText(`Start with ${englishNumbers[a]}. Count back ${englishNumbers[b]}.`, `从${mandarinNumbers[a]}开始，往前数${mandarinNumbers[b]}个数。`);
+          : localText(`Start with ${speech.numberWord(a, "en")}. Count back ${speech.numberWord(b, "en")}.`, `从${speech.numberWord(a, "zh")}开始，往前数${speech.numberWord(b, "zh")}个数。`);
     } else {
       hint = b === 0
         ? localText("Adding zero keeps your number the same.", "加零以后，数字不变。")
-        : localText(`Start with ${englishNumbers[a]}. Count ${englishNumbers[b]} more.`, `从${mandarinNumbers[a]}开始，往后数${mandarinNumbers[b]}个数。`);
+        : localText(`Start with ${speech.numberWord(a, "en")}. Count ${speech.numberWord(b, "en")} more.`, `从${speech.numberWord(a, "zh")}开始，往后数${speech.numberWord(b, "zh")}个数。`);
     }
     showFeedback(hint);
     startCounting();
