@@ -7,6 +7,8 @@ export default {
   artwork: `<style>
   .meadow-trail { opacity: 0; transition: opacity .55s ease-out; }
   body[data-screen="game"] .meadow-trail { opacity: 1; }
+  .meadow-sun-glow { opacity: 0; transition: opacity .4s ease-out; }
+  body:has(.game[data-phase="correct"]:not([hidden])) .meadow-sun-glow { opacity: .9; }
   .sun-rays { transform-origin: 140px 109px; animation: spin 20s linear infinite; }
   .cloud { animation: drift 24s ease-in-out infinite alternate; }
   .cloud:nth-of-type(even) { animation-duration: 34s; animation-delay: -14s; }
@@ -19,7 +21,11 @@ export default {
   @keyframes drift { from { transform: translateX(-18px); } to { transform: translateX(36px); } }
   </style>
   <svg class="scene-backdrop" viewBox="0 0 1440 540" preserveAspectRatio="xMidYMin slice">
+    <defs>
+      <radialGradient id="meadow-sun-halo"><stop stop-color="#fff4b8" stop-opacity=".85"/><stop offset="1" stop-color="#fff4b8" stop-opacity="0"/></radialGradient>
+    </defs>
     <g opacity=".97">
+      <circle class="meadow-sun-glow" cx="140" cy="109" r="96" fill="url(#meadow-sun-halo)"/>
       <g class="sun-rays" stroke="#ffd86a" stroke-width="8" stroke-linecap="round">
         <path d="M140 42v-11m0 156v-11M73 109H62m156 0h-11M92 61l-8-8m112 112-8-8m0-96 8-8M84 165l8-8"/>
       </g>

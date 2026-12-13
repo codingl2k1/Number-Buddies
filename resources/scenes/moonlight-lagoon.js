@@ -5,6 +5,8 @@ export default {
   endingSky: "linear-gradient(#7893d0, #aba8e2 50%, #ece0ef 74%, #ffdfc3)",
   listeningLight: "radial-gradient(ellipse at 50% 55%, #fff0cd 0%, #ffe0cb8c 33%, transparent 73%)",
   artwork: `<style>
+    .lagoon-moon-glow { opacity: 0; transition: opacity .4s ease-out; }
+    body:has(.game[data-phase="correct"]:not([hidden])) .lagoon-moon-glow { opacity: .95; }
     .lagoon-star { animation: lagoon-twinkle 3.4s ease-in-out infinite alternate; }
     .lagoon-star:nth-of-type(3n) { animation-delay: -1.8s; }
     .lagoon-star:nth-of-type(even) { animation-duration: 4.7s; }
@@ -23,6 +25,7 @@ export default {
       </symbol>
     </defs>
     <circle cx="164" cy="131" r="100" fill="url(#lagoon-moonlight)"/>
+    <circle class="lagoon-moon-glow" cx="164" cy="131" r="125" fill="url(#lagoon-moonlight)"/>
     <path d="M172 70c-40-3-69 27-67 65 2 33 31 59 64 57 20-1 40-15 47-34-32 10-59-8-64-34-4-20 4-39 20-54Z" fill="#fff4d4" stroke="#fffbe7" stroke-width="3"/>
     <path d="M122 137q4 7 8 0m10 9q4 7 8 0m-17 1q2 6 7 4" fill="none" stroke="#75628c" stroke-width="2.1" stroke-linecap="round"/>
     <ellipse cx="121" cy="148" rx="4.5" ry="2.5" fill="#f7b7ae"/>

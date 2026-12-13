@@ -1,0 +1,64 @@
+{
+  "numbers": {
+    "zh": {
+      "零": 0, "〇": 0, "铃": 0,
+      "一": 1, "幺": 1, "衣": 1,
+      "二": 2, "两": 2, "兩": 2, "耳": 2,
+      "三": 3, "山": 3,
+      "四": 4, "思": 4, "丝": 4,
+      "五": 5, "我": 5, "午": 5, "舞": 5, "武": 5, "无": 5,
+      "六": 6, "溜": 6, "留": 6, "流": 6, "陆": 6,
+      "七": 7, "齐": 7, "期": 7, "气": 7,
+      "八": 8, "爸": 8, "吧": 8, "巴": 8, "把": 8, "拔": 8,
+      "九": 9, "玖": 9, "久": 9, "酒": 9, "旧": 9, "救": 9,
+      "十": 10, "一十": 10, "时": 10, "石": 10, "实": 10, "拾": 10,
+      "十一": 11, "一十一": 11, "谁": 11,
+      "十二": 12, "一十二": 12,
+      "十三": 13, "一十三": 13,
+      "十四": 14, "一十四": 14,
+      "十五": 15, "一十五": 15,
+      "十六": 16, "一十六": 16,
+      "十七": 17, "一十七": 17,
+      "十八": 18, "一十八": 18
+    },
+    "en": {
+      "zero": 0, "oh": 0,
+      "one": 1, "won": 1, "why": 1, "wan": 1,
+      "two": 2, "to": 2, "too": 2,
+      "three": 3, "tree": 3, "free": 3,
+      "four": 4, "for": 4, "fore": 4,
+      "five": 5, "fine": 5,
+      "six": 6, "sicks": 6, "sick": 6, "sex": 6,
+      "seven": 7,
+      "eight": 8, "ate": 8,
+      "nine": 9, "none": 9, "nein": 9, "no": 9, "now": 9, "night": 9, "nice": 9,
+      "ten": 10, "tin": 10, "then": 10,
+      "eleven": 11, "i love it": 11, "love it": 11,
+      "twelve": 12,
+      "thirteen": 13, "thirty": 13, "thir teen": 13, "thir team": 13,
+      "fourteen": 14, "forty": 14, "four teen": 14, "four team": 14, "for teen": 14, "for team": 14,
+      "fifteen": 15, "fifty": 15, "fif teen": 15, "fif team": 15,
+      "sixteen": 16, "sixty": 16, "six teen": 16, "six team": 16,
+      "seventeen": 17, "seventy": 17, "seven teen": 17, "seven team": 17,
+      "eighteen": 18, "eighty": 18, "eight teen": 18, "eight team": 18
+    }
+  },
+  "commands": {
+    "zh": {
+      "暂停": "pause", "暂停游戏": "pause",
+      "继续": "resume", "继续游戏": "resume",
+      "结束本轮": "finish", "结束游戏": "finish",
+      "看答案": "reveal", "告诉我": "reveal",
+      "再看一遍": "repeat", "再说一遍": "repeat", "重复题目": "repeat",
+      "提示": "hint", "给我提示": "hint"
+    },
+    "en": {
+      "pause": "pause", "pause game": "pause",
+      "resume": "resume", "continue": "resume",
+      "finish round": "finish", "finish the round": "finish", "finish session": "finish",
+      "show answer": "reveal", "show the answer": "reveal", "show me": "reveal",
+      "repeat": "repeat", "repeat question": "repeat", "repeat the question": "repeat",
+      "hint": "hint", "give me a hint": "hint", "i need a hint": "hint", "can i have a hint": "hint"
+    }
+  }
+}

@@ -183,6 +183,7 @@
   .operand { min-width: 0; width: 100%; display: grid; justify-items: center; }
   .answer-slot { position: relative; min-width: 0; width: 100%; display: grid; justify-items: center; }
   .mascot-slot, .answer-box { position: relative; isolation: isolate; height: var(--mascot-height); width: 100%; display: flex; justify-content: center; align-items: flex-end; }
+  .operand .mascot-slot { transform-origin: 50% 88%; transition: translate .26s ease-out, rotate .26s ease-out; }
   .mascot-slot .buddy { margin-block-end: 5px; filter: drop-shadow(0 3px 2px #23333a29); }
   .buddy { width: 100%; max-width: 100%; height: 100%; }
   .buddy-art { transform-origin: 50% 81%; transform-box: fill-box; animation: float-buddy 3.4s ease-in-out infinite; }
@@ -190,10 +191,11 @@
   .buddy-shadow { transform-origin: center; transform-box: fill-box; animation: breathe-shadow 3.4s ease-in-out infinite; }
   .eyes { transform-origin: center; transform-box: fill-box; animation: blink 4.3s ease infinite; }
   .face-listen, .face-happy { display: none; }
-  .game[data-voice="listening"] .face-idle, .game[data-phase="correct"] .face-idle, .game[data-phase="reveal"] .answer-box .face-idle { display: none; }
-  .game[data-voice="listening"] .face-listen, .game[data-phase="correct"] .face-happy, .game[data-phase="reveal"] .answer-box .face-happy { display: initial; }
-  .game[data-voice="listening"] .operand .buddy-art { animation: lean-in .35s ease-out both; }
-  @keyframes lean-in { to { transform: translateY(-3px) rotate(5deg); } }
+  .game[data-attentive="true"] .operand:not(.poked) .face-idle, .game[data-phase="open"] .operand.poked .face-idle, .game[data-phase="correct"] .face-idle, .game[data-phase="reveal"] .answer-box .face-idle { display: none; }
+  .game[data-attentive="true"] .operand:not(.poked) .face-listen, .game[data-phase="open"] .operand.poked .face-happy, .game[data-phase="correct"] .face-happy, .game[data-phase="reveal"] .answer-box .face-happy { display: initial; }
+  .game[data-attentive="true"] .operand .mascot-slot { translate: 0 -4px; rotate: 3.5deg; }
+  .game[data-phase="open"] .operand.poked .mascot-slot { animation: buddy-poke .42s ease-out both; }
+  @keyframes buddy-poke { 0%, 100% { transform: none; } 22% { transform: translateY(3px) scale(1.09, .88); } 55% { transform: translateY(-10px) scale(.95, 1.07) rotate(-4deg); } 80% { transform: translateY(-2px) rotate(2deg); } }
   @keyframes float-buddy { 50% { transform: translateY(-4px) rotate(2deg); } }
   @keyframes breathe-shadow { 50% { scale: .88 .84; opacity: .7; } }
   @keyframes blink { 0%, 41%, 46%, 100% { scale: 1 1; } 43%, 44% { scale: 1 .07; } }
@@ -226,10 +228,14 @@
     border: 2px dashed color-mix(in srgb, var(--scene-ink) 30%, white);
     background: radial-gradient(ellipse at 50% 85%, var(--portal-glow), transparent 76%), color-mix(in srgb, var(--scene-paper) 82%, transparent);
     box-shadow: inset 0 0 25px #fff6, 0 0 24px #fff6, 0 6px 16px var(--scene-shadow);
-    transition: filter .25s, box-shadow .25s;
+    transition: filter .25s, box-shadow .25s, scale .26s ease-out;
   }
-  .answer-portal svg { width: clamp(25px, 7vw, 53px); height: auto; opacity: .63; filter: drop-shadow(0 0 9px #fff5cb); }
-  .game[data-voice="listening"] .answer-portal { filter: brightness(1.1); box-shadow: inset 0 0 40px #fff9, 0 0 34px var(--portal-glow); }
+  .answer-portal svg { width: clamp(25px, 7vw, 53px); height: auto; opacity: .68; filter: drop-shadow(0 0 9px #fff5cb); animation: portal-star 2.9s ease-in-out infinite; }
+  .game[data-phase="open"] .answer-portal { animation: portal-breathe 3.4s ease-in-out infinite; }
+  .game[data-voice="listening"] .answer-portal { filter: brightness(1.06); box-shadow: inset 0 0 32px #fff8, 0 0 28px var(--portal-glow), 0 6px 16px var(--scene-shadow); }
+  .game[data-attentive="true"] .answer-portal { filter: brightness(1.13); scale: 1.035; box-shadow: inset 0 0 42px #fffb, 0 0 46px var(--portal-glow), 0 6px 16px var(--scene-shadow); }
+  @keyframes portal-breathe { 50% { transform: translateY(-3px); } }
+  @keyframes portal-star { 50% { transform: translateY(-3px) scale(1.08) rotate(6deg); opacity: .88; } }
   .answer-plaque { width: min(91%, 170px); background: #fff5d0; color: #67471f; box-shadow: 0 4px #ba9357, 0 9px 15px var(--scene-shadow); cursor: text; }
   .answer-submit { position: absolute; left: 100%; top: 50%; translate: -32% -50%; width: 44px; height: 44px; display: grid; place-items: center; padding: 0; border: 2px solid #fff9; border-radius: 50%; background: var(--scene-ink); color: white; box-shadow: 0 3px var(--scene-shadow); opacity: .42; transition: opacity .15s; }
   .answer-submit.ready { opacity: 1; }
@@ -274,10 +280,11 @@
   .mic-button[data-state="listening"]::after { opacity: calc(.13 + .44 * var(--voice-level, 0)); scale: calc(1 + .25 * var(--voice-level, 0)); }
   .mic-button .stop-icon, .mic-button[data-state="listening"] .mic-icon { display: none; }
   .mic-button[data-state="listening"] .stop-icon { display: block; }
-  .mic-signal { display: none; place-items: center; flex: 0 0 49px; height: 49px; border: 1px solid #fff9; border-radius: 17px; background: var(--scene-shadow); }
+  .mic-signal { display: none; place-items: center; flex: 0 0 49px; height: 49px; border: 1px solid #fff9; border-radius: 17px; background: var(--scene-shadow); transition: scale .22s ease-out, box-shadow .22s ease-out; }
   .mic-button[hidden] + .mic-signal { display: grid; }
   .mic-signal .icon { width: 25px; height: 25px; }
   .game[data-voice="listening"] .mic-signal { color: white; background: var(--voice-accent); box-shadow: 0 0 14px var(--scene-shadow); }
+  .game[data-attentive="true"] .mic-signal { scale: 1.06; box-shadow: 0 0 22px var(--voice-accent); }
   .mic-readout { min-width: 0; text-align: left; }
   .game-voice-status { margin: 0 0 2px; font-size: .73rem; font-weight: 750; }
   .mic-label { font-size: .96rem; font-weight: 850; }
@@ -414,8 +421,9 @@
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation-duration: 0s !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; transition-duration: 0s !important; }
     .celebration, .rainbow, .answer-box::before, .mic-button::before, .mic-button::after { display: none !important; }
-    .token.active { scale: 1; }
-    .reward-area button, .intro-title, .playfield, .buddy-art, .buddy-shadow, .eyes { animation: none !important; }
+    .token.active, .game[data-attentive="true"] .answer-portal, .game[data-attentive="true"] .mic-signal { scale: 1; }
+    .game[data-attentive="true"] .operand .mascot-slot { translate: none; rotate: none; }
+    .reward-area button, .intro-title, .playfield, .buddy-art, .buddy-shadow, .eyes, .answer-portal, .answer-portal svg { animation: none !important; }
   }
 </style>
 <link rel="stylesheet" href="./resources/scenes/scene.css">
@@ -816,31 +824,20 @@ class Deck {
 
 const mandarinNumbers = ["零", "一", "二", "三", "四", "五", "六", "七", "八", "九", "十", "十一", "十二", "十三", "十四", "十五", "十六", "十七", "十八"];
 const englishNumbers = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve", "thirteen", "fourteen", "fifteen", "sixteen", "seventeen", "eighteen"];
+const speechMap = await fetch("./resources/audio/transcripts.json", {cache: "no-store"})
+  .then(response => (response.ok ? response.json() : null))
+  .catch(() => null);
 const transcripts = {
-  zh: new Map([
-    ...mandarinNumbers.map((word, index) => [word, index]),
-    ["〇", 0], ["幺", 1], ["两", 2], ["兩", 2],
-    ["玖", 9], ["久", 9], ["酒", 9], ["一十", 10],
-    ...mandarinNumbers.slice(11).map((word, index) => ["一" + word, index + 11]),
-  ]),
-  en: new Map([
-    ...englishNumbers.map((word, index) => [word, index]),
-    ["oh", 0], ["won", 1], ["to", 2], ["too", 2], ["tree", 3], ["for", 4], ["fore", 4], ["ate", 8],
-  ]),
+  zh: new Map([...mandarinNumbers.map((word, index) => [word, index]), ...Object.entries(speechMap?.numbers?.zh ?? {})]),
+  en: new Map([...englishNumbers.map((word, index) => [word, index]), ...Object.entries(speechMap?.numbers?.en ?? {})]),
+};
+const canonicalNumbers = {
+  zh: new Map([...mandarinNumbers.map((word, index) => [word, index]), ["〇", 0], ["幺", 1], ["两", 2], ["兩", 2]]),
+  en: new Map(englishNumbers.map((word, index) => [word, index])),
 };
 const voiceCommands = {
-  zh: new Map([
-    ["暂停", "pause"], ["暂停游戏", "pause"], ["继续", "resume"], ["继续游戏", "resume"],
-    ["结束本轮", "finish"], ["结束游戏", "finish"], ["看答案", "reveal"], ["告诉我", "reveal"],
-    ["再看一遍", "repeat"], ["再说一遍", "repeat"], ["重复题目", "repeat"], ["提示", "hint"], ["给我提示", "hint"],
-  ]),
-  en: new Map([
-    ["pause", "pause"], ["pause game", "pause"], ["resume", "resume"], ["continue", "resume"],
-    ["finish round", "finish"], ["finish the round", "finish"], ["finish session", "finish"],
-    ["show answer", "reveal"], ["show the answer", "reveal"], ["show me", "reveal"],
-    ["repeat", "repeat"], ["repeat question", "repeat"], ["repeat the question", "repeat"],
-    ["hint", "hint"], ["give me a hint", "hint"], ["i need a hint", "hint"], ["can i have a hint", "hint"],
-  ]),
+  zh: new Map(Object.entries(speechMap?.commands?.zh ?? {})),
+  en: new Map(Object.entries(speechMap?.commands?.en ?? {})),
 };
 
 function normalizeSpeech(transcript) {
@@ -856,10 +853,16 @@ function parseVoiceCommand(transcript, language) {
 function parseAnswer(transcript, language) {
   const phrase = normalizeSpeech(transcript);
   const answer = language === "zh"
-    ? phrase.replace(/\s+/gu, "").replace(/^(?:答案是|等於|等于|是)/u, "")
-    : phrase.replace(/^(?:the answer is|it is|it['’]s|equals)\s+/u, "");
+    ? phrase.replace(/\s+/gu, "").replace(/^[呃嗯哦啊噢]+/u, "").replace(/^(?:答案是|等於|等于|是)/u, "")
+    : phrase.replace(/^(?:(?:um+|uh+|er+|ah+)\s+)+/u, "").replace(/^(?:the answer is|it is|it['’]s|equals)\s+/u, "");
   if (language === "en" && /^(?:[0-9]|1[0-8])$/u.test(answer)) return Number(answer);
-  return transcripts[language].get(answer) ?? null;
+  const direct = transcripts[language].get(answer);
+  if (direct !== undefined) return direct;
+  // Accept 2–3× repetitions of a canonical number (e.g. "五五", "five five") without matching "爸爸".
+  const repeat = language === "zh"
+    ? answer.match(/^(.+?)\1{1,2}$/u)
+    : answer.match(/^(\S+)(?:\s+\1){1,2}$/u);
+  return repeat ? (canonicalNumbers[language].get(repeat[1]) ?? null) : null;
 }
 
 const audio = new GameAudio(settings);
@@ -929,7 +932,7 @@ let voice = null;
 let wakeLock = null;
 const minimumSpeechSeconds = .035;
 const speechLeadInSeconds = .3;
-const speechEndSilenceSeconds = {zh: .25, en: .34};
+const speechEndSilenceSeconds = {zh: .28, en: .34};
 const pausedCommandSilenceSeconds = .42;
 
 function switchScreen(next) {
@@ -1088,6 +1091,7 @@ function newQuestion() {
   $("game").style.setProperty("--speed", question.pace.scale);
   $("left-buddy").innerHTML = buddy(pair.a);
   $("right-buddy").innerHTML = buddy(pair.b);
+  for (const operand of $("equation").querySelectorAll(".operand.poked")) operand.classList.remove("poked");
   setText("left-number", String(pair.a));
   setText("right-number", String(pair.b));
   $("left-tokens").innerHTML = tokens(pair.a);
@@ -1136,12 +1140,17 @@ portal.className = "answer-portal";
 portal.innerHTML = '<svg viewBox="0 0 30 30" aria-hidden="true"><use href="#i-star"/></svg>';
 
 function renderAnswer() {
-  $("game").dataset.phase = game.phase;
+  if ($("game").dataset.phase !== game.phase) $("game").dataset.phase = game.phase;
+  if (game.phase !== "open") {
+    for (const operand of $("equation").querySelectorAll(".operand.poked")) operand.classList.remove("poked");
+  }
   const box = $("answer");
   box.classList.toggle("ghost", game.phase === "wrong");
-  box.replaceChildren();
-  if (game.result === null) box.append(portal);
-  else box.innerHTML = [...String(game.result)].map(digit => buddy(Number(digit), "result-digit")).join("");
+  if (game.result === null) {
+    if (box.firstElementChild !== portal || box.childElementCount !== 1) box.replaceChildren(portal);
+  } else {
+    box.innerHTML = [...String(game.result)].map(digit => buddy(Number(digit), "result-digit")).join("");
+  }
   setText("answer-value", game.result ?? (game.typed || "?"));
   $("answer-submit").classList.toggle("ready", game.phase === "open" && Boolean(game.typed));
   renderEquationText();
@@ -1239,7 +1248,10 @@ function addBalloons(count) {
     button.style.setProperty("--balloon", balloonColours[index % balloonColours.length]);
     button.innerHTML = '<svg aria-hidden="true"><use href="#i-balloon"/></svg>';
     button.addEventListener("click", () => {
-      audio.cue("balloon");
+      if (!voice) {
+        delayHandsFreeForCue("balloon");
+        audio.cue("balloon");
+      }
       const next = button.nextElementSibling || button.previousElementSibling || $("question");
       button.remove();
       next.focus({preventScroll: true});
@@ -1363,9 +1375,8 @@ function submit(number, attempt = null) {
   const {milestones, unlocked} = addStars(earned);
   const scale = question.pace.scale;
   renderScore();
-  const praise = localText(`Awesome! ${question.a} + ${question.b} = ${number}. +${earned} ${earned === 1 ? "star" : "stars"}!`, `太棒了！获得 ${earned} 颗星星！`);
-  const stickerPraise = unlocked ? " " + localText("New sticker!", "新贴纸！") : "";
-  showFeedback(praise + stickerPraise, "good");
+  const headline = unlocked ? localText("New sticker! ", "新贴纸！") : localText("Awesome! ", "太棒了！");
+  showFeedback(`${headline}${question.a} + ${question.b} = ${number}`, "good");
   if (reducedMotion.matches) {
     game.displayedStars = game.stars;
     renderScore();
@@ -1509,6 +1520,13 @@ function showMeter(meter, visible) {
   if (!visible) setMeterLevel(meter, 0);
 }
 
+function renderVoiceAttention(attempt) {
+  const attentive = Boolean(attempt && game?.phase === "open"
+    && (attempt.automatic ? hasVoiceWork(attempt) : attempt.phase === "listening"));
+  const next = String(attentive);
+  if ($("game").dataset.attentive !== next) $("game").dataset.attentive = next;
+}
+
 function renderVoice() {
   const test = screen === "setup" && voice?.owner === $("setup") ? voice : null;
   showMeter(setupMeter, test?.phase === "listening");
@@ -1535,8 +1553,9 @@ function renderVoice() {
     setText("pause-voice-status", message);
   }
   const mic = $("mic");
-  $("game").dataset.voice = phase;
-  mic.dataset.state = phase;
+  if ($("game").dataset.voice !== phase) $("game").dataset.voice = phase;
+  renderVoiceAttention(run);
+  if (mic.dataset.state !== phase) mic.dataset.state = phase;
   const canStart = game.phase === "open" && !game.deadline && !modal && testAvailable;
   const hideMic = (!testAvailable && !run) || (settings.handsFree && !micProblem);
   if (hideMic && !modal && document.activeElement === mic) $("question").focus({preventScroll: true});
@@ -1623,6 +1642,7 @@ function refreshVoice({showLoading = true} = {}) {
 }
 
 function syncDucking() {
+  // Keep speaker playback quiet before capture begins and while waiting for the first syllable.
   audio.duck(Boolean(voice && ["preparing", "listening"].includes(voice.phase)));
 }
 
@@ -1808,6 +1828,24 @@ function showTestResult(language, number, transcript) {
   $("test-transcript").hidden = false;
 }
 
+function logVoiceFailure(attempt, transcript, parsed, reason) {
+  const context = attempt.owner === $("setup")
+    ? "test"
+    : modal
+      ? "pause"
+      : game?.question
+        ? `q=${game.question.a}+${game.question.b}=${game.question.sum}`
+        : "";
+  const entry = {language: attempt.language, context, reason, transcript, parsed};
+  console.warn("[ASR]", entry);
+  fetch("/asr/log", {
+    method: "POST",
+    headers: {"Content-Type": "application/json"},
+    body: JSON.stringify(entry),
+    keepalive: true,
+  }).catch(() => {});
+}
+
 function finishVoice(attempt, transcript = "") {
   tick();
   if (!isVoiceCurrent(attempt)) return;
@@ -1815,9 +1853,20 @@ function finishVoice(attempt, transcript = "") {
   if (!attempt.automatic) cancelVoice();
   if (attempt.automatic) {
     game.micRetryAt = performance.now() + (transcript === null ? 750 : 180);
-    if (handleVoiceCommand(attempt, transcript) || modal) return;
+    if (handleVoiceCommand(attempt, transcript)) return;
+    if (modal) {
+      logVoiceFailure(attempt, transcript, null, transcript === null ? "error" : transcript.trim() ? "unrecognized" : "empty");
+      return;
+    }
   }
   const number = parseAnswer(transcript, attempt.language);
+  if (transcript === null) {
+    logVoiceFailure(attempt, null, null, "error");
+  } else if (number === null) {
+    logVoiceFailure(attempt, transcript, null, transcript.trim() ? "unrecognized" : "empty");
+  } else if (!wasTest && game?.question && number !== game.question.sum) {
+    logVoiceFailure(attempt, transcript, number, "mismatch");
+  }
   if (wasTest) {
     showTestResult(attempt.language, number, transcript);
   } else if (number !== null) {
@@ -1837,8 +1886,11 @@ function handleVoiceCommand(attempt, transcript) {
     return true;
   }
   if (modal) {
-    if (command === "resume") closeDialog();
-    return true;
+    if (command === "resume") {
+      closeDialog();
+      return true;
+    }
+    return false;
   }
   if (command === "reveal") {
     reveal();
@@ -1892,6 +1944,7 @@ function beginVoice(owner, {automatic = false} = {}) {
   }, 15000);
   if (!automatic) stopCounting();
   audio.cutEffects();
+  const duckStartedAt = performance.now();
   syncDucking();
   renderVoice();
   const contextReady = unlockAudio();
@@ -1913,8 +1966,11 @@ function beginVoice(owner, {automatic = false} = {}) {
     if (!tracks.some(track => track.readyState === "live")) throw new Error("Microphone disconnected");
     if (automatic) for (const track of tracks) track.enabled = true;
     micProblem = null;
-    audio.cue("micStart");
-    attempt.prepare = setTimeout(() => startCapture(attempt), 185);
+    if (!automatic) audio.cue("micStart");
+    // Leave speaker and room decay headroom after music fade-out (120 ms) or micStart (180 ms) before capture begins.
+    const musicHeadroom = Math.max(0, 210 - (performance.now() - duckStartedAt));
+    const cueHeadroom = !automatic && audio.cueDuration("micStart") ? audio.cueDuration("micStart") + 80 : 0;
+    attempt.prepare = setTimeout(() => startCapture(attempt), Math.max(musicHeadroom, cueHeadroom));
   }).catch(error => {
     if (!isVoiceCurrent(attempt)) return;
     if (automatic) releaseRoundMicrophone();
@@ -1989,8 +2045,10 @@ function receiveAudio(attempt, chunk) {
   const level = clamp((20 * Math.log10(rms) + 58) / 44, 0, 1);
   attempt.meterLevel += (level - attempt.meterLevel) * (level > attempt.meterLevel ? .65 : .19);
   setMeterLevel(attempt.meter, Math.round(attempt.meterLevel * meterSegments));
-  const threshold = clamp(attempt.ambient * 3, .0018, .027);
+  const threshold = clamp(attempt.ambient * 3, .003, .027);
+  const minSpeechFrames = attempt.rate * minimumSpeechSeconds;
   if (rms >= threshold) {
+    const wasSpeech = attempt.voicedFrames >= minSpeechFrames;
     if (!attempt.voicedFrames) {
       if (attempt.automatic) {
         stopCounting();
@@ -2010,6 +2068,9 @@ function receiveAudio(attempt, chunk) {
       attempt.chunks = [];
       attempt.bufferedFrames = 0;
       attempt.decoder?.append([part]);
+    }
+    if (attempt.automatic && !modal && !wasSpeech && attempt.voicedFrames >= minSpeechFrames) {
+      renderVoiceAttention(attempt);
     }
   } else if (!attempt.voicedFrames) {
     attempt.ambient = .86 * attempt.ambient + .14 * rms;
@@ -2070,6 +2131,7 @@ function stopRecording(attempt) {
   attempt.voicedFrames = 0;
   // Cap the backlog while keeping the earliest clips for the current question.
   if (keepDecoder) attempt.pendingDecoders.push(decoder);
+  if (!modal) renderVoiceAttention(attempt);
   if (!modal && game.deadline && game.phase === "open" && !hasVoiceWork(attempt)) reveal();
   else {
     recognizeNextVoiceClip(attempt);
@@ -2090,7 +2152,10 @@ async function recognizeVoiceClip(attempt, decoder) {
   attempt.activeDecoder = null;
   if (transcript === null) refreshVoice({showLoading: false});
   finishVoice(attempt, transcript);
-  if (attempt.automatic) recognizeNextVoiceClip(attempt);
+  if (attempt.automatic) {
+    recognizeNextVoiceClip(attempt);
+    if (!modal && isVoiceCurrent(attempt)) renderVoiceAttention(attempt);
+  }
 }
 
 function pressMic(owner) {
@@ -2214,7 +2279,20 @@ $("question").addEventListener("keydown", event => {
 });
 
 $("question").addEventListener("click", event => {
-  if (event.target.closest(".operand") && game?.phase === "open") audio.cue("poke");
+  const operand = event.target.closest(".operand");
+  if (!operand || game?.phase !== "open") return;
+  if (!reducedMotion.matches) {
+    operand.classList.remove("poked");
+    void operand.offsetWidth;
+    operand.classList.add("poked");
+  }
+  if (!voice) {
+    delayHandsFreeForCue("poke");
+    audio.cue("poke");
+  }
+});
+$("question").addEventListener("animationend", event => {
+  if (event.animationName === "buddy-poke") event.target.closest(".operand")?.classList.remove("poked");
 });
 $("play").addEventListener("click", startSession);
 $("again").addEventListener("click", startSession);

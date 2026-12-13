@@ -27,7 +27,9 @@ body.round-ending .sky::after { opacity: 1; }
   transition: opacity .35s ease-out;
 }
 
-body:has(.game[data-voice="listening"]:not([hidden])) .scene-listening-light { opacity: .82; }
+body:has(.game[data-voice="listening"]:not([hidden])) .scene-listening-light { opacity: .55; }
+body:has(.game[data-phase="correct"]:not([hidden])) .scene-listening-light { opacity: .88; }
+body:has(.game[data-attentive="true"]:not([hidden])) .scene-listening-light { opacity: .92; }
 
 .scene-backdrop, .scene-foreground {
   position: absolute;

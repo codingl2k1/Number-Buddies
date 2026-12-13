@@ -55,7 +55,10 @@ export class GameAudio {
   duck(active) {
     if (this.ducked === active) return;
     this.ducked = active;
-    this.update(active ? .15 : .4);
+    this.update(active ? .12 : .24);
+    if (!active && this.playback?.paused && this.context?.state === "running") {
+      this.queueMusic(this.playback);
+    }
   }
 
   capture(active) {
@@ -136,7 +139,7 @@ export class GameAudio {
     this.ramp(gain.gain, 1, fadeIn);
     const {bpm, introBeats = 0} = this.track;
     const nextBeat = this.context.currentTime + .04 + introBeats * 60 / bpm;
-    const playback = {track: this.track, gain, beat: 0, nextBeat};
+    const playback = {track: this.track, gain, beat: 0, nextBeat, paused: false};
     playback.timer = setInterval(() => this.queueMusic(playback), 90);
     this.playback = playback;
     this.queueMusic(playback);
@@ -144,9 +147,21 @@ export class GameAudio {
 
   queueMusic(playback) {
     if (this.context.state !== "running") return;
+    if (this.ducked) {
+      playback.paused = true;
+      return;
+    }
     const {track, gain} = playback;
     const now = this.context.currentTime;
     const beatSeconds = 60 / track.bpm;
+    if (playback.paused) {
+      playback.paused = false;
+      if (now >= playback.nextBeat - .04) {
+        // Resume cleanly on the next 4-beat bar boundary so music enters on a downbeat.
+        playback.beat = Math.ceil(playback.beat / 4) * 4;
+        playback.nextBeat = now + .03;
+      }
+    }
     if (playback.nextBeat < now - .15) playback.nextBeat = now + .015;
     while (playback.nextBeat < now + .18) {
       const notes = track.beats[playback.beat % track.beats.length];
