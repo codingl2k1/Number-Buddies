@@ -715,6 +715,7 @@ import {
   StreamingUtterance,
   classifyOverlapResult,
   computeLeadInPadFrames,
+  shouldSuppressQuietEmpty,
   voiceThresholds,
 } from "./resources/audio/recognition.js";
 import {loadSpeechParser} from "./resources/audio/transcripts.js";
@@ -2757,6 +2758,18 @@ function finishVoice(attempt, transcript = "", decoder = null) {
     }
   }
 
+  if (shouldSuppressQuietEmpty({
+    automatic: attempt.automatic,
+    wasTest,
+    modal: Boolean(modal),
+    transcript,
+    peakRms: decoder?.peakRms ?? 0,
+  })) {
+    logVoiceFailure(attempt, transcript, null, "quiet-empty");
+    if (game.deadline && !(attempt.automatic && hasVoiceWork(attempt))) reveal();
+    return;
+  }
+
   if (transcript === null) {
     logVoiceFailure(attempt, null, null, "error");
   } else if (number === null) {
@@ -2969,8 +2982,8 @@ function receiveAudio(attempt, chunk) {
   if (rms >= threshold) {
     const wasSpeech = attempt.voicedFrames >= minSpeechFrames;
     if (!attempt.voicedFrames) {
-      // During active BGM/TTS broadcast, require two consecutive blocks (~42 ms) so single BGM plucks never trigger ASR.
-      if (broadcastAudio && ++attempt.overlapHotBlocks < 2) {
+      // In hands-free mode, require two consecutive blocks (~42 ms) above onset so single-block clicks/BGM plucks never open a stream.
+      if (attempt.automatic && ++attempt.overlapHotBlocks < 2) {
         attempt.overlapHotFrames += part.length;
         attempt.overlapHotPeakRms = Math.max(attempt.overlapHotPeakRms, rms);
         attempt.chunks.push(part);

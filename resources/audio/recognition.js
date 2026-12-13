@@ -5,6 +5,7 @@ const filterCutoff = .95;
 export const OVERLAP_LEAD_IN_SECONDS = {zh: .04, en: .06};
 export const TARGET_PRE_SPEECH_SECONDS = .24;
 export const STRONG_OVERLAP_RMS = .09;
+export const QUIET_EMPTY_RMS = .02;
 
 function clamp(value, min, max) {
   return Math.min(max, Math.max(min, value));
@@ -19,9 +20,19 @@ export function voiceThresholds({ambient = .001, broadcastAudio = false, musicLe
     };
   }
   return {
-    onset: clamp(ambient * 3, .003, .027),
-    hold: clamp(ambient * 2, .0025, .02),
+    onset: clamp(ambient * 3, .0065, .027),
+    hold: clamp(ambient * 2, .0035, .02),
   };
+}
+
+export function shouldSuppressQuietEmpty({
+  automatic = false,
+  wasTest = false,
+  modal = false,
+  transcript = "",
+  peakRms = 0,
+} = {}) {
+  return Boolean(automatic && !wasTest && !modal && transcript === "" && peakRms < QUIET_EMPTY_RMS);
 }
 
 export function computeLeadInPadFrames({

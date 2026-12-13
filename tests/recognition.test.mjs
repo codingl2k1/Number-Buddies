@@ -2,10 +2,12 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   OVERLAP_LEAD_IN_SECONDS,
+  QUIET_EMPTY_RMS,
   STRONG_OVERLAP_RMS,
   TARGET_PRE_SPEECH_SECONDS,
   classifyOverlapResult,
   computeLeadInPadFrames,
+  shouldSuppressQuietEmpty,
   voiceThresholds,
 } from "../resources/audio/recognition.js";
 
@@ -20,8 +22,32 @@ test("voiceThresholds separates broadcast overlap and quiet post-broadcast thres
 
   // After broadcast finishes, BGM is ducked so quiet listening thresholds apply regardless of musicLevel.
   const postBroadcast = voiceThresholds({ambient: .001, broadcastAudio: false, musicLevel: .18});
-  assert.equal(postBroadcast.onset, .003);
-  assert.equal(postBroadcast.hold, .0025);
+  assert.equal(postBroadcast.onset, .0065);
+  assert.equal(postBroadcast.hold, .0035);
+  assert.ok(postBroadcast.hold < postBroadcast.onset);
+});
+
+test("shouldSuppressQuietEmpty ignores faint hands-free empty clips but surfaces loud or manual ones", () => {
+  assert.equal(
+    shouldSuppressQuietEmpty({automatic: true, wasTest: false, modal: false, transcript: "", peakRms: .008}),
+    true,
+  );
+  assert.equal(
+    shouldSuppressQuietEmpty({automatic: true, wasTest: false, modal: false, transcript: "", peakRms: QUIET_EMPTY_RMS}),
+    false,
+  );
+  assert.equal(
+    shouldSuppressQuietEmpty({automatic: true, wasTest: false, modal: false, transcript: "hello", peakRms: .008}),
+    false,
+  );
+  assert.equal(
+    shouldSuppressQuietEmpty({automatic: false, wasTest: false, modal: false, transcript: "", peakRms: .008}),
+    false,
+  );
+  assert.equal(
+    shouldSuppressQuietEmpty({automatic: true, wasTest: true, modal: false, transcript: "", peakRms: .008}),
+    false,
+  );
 });
 
 test("computeLeadInPadFrames pads short overlap or early-start buffers without exceeding maxFrames", () => {

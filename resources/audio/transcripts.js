@@ -39,7 +39,11 @@ export function normalizeSpeech(transcript) {
 }
 
 function compactSpeech(transcript, joinWords) {
-  return normalizeSpeech(transcript).replace(/\s+/gu, joinWords ? "" : " ");
+  const separator = joinWords ? "" : " ";
+  return normalizeSpeech(transcript)
+    .replace(/[.!?,;:。！？、，；…]+/gu, separator)
+    .replace(/\s+/gu, separator)
+    .trim();
 }
 
 function buildFillerPattern(fillers, joinWords) {

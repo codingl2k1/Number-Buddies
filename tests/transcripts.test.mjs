@@ -71,19 +71,37 @@ test("Mandarin ambiguous homophones match only when expected", () => {
   assert.equal(speech.parseAnswer("爸", "zh", {expected: 10}), null);
   assert.equal(speech.parseAnswer("吧", "zh", {expected: 8}), 8);
   assert.equal(speech.parseAnswer("吧", "zh", {expected: 3}), null);
+  assert.equal(speech.parseAnswer("妈", "zh", {expected: 8}), 8);
+  assert.equal(speech.parseAnswer("妈", "zh", {expected: 3}), null);
   assert.equal(speech.parseAnswer("我", "zh", {expected: 5}), 5);
   assert.equal(speech.parseAnswer("我", "zh", {expected: 1}), null);
+  assert.equal(speech.parseAnswer("五，五。", "zh"), 5);
+  assert.equal(speech.parseAnswer("嗯，答案是七。", "zh"), 7);
 });
 
 test("English direct, digits, filler/prefix, and repetition matching", () => {
   assert.equal(speech.parseAnswer("seven", "en"), 7);
-  assert.equal(speech.parseAnswer("ummm it’s 12!", "en"), 12);
+  assert.equal(speech.parseAnswer("The nine.", "en"), 9);
+  assert.equal(speech.parseAnswer("ummm, it’s 12!", "en"), 12);
   assert.equal(speech.parseAnswer("the answer is   thir   teen", "en"), 13);
   assert.equal(speech.parseAnswer("19", "en"), null);
   assert.equal(speech.parseAnswer("five five", "en"), 5);
+  assert.equal(speech.parseAnswer("Two, two.", "en"), 2);
   assert.equal(speech.parseAnswer("five five five", "en"), 5);
   assert.equal(speech.parseAnswer("five five five five", "en"), null);
   assert.equal(speech.parseAnswer("tree tree", "en"), null);
+});
+
+test("English ambiguous conversational homophones match only when expected", () => {
+  assert.equal(speech.parseAnswer("Oh,", "en", {expected: 0}), 0);
+  assert.equal(speech.parseAnswer("Oh,", "en", {expected: 2}), null);
+  assert.equal(speech.parseAnswer("No!", "en", {expected: 9}), 9);
+  assert.equal(speech.parseAnswer("No!", "en", {expected: 4}), null);
+  assert.equal(speech.parseAnswer("Nice!", "en", {expected: 9}), 9);
+  assert.equal(speech.parseAnswer("Nice!", "en", {expected: 4}), null);
+  assert.equal(speech.parseAnswer("There are", "en", {expected: 0}), null);
+  assert.equal(speech.parseAnswer("Well,", "en", {expected: 1}), null);
+  assert.equal(speech.parseAnswer("Turn!", "en", {expected: 10}), null);
 });
 
 test("voice commands and numberWord work across languages", () => {

@@ -135,7 +135,11 @@ class StreamingModel:
     right_seconds: float
     min_tail_seconds: float
     hotwords: tuple[str, ...]
+    command_hotwords: tuple[str, ...] = ()
     hotwords_score: float = 2.2
+    max_hotword_boost: float = 4.4
+    command_hotword_score: float = 1.8
+    command_hotword_boost: float = 4.4
     max_active_paths: int = 6
 
 
@@ -153,6 +157,8 @@ MODELS = {
         (
             "零", "一", "二", "两", "三", "四", "五", "六", "七", "八", "九", "十",
             "十一", "十二", "十三", "十四", "十五", "十六", "十七", "十八",
+        ),
+        command_hotwords=(
             "暂停", "继续", "提示", "看答案", "再看一遍", "再说一遍", "结束本轮", "告诉我",
         ),
     ),
@@ -169,9 +175,14 @@ MODELS = {
         (
             "zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine",
             "ten", "eleven", "twelve", "thirteen", "fourteen", "fifteen", "sixteen", "seventeen", "eighteen",
+        ),
+        command_hotwords=(
             "pause", "resume", "continue", "hint", "give me a hint", "repeat", "show answer", "finish round",
         ),
-        hotwords_score=3.0,
+        hotwords_score=1.5,
+        max_hotword_boost=4.2,
+        command_hotword_score=1.2,
+        command_hotword_boost=3.2,
     ),
 }
 
@@ -367,22 +378,37 @@ def encode_speech_wav(samples, sample_rate):
     return buffer.getvalue()
 
 
-def tokenize_hotword(phrase, vocab):
-    """Segment a phrase into SentencePiece tokens present in tokens.txt."""
+def tokenize_hotword_variants(phrase, vocab, limit=4):
+    """Return shortest SentencePiece tokenizations present in tokens.txt."""
     text = "".join("▁" + word for word in phrase.split())
     length = len(text)
-    best = [None] * (length + 1)
-    best[0] = []
+    best_len = [None] * (length + 1)
+    best_paths = [[] for _ in range(length + 1)]
+    best_len[0] = 0
+    best_paths[0] = [[]]
     for start in range(length):
-        if best[start] is None:
+        if best_len[start] is None:
             continue
         for end in range(start + 1, min(length, start + 16) + 1):
             piece = text[start:end]
-            if piece in vocab:
-                candidate = best[start] + [piece]
-                if best[end] is None or len(candidate) < len(best[end]):
-                    best[end] = candidate
-    return None if best[length] is None else " ".join(best[length])
+            if piece not in vocab:
+                continue
+            candidate_len = best_len[start] + 1
+            if best_len[end] is None or candidate_len < best_len[end]:
+                best_len[end] = candidate_len
+                best_paths[end] = [path + [piece] for path in best_paths[start][:limit]]
+            elif candidate_len == best_len[end] and len(best_paths[end]) < limit:
+                for path in best_paths[start]:
+                    if len(best_paths[end]) >= limit:
+                        break
+                    best_paths[end].append(path + [piece])
+    return [" ".join(path) for path in best_paths[length]]
+
+
+def tokenize_hotword(phrase, vocab):
+    """Segment a phrase into SentencePiece tokens present in tokens.txt."""
+    variants = tokenize_hotword_variants(phrase, vocab, limit=1)
+    return variants[0] if variants else None
 
 
 def tokenize_hotword_bpe(phrase, tok_id):
@@ -405,7 +431,7 @@ def tokenize_hotword_bpe(phrase, tok_id):
     return " ".join(symbols)
 
 
-def hotwords_file(directory, tokens_name, phrases):
+def hotwords_file(directory, tokens_name, model):
     tok_id = {}
     for line in (directory / tokens_name).read_text(encoding="utf-8").splitlines():
         if line.strip():
@@ -414,20 +440,31 @@ def hotwords_file(directory, tokens_name, phrases):
     vocab = set(tok_id)
     lines = []
     seen = set()
-    for phrase in phrases:
-        variants = [phrase]
-        # English Kroko Zipformer capitalizes utterance-initial tokens (e.g. "▁N ine", "▁F ive").
-        is_ascii_lower = phrase[0].isascii() and phrase[0].islower()
-        if is_ascii_lower:
-            variants.insert(0, phrase[0].upper() + phrase[1:])
-        for variant in variants:
-            candidates = [tokenize_hotword(variant, vocab)]
+    groups = (
+        (model.hotwords, model.hotwords_score, model.max_hotword_boost),
+        (model.command_hotwords, model.command_hotword_score, model.command_hotword_boost),
+    )
+    for phrases, max_token_score, max_phrase_boost in groups:
+        for phrase in phrases:
+            variants = [phrase]
+            # English Kroko Zipformer capitalizes utterance-initial tokens (e.g. "▁N ine", "▁F ive").
+            is_ascii_lower = phrase[0].isascii() and phrase[0].islower()
             if is_ascii_lower:
-                candidates.append(tokenize_hotword_bpe(variant, tok_id))
-            for tokenized in candidates:
-                if tokenized and tokenized not in seen:
+                variants.insert(0, phrase[0].upper() + phrase[1:])
+            for variant in variants:
+                candidates = tokenize_hotword_variants(variant, vocab)
+                if is_ascii_lower:
+                    bpe = tokenize_hotword_bpe(variant, tok_id)
+                    if bpe:
+                        candidates.append(bpe)
+                for tokenized in candidates:
+                    if not tokenized or tokenized in seen:
+                        continue
                     seen.add(tokenized)
-                    lines.append(tokenized)
+                    token_count = len(tokenized.split())
+                    # Scale per-token boost by sequence length so multi-token phrases don't dominate beam search.
+                    per_token = min(max_token_score, max_phrase_boost / max(1, token_count))
+                    lines.append(f"{tokenized} :{per_token:.2f}")
     content = "\n".join(lines) + "\n"
     path = directory / "hotwords.txt"
     if not path.is_file() or path.read_text(encoding="utf-8") != content:
@@ -615,7 +652,7 @@ class Voice:
             model = MODELS[language]
             directory = model_directory(model)
             encoder, decoder, joiner, tokens = model.files
-            hotwords = hotwords_file(directory, tokens, model.hotwords)
+            hotwords = hotwords_file(directory, tokens, model)
             recognizer = sherpa_onnx.OnlineRecognizer.from_transducer(
                 encoder=str(directory / encoder),
                 decoder=str(directory / decoder),
