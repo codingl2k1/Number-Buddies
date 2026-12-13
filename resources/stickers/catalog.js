@@ -505,6 +505,8 @@ export function normalizeRewards(saved) {
     bestStreak: Number.isSafeInteger(rawStats.bestStreak) && rawStats.bestStreak >= 0 ? rawStats.bestStreak : 0,
     roundsCompleted: Number.isSafeInteger(rawStats.roundsCompleted) && rawStats.roundsCompleted >= 0 ? rawStats.roundsCompleted : 0,
     lagoonSolved: Number.isSafeInteger(rawStats.lagoonSolved) && rawStats.lagoonSolved >= 0 ? rawStats.lagoonSolved : 0,
+    quickSolved: Number.isSafeInteger(rawStats.quickSolved) && rawStats.quickSolved >= 0 ? rawStats.quickSolved : 0,
+    lightningSolved: Number.isSafeInteger(rawStats.lightningSolved) && rawStats.lightningSolved >= 0 ? rawStats.lightningSolved : 0,
   };
   const rewards = {version: 2, stars, unlocked: validUnlocked, placed, legacyUnlocked, stats};
   evaluateStickers(rewards);

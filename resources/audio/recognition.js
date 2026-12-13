@@ -2,6 +2,75 @@ const targetRate = 16000;
 const filterZeroCrossings = 6;
 const filterCutoff = .95;
 
+export const OVERLAP_LEAD_IN_SECONDS = {zh: .04, en: .06};
+export const TARGET_PRE_SPEECH_SECONDS = .24;
+export const STRONG_OVERLAP_RMS = .09;
+
+function clamp(value, min, max) {
+  return Math.min(max, Math.max(min, value));
+}
+
+export function voiceThresholds({ambient = .001, broadcastAudio = false, musicLevel = 0} = {}) {
+  if (broadcastAudio) {
+    const broadcastFloor = musicLevel > 0 ? clamp(.032 + musicLevel * .05, .032, .065) : .024;
+    return {
+      onset: clamp(ambient * 3, broadcastFloor, .065),
+      hold: clamp(ambient * 1.8, broadcastFloor * .45, .028),
+    };
+  }
+  return {
+    onset: clamp(ambient * 3, .003, .027),
+    hold: clamp(ambient * 2, .0025, .02),
+  };
+}
+
+export function computeLeadInPadFrames({
+  bufferedFrames = 0,
+  voicedFrames = 0,
+  rate = 48000,
+  maxFrames = rate * 5,
+  targetPreSpeechSeconds = TARGET_PRE_SPEECH_SECONDS,
+} = {}) {
+  const preSpeechFrames = Math.max(0, bufferedFrames - voicedFrames);
+  const targetFrames = Math.round(rate * targetPreSpeechSeconds);
+  if (preSpeechFrames >= targetFrames) return 0;
+  const headroom = Math.max(0, maxFrames - bufferedFrames);
+  return Math.min(targetFrames - preSpeechFrames, headroom);
+}
+
+export function classifyOverlapResult({
+  transcript = "",
+  number = null,
+  question = null,
+  endedDuringBroadcast = false,
+  endedAt = 0,
+  startedAt = 0,
+  broadcastStartedAt = 0,
+  lastBroadcastEndedAt = 0,
+  peakRms = 0,
+} = {}) {
+  if (!question) return null;
+  const strongSpeech = peakRms >= STRONG_OVERLAP_RMS;
+  if (number === null) {
+    if (strongSpeech) return null;
+    if (transcript === null) return "overlap-error";
+    return transcript.trim() ? "overlap-unrecognized" : "overlap-empty";
+  }
+  const isSpokenOperand = number === question.a || number === question.b;
+  if (!isSpokenOperand) return null;
+  const endedNearBroadcast = Boolean(
+    endedDuringBroadcast || (lastBroadcastEndedAt && endedAt - lastBroadcastEndedAt < 180),
+  );
+  if (number !== question.answer && endedNearBroadcast) {
+    return "overlap-operand";
+  }
+  const nearBroadcastStart = Boolean(broadcastStartedAt && startedAt - broadcastStartedAt < 320);
+  if (number === question.answer && endedDuringBroadcast && nearBroadcastStart && !strongSpeech) {
+    return "overlap-early";
+  }
+  return null;
+}
+
 function gcd(a, b) {
   while (b) [a, b] = [b, a % b];
   return a;
@@ -116,11 +185,13 @@ class StreamResampler {
 }
 
 export class StreamingUtterance {
-  constructor(language, rate, {onPartial = null} = {}) {
+  constructor(language, rate, {onPartial = null, overlap = false} = {}) {
     const inputRate = Math.round(rate);
     const url = new URL("/asr/stream", location.href);
     url.protocol = url.protocol === "https:" ? "wss:" : "ws:";
-    url.search = new URLSearchParams({language, rate: targetRate});
+    const params = {language, rate: targetRate};
+    if (overlap) params.overlap = "1";
+    url.search = new URLSearchParams(params);
     this.socket = new WebSocket(url);
     this.rate = targetRate;
     this.resampler = inputRate === targetRate ? null : new StreamResampler(inputRate, targetRate);

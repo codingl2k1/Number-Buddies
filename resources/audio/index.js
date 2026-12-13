@@ -12,6 +12,8 @@ export class GameAudio {
     this.playback = null;
     this.ducked = false;
     this.capturing = false;
+    this.speech = null;
+    this.speechVolume = .94;
   }
 
   async unlock() {
@@ -21,13 +23,16 @@ export class GameAudio {
       this.context = new Context();
       this.music = this.context.createGain();
       this.sfx = this.context.createGain();
+      this.voiceOut = this.context.createGain();
       this.filter = this.context.createBiquadFilter();
       this.filter.type = "lowpass";
       this.filter.frequency.value = 1850;
       this.filter.connect(this.music).connect(this.context.destination);
       this.sfx.connect(this.context.destination);
+      this.voiceOut.connect(this.context.destination);
       this.music.gain.value = 0;
       this.sfx.gain.value = 0;
+      this.voiceOut.gain.value = this.speechVolume;
       this.update();
     }
     if (this.context.state !== "running") await this.context.resume();
@@ -120,6 +125,51 @@ export class GameAudio {
     if (!this.context) return;
     for (const oscillator of this.effects) oscillator.stop(this.context.currentTime);
     this.effects.clear();
+  }
+
+  stopSpeech() {
+    const active = this.speech;
+    if (!active) return;
+    this.speech = null;
+    active.finish(false);
+    try {
+      active.source.onended = null;
+      active.source.stop();
+    } catch { /* Source may already have ended. */ }
+    try {
+      active.source.disconnect();
+    } catch { /* Ignore disconnect errors. */ }
+  }
+
+  async playSpeechBuffer(wavBuffer, {decoded = null, signal = null} = {}) {
+    if (signal?.aborted) return {played: false, audioBuffer: decoded};
+    await this.unlock();
+    if (!this.context || this.context.state !== "running" || signal?.aborted) {
+      return {played: false, audioBuffer: decoded};
+    }
+    const audioBuffer = decoded ?? await this.context.decodeAudioData(wavBuffer.slice(0));
+    if (signal?.aborted) return {played: false, audioBuffer};
+    this.stopSpeech();
+    return new Promise(resolve => {
+      const source = this.context.createBufferSource();
+      source.buffer = audioBuffer;
+      // Route voice directly to destination so it mixes cleanly on top of the active BGM.
+      source.connect(this.voiceOut);
+      let settled = false;
+      const finish = played => {
+        if (settled) return;
+        settled = true;
+        signal?.removeEventListener("abort", onAbort);
+        if (this.speech?.source === source) this.speech = null;
+        try { source.disconnect(); } catch { /* Ignore disconnect errors. */ }
+        resolve({played, audioBuffer});
+      };
+      const onAbort = () => this.stopSpeech();
+      signal?.addEventListener("abort", onAbort, {once: true});
+      source.onended = () => finish(true);
+      this.speech = {source, finish};
+      source.start();
+    });
   }
 
   playMusic(screen) {

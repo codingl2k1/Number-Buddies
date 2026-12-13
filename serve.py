@@ -2,14 +2,16 @@
 # requires-python = "==3.12.*"
 # dependencies = ["sherpa-onnx==2.0.4", "websockets==16.0"]
 # ///
-"""Serve Number Buddies and its local streaming Mandarin and English recognizers."""
+"""Serve Number Buddies, its local streaming ASR recognizers, and Kokoro bilingual TTS."""
 
 from array import array
 import argparse
+from collections import OrderedDict
 from dataclasses import dataclass
 import hashlib
 from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+import io
 import json
 import math
 import os
@@ -24,6 +26,7 @@ import threading
 import time
 from urllib.parse import parse_qs, unquote, urlsplit
 from urllib.request import ProxyHandler, build_opener
+import wave
 
 from websockets.datastructures import Headers
 from websockets.frames import Opcode
@@ -48,6 +51,76 @@ RATE = 16_000
 MAX_STREAM_RATE = 192_000
 MAX_STREAM_PACKET = MAX_STREAM_RATE  # Half a second of PCM16 at the highest input rate.
 MODEL_RELEASE = "https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models"
+TTS_MODEL_RELEASE = "https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models"
+VOCODER_MODEL_RELEASE = "https://github.com/k2-fsa/sherpa-onnx/releases/download/vocoder-models"
+MAX_TTS_TEXT_LENGTH = 120
+TTS_CACHE_LIMIT = 256
+
+
+@dataclass(frozen=True)
+class ExtraDownload:
+    filename: str
+    url: str
+    size: int
+    sha256: str
+
+
+@dataclass(frozen=True)
+class TtsModel:
+    kind: str  # "matcha" or "kokoro"
+    label: str
+    name: str
+    size: int
+    sha256: str
+    files: tuple[str, ...]
+    directories: tuple[str, ...]
+    sid: int
+    speed: float
+    warmup_text: str
+    extra: tuple[ExtraDownload, ...] = ()
+
+    @property
+    def verification_stamp(self):
+        return ":".join((self.sha256, *(item.sha256 for item in self.extra)))
+
+
+TTS_MODELS = {
+    # Native studio Mandarin female voice (BZNSYP Baker corpus + Vocos 22 kHz vocoder):
+    # warm, clear standard Putonghua with natural tone sandhi and ~55 ms synthesis.
+    "zh": TtsModel(
+        kind="matcha",
+        label="Matcha Baker Mandarin neural TTS",
+        name="matcha-icefall-zh-baker",
+        size=75_448_415,
+        sha256="b28d670ed43a4af886e71004850cebda762cacb44c5b3b30790db7a13ab8e095",
+        files=("model-steps-3.onnx", "lexicon.txt", "tokens.txt"),
+        directories=("dict",),
+        sid=0,
+        speed=0.96,
+        warmup_text="一加一等于几。",
+        extra=(
+            ExtraDownload(
+                "vocos-22khz-univ.onnx",
+                f"{VOCODER_MODEL_RELEASE}/vocos-22khz-univ.onnx",
+                53_884_024,
+                "0574a135aa1db2de6e181050db2ec528496cacd4a4701fc5d7faf9f9804c0081",
+            ),
+        ),
+    ),
+    # Warm, friendly American English teacher voice (Kokoro v1.1 af_maple, sid 0).
+    "en": TtsModel(
+        kind="kokoro",
+        label="Kokoro v1.1 English neural TTS",
+        name="kokoro-multi-lang-v1_1",
+        size=364_855_331,
+        sha256="b78e1ac42b852e839cceaafbe88f66806bf5860992d1d7b9a3f2ad1198427aed",
+        files=("model.onnx", "voices.bin", "tokens.txt", "lexicon-us-en.txt", "lexicon-zh.txt"),
+        directories=("dict",),
+        sid=0,
+        speed=0.95,
+        warmup_text="What is one plus one?",
+    ),
+}
 
 
 @dataclass(frozen=True)
@@ -153,6 +226,147 @@ def model_directory(model):
     return destination
 
 
+def download_verified(downloader, url, target_path, expected_size, expected_sha256, label):
+    digest = hashlib.sha256()
+    received = 0
+    with downloader.open(url, timeout=60) as response, target_path.open("wb") as target:
+        while chunk := response.read(1024 * 1024):
+            received += len(chunk)
+            if received > expected_size:
+                raise ValueError(f"Unexpected {label} download size")
+            digest.update(chunk)
+            target.write(chunk)
+    if received != expected_size or digest.hexdigest() != expected_sha256:
+        raise ValueError(f"{label} download did not match the pinned checksum")
+
+
+def tts_model_cached(language="zh"):
+    model = TTS_MODELS[language]
+    destination = CACHE / model.name
+    marker = destination / ".verified"
+    expected_files = (*model.files, *(item.filename for item in model.extra))
+    return (
+        marker.is_file()
+        and marker.read_text().strip() == model.verification_stamp
+        and all((destination / name).is_file() for name in expected_files)
+        and all((destination / directory).is_dir() and any((destination / directory).iterdir())
+                for directory in model.directories)
+    )
+
+
+def tts_model_directory(language):
+    model = TTS_MODELS[language]
+    destination = CACHE / model.name
+    marker = destination / ".verified"
+    if tts_model_cached(language):
+        return destination
+    if os.environ.get("UV_OFFLINE", "").lower() in {"1", "true"}:
+        raise RuntimeError(f"{model.label} is missing from the local cache")
+
+    CACHE.mkdir(parents=True, exist_ok=True)
+    total_mb = (model.size + sum(item.size for item in model.extra)) / 1_000_000
+    print(f"Downloading the {model.label} model ({total_mb:.0f} MB)…", flush=True)
+    downloader = build_opener(ProxyHandler())
+    with tempfile.TemporaryDirectory(dir=CACHE) as temporary:
+        staging = Path(temporary)
+        archive_path = staging / "model.tar.bz2"
+        url = f"{TTS_MODEL_RELEASE}/{model.name}.tar.bz2"
+        download_verified(downloader, url, archive_path, model.size, model.sha256, model.label)
+
+        extracted_files = set()
+        extracted_dirs = set()
+        with tarfile.open(archive_path, "r:bz2") as archive:
+            for member in archive:
+                path = Path(member.name)
+                if path.is_absolute() or ".." in path.parts or not path.parts or path.parts[0] != model.name:
+                    continue
+                if not member.isfile():
+                    continue
+                rel = path.parts[1:]
+                if len(rel) == 1 and rel[0] in model.files:
+                    if rel[0] in extracted_files:
+                        raise ValueError("Invalid TTS model archive")
+                    target_path = staging / rel[0]
+                    extracted_files.add(rel[0])
+                elif len(rel) >= 2 and rel[0] in model.directories:
+                    target_path = staging.joinpath(*rel)
+                    target_path.parent.mkdir(parents=True, exist_ok=True)
+                    extracted_dirs.add(rel[0])
+                else:
+                    continue
+                with archive.extractfile(member) as source, target_path.open("wb") as target:
+                    shutil.copyfileobj(source, target)
+
+        if extracted_files != set(model.files) or extracted_dirs != set(model.directories):
+            raise ValueError(f"{model.label} files not found in the archive")
+
+        for item in model.extra:
+            download_verified(
+                downloader,
+                item.url,
+                staging / item.filename,
+                item.size,
+                item.sha256,
+                f"{model.label} ({item.filename})",
+            )
+
+        destination.mkdir(exist_ok=True)
+        for name in (*model.files, *(item.filename for item in model.extra)):
+            (staging / name).replace(destination / name)
+        for directory in model.directories:
+            dest_dir = destination / directory
+            if dest_dir.exists():
+                shutil.rmtree(dest_dir)
+            (staging / directory).replace(dest_dir)
+        (staging / ".verified").write_text(model.verification_stamp)
+        (staging / ".verified").replace(marker)
+    return destination
+
+
+def encode_speech_wav(samples, sample_rate):
+    if not samples:
+        return b""
+    # Trim excessive leading/trailing dead silence while preserving a natural 25 ms margin.
+    threshold = 0.004
+    margin = max(1, sample_rate // 40)
+    first = 0
+    last = len(samples) - 1
+    while first < len(samples) and abs(samples[first]) < threshold:
+        first += 1
+    while last > first and abs(samples[last]) < threshold:
+        last -= 1
+    if first <= last:
+        start = max(0, first - margin)
+        end = min(len(samples), last + 1 + margin)
+        trimmed = list(samples[start:end])
+    else:
+        trimmed = list(samples)
+
+    peak = max((abs(sample) for sample in trimmed), default=0.0)
+    scale = min(3.5, 0.85 / peak) if peak > 1e-4 else 1.0
+    fade = min(max(1, sample_rate // 200), len(trimmed) // 4)
+    pcm = array("h")
+    total = len(trimmed)
+    for index, value in enumerate(trimmed):
+        envelope = 1.0
+        if index < fade:
+            envelope = index / fade
+        elif index >= total - fade:
+            envelope = (total - 1 - index) / fade
+        scaled = max(-1.0, min(1.0, value * scale * envelope))
+        pcm.append(int(round(scaled * (32768 if scaled < 0 else 32767))))
+    if sys.byteorder != "little":
+        pcm.byteswap()
+
+    buffer = io.BytesIO()
+    with wave.open(buffer, "wb") as wav_file:
+        wav_file.setnchannels(1)
+        wav_file.setsampwidth(2)
+        wav_file.setframerate(sample_rate)
+        wav_file.writeframes(pcm.tobytes())
+    return buffer.getvalue()
+
+
 def tokenize_hotword(phrase, vocab):
     """Segment a phrase into SentencePiece tokens present in tokens.txt."""
     text = "".join("▁" + word for word in phrase.split())
@@ -255,6 +469,34 @@ def tail_silence_frames(model, frame_count, rate=RATE):
     chunks = max(1, math.ceil(duration / model.chunk_seconds))
     target = chunks * model.chunk_seconds + model.right_seconds + 0.05
     return int(round(max(model.min_tail_seconds, target - duration) * rate))
+
+
+def extract_energy_core(waveform, rate=RATE, margin_seconds=0.055, ratio=0.16):
+    """Isolate the high-energy speech core so surrounding TTS/BGM bleed doesn't confuse decoding."""
+    frame_size = rate // 50
+    if len(waveform) < frame_size * 4:
+        return None
+    rms_values = []
+    for start in range(0, len(waveform), frame_size):
+        frame = waveform[start:start + frame_size]
+        if not frame:
+            break
+        rms_values.append(math.sqrt(frame_energy(frame)))
+    max_rms = max(rms_values, default=0.0)
+    if max_rms < 0.025:
+        return None
+    threshold = max(0.012, max_rms * ratio)
+    active = [index for index, rms in enumerate(rms_values) if rms >= threshold]
+    if not active:
+        return None
+    margin_frames = max(1, int(round(margin_seconds * rate / frame_size)))
+    start_sample = max(0, (active[0] - margin_frames) * frame_size)
+    end_sample = min(len(waveform), (active[-1] + 1 + margin_frames) * frame_size)
+    min_trim = int(0.08 * rate)
+    if start_sample < min_trim and len(waveform) - end_sample < min_trim:
+        return None
+    core = waveform[start_sample:end_sample]
+    return [0.0] * int(0.20 * rate) + core + [0.0] * int(0.24 * rate)
 
 
 class StreamResampler:
@@ -402,15 +644,98 @@ class Voice:
             print(f"{MODELS[language].label} ready ({language})", flush=True)
 
 
+class Speaker:
+    def __init__(self):
+        self.guard = threading.Lock()
+        self.state = {}
+        self.engines = {}
+        self.cache = OrderedDict()
+
+    def status(self, language):
+        with self.guard:
+            if language not in self.state:
+                self.state[language] = "loading"
+                threading.Thread(target=self.load, args=(language,), daemon=True).start()
+            return self.state[language]
+
+    def load(self, language):
+        model = TTS_MODELS[language]
+        try:
+            import sherpa_onnx
+
+            directory = tts_model_directory(language)
+            threads = min(4, os.cpu_count() or 2)
+            if model.kind == "matcha":
+                model_config = sherpa_onnx.OfflineTtsModelConfig(
+                    matcha=sherpa_onnx.OfflineTtsMatchaModelConfig(
+                        acoustic_model=str(directory / "model-steps-3.onnx"),
+                        vocoder=str(directory / "vocos-22khz-univ.onnx"),
+                        lexicon=str(directory / "lexicon.txt"),
+                        tokens=str(directory / "tokens.txt"),
+                        dict_dir=str(directory / "dict"),
+                    ),
+                    num_threads=threads,
+                    provider="cpu",
+                )
+            else:
+                model_config = sherpa_onnx.OfflineTtsModelConfig(
+                    kokoro=sherpa_onnx.OfflineTtsKokoroModelConfig(
+                        model=str(directory / "model.onnx"),
+                        voices=str(directory / "voices.bin"),
+                        tokens=str(directory / "tokens.txt"),
+                        lexicon=f"{directory / 'lexicon-us-en.txt'},{directory / 'lexicon-zh.txt'}",
+                        dict_dir=str(directory / "dict"),
+                    ),
+                    num_threads=threads,
+                    provider="cpu",
+                )
+            engine = sherpa_onnx.OfflineTts(sherpa_onnx.OfflineTtsConfig(model=model_config))
+            engine.generate(model.warmup_text, sid=model.sid, speed=model.speed)
+        except Exception as error:
+            print(f"{model.label} unavailable ({language}): {error}", file=sys.stderr, flush=True)
+            with self.guard:
+                self.state[language] = "unavailable"
+        else:
+            with self.guard:
+                self.engines[language] = (engine, threading.Lock())
+                self.state[language] = "ready"
+            print(f"{model.label} ready ({language})", flush=True)
+
+    def synthesize(self, language, text):
+        key = (language, text)
+        with self.guard:
+            cached = self.cache.get(key)
+            if cached is not None:
+                self.cache.move_to_end(key)
+                return cached
+            entry = self.engines.get(language)
+        if entry is None:
+            return None
+        engine, synth_guard = entry
+        model = TTS_MODELS[language]
+        with synth_guard:
+            audio = engine.generate(text, sid=model.sid, speed=model.speed)
+        wav = encode_speech_wav(audio.samples, audio.sample_rate)
+        if not wav:
+            return None
+        with self.guard:
+            self.cache[key] = wav
+            self.cache.move_to_end(key)
+            while len(self.cache) > TTS_CACHE_LIMIT:
+                self.cache.popitem(last=False)
+        return wav
+
+
 class Handler(BaseHTTPRequestHandler):
     voice = Voice()
+    speaker = Speaker()
     stream_slots = threading.BoundedSemaphore(4)
 
-    def response(self, status, body, content_type):
+    def response(self, status, body, content_type, cache_control="no-store"):
         self.send_response(status)
         self.send_header("Content-Type", content_type)
         self.send_header("Content-Length", str(len(body)))
-        self.send_header("Cache-Control", "no-store")
+        self.send_header("Cache-Control", cache_control)
         self.send_header("X-Content-Type-Options", "nosniff")
         self.end_headers()
         try:
@@ -441,6 +766,12 @@ class Handler(BaseHTTPRequestHandler):
         elif url.path == "/asr/stream":
             if language := self.language(url.query):
                 self.stream_audio(language, url.query)
+        elif url.path == "/tts/status":
+            if language := self.language(url.query):
+                self.json(HTTPStatus.OK, status=self.speaker.status(language), model=TTS_MODELS[language].name)
+        elif url.path == "/tts/speak":
+            if language := self.language(url.query):
+                self.speak_text(language, url.query)
         else:
             self.json(HTTPStatus.NOT_FOUND, error="Page not found")
 
@@ -489,8 +820,32 @@ class Handler(BaseHTTPRequestHandler):
         else:
             self.response(HTTPStatus.OK, body, content_type)
 
+    def speak_text(self, language, query):
+        texts = parse_qs(query, keep_blank_values=True).get("text", [])
+        if len(texts) != 1:
+            self.json(HTTPStatus.BAD_REQUEST, error="Supply text to speak")
+            return
+        text = texts[0].strip()
+        if not text or len(text) > MAX_TTS_TEXT_LENGTH or any(ord(char) < 32 for char in text):
+            self.json(HTTPStatus.BAD_REQUEST, error="Invalid text to speak")
+            return
+        if self.speaker.status(language) != "ready":
+            self.json(HTTPStatus.SERVICE_UNAVAILABLE, error="Voice broadcast is unavailable")
+            return
+        try:
+            wav = self.speaker.synthesize(language, text)
+        except Exception as error:
+            print(f"[TTS error] {language} {error}", file=sys.stderr, flush=True)
+            self.json(HTTPStatus.INTERNAL_SERVER_ERROR, error="Voice synthesis failed")
+            return
+        if not wav:
+            self.json(HTTPStatus.SERVICE_UNAVAILABLE, error="Voice synthesis produced no audio")
+            return
+        self.response(HTTPStatus.OK, wav, "audio/wav", cache_control="private, max-age=3600")
+
     def stream_audio(self, language, query):
-        rates = parse_qs(query, keep_blank_values=True).get("rate", [])
+        params = parse_qs(query, keep_blank_values=True)
+        rates = params.get("rate", [])
         if len(rates) != 1 or not rates[0].isascii() or not rates[0].isdecimal() or len(rates[0]) > 6:
             self.json(HTTPStatus.BAD_REQUEST, error="Supply the PCM sample rate")
             return
@@ -498,6 +853,7 @@ class Handler(BaseHTTPRequestHandler):
         if not 8000 <= rate <= MAX_STREAM_RATE:
             self.json(HTTPStatus.BAD_REQUEST, error="Unsupported PCM sample rate")
             return
+        overlap = params.get("overlap", ["0"])[0] == "1"
         if self.voice.status(language) != "ready" or not self.stream_slots.acquire(blocking=False):
             self.json(HTTPStatus.SERVICE_UNAVAILABLE, error="Streaming voice is unavailable")
             return
@@ -519,7 +875,9 @@ class Handler(BaseHTTPRequestHandler):
             self.flush_stream(protocol)
             if response.status_code == HTTPStatus.SWITCHING_PROTOCOLS:
                 recognizer, guard = self.voice.recognizers[language]
-                self.decode_audio_stream(protocol, language, MODELS[language], recognizer, guard, rate)
+                self.decode_audio_stream(
+                    protocol, language, MODELS[language], recognizer, guard, rate, overlap=overlap
+                )
         except OSError:
             pass  # The client stopped listening or stopped sending audio.
         except Exception as error:
@@ -566,9 +924,21 @@ class Handler(BaseHTTPRequestHandler):
                     message.clear()
         self.flush_stream(protocol)
 
-    def decode_audio_stream(self, protocol, language, model, recognizer, guard, rate):
+    def decode_waveform(self, model, recognizer, guard, waveform):
+        stream = recognizer.create_stream()
+        stream.accept_waveform(RATE, waveform)
+        tail = tail_silence_frames(model, len(waveform), RATE)
+        stream.accept_waveform(RATE, [0.0] * tail)
+        stream.input_finished()
+        with guard:
+            while recognizer.is_ready(stream):
+                recognizer.decode_stream(stream)
+            return recognizer.get_result(stream).strip()
+
+    def decode_audio_stream(self, protocol, language, model, recognizer, guard, rate, overlap=False):
         stream = recognizer.create_stream()
         resampler = None if rate == RATE else StreamResampler(rate, RATE)
+        recorded = []
         frame_count = 0
         stream_frames = 0
         peak = 0
@@ -584,6 +954,7 @@ class Handler(BaseHTTPRequestHandler):
                         if resampler is not None:
                             remaining = resampler.flush()
                             if remaining:
+                                recorded.extend(remaining)
                                 stream_frames += len(remaining)
                                 stream.accept_waveform(RATE, remaining)
                         tail = tail_silence_frames(model, stream_frames, RATE)
@@ -593,9 +964,18 @@ class Handler(BaseHTTPRequestHandler):
                             while recognizer.is_ready(stream):
                                 recognizer.decode_stream(stream)
                             text = recognizer.get_result(stream).strip()
+                        if overlap or not text:
+                            core = extract_energy_core(recorded, RATE)
+                            if core is not None:
+                                core_text = self.decode_waveform(model, recognizer, guard, core)
+                                if core_text:
+                                    text = core_text
                         if not text:
                             duration_ms = round(stream_frames * 1000 / RATE)
                             log_asr_failure(f"[ASR empty] {language} dur={duration_ms}ms peak={peak}")
+                    else:
+                        duration_ms = round(frame_count * 1000 / rate)
+                        log_asr_failure(f"[ASR quiet] {language} dur={duration_ms}ms peak={peak}")
                     protocol.send_text(json.dumps({"type": "final", "text": text},
                                                   ensure_ascii=False).encode())
                     protocol.send_close(1000)
@@ -619,6 +999,7 @@ class Handler(BaseHTTPRequestHandler):
                 waveform = resampler.push(waveform)
             if not waveform:
                 continue
+            recorded.extend(waveform)
             stream_frames += len(waveform)
             stream.accept_waveform(RATE, waveform)
             with guard:
@@ -656,6 +1037,8 @@ def main():
         url_host = f"[{host}]" if ":" in host else host
         print(f"Number Buddies is at http://{url_host}:{port}", flush=True)
         Handler.voice.status("zh")
+        if tts_model_cached("zh"):
+            Handler.speaker.status("zh")
         try:
             server.serve_forever()
         except KeyboardInterrupt:

@@ -40,7 +40,7 @@ Every round ends with the Adventure Complete summary, which shows the equations 
 uv run serve.py
 ```
 
-Open [Number Buddies](http://127.0.0.1:8000). On the first run, uv sets up Python 3.12 and the pinned dependencies. The launcher downloads and loads the selected language's streaming Zipformer model in the background: Mandarin uses a 133 MB INT8 streaming Zipformer archive, and English uses a 57 MB streaming Kroko Zipformer archive. Downloads respect `https_proxy`, and the launcher verifies each archive before caching the model in `~/.cache/number-buddies` (or under `$XDG_CACHE_HOME`). Keyboard play is available while voice loads.
+Open [Number Buddies](http://127.0.0.1:8000). On the first run, uv sets up Python 3.12 and the pinned dependencies. The launcher downloads and loads the selected language's streaming Zipformer model in the background: Mandarin uses a 133 MB INT8 streaming Zipformer archive, and English uses a 57 MB streaming Kroko Zipformer archive. When **Voice broadcast mode** is enabled, it also downloads the selected language's neural TTS model: Mandarin uses the 129 MB Matcha Baker model (`matcha-icefall-zh-baker` + `vocos-22khz-univ.onnx`), and English uses the 365 MB Kokoro v1.1 model (`kokoro-multi-lang-v1_1`). Downloads respect `https_proxy`, and the launcher verifies each archive before caching the model in `~/.cache/number-buddies` (or under `$XDG_CACHE_HOME`). Keyboard play is available while voice loads.
 
 After Python, the package, and the models are cached, launch with `uv run --offline serve.py`. The game and speech recognizer share the same loopback address. Recordings are processed in memory on the Mac.
 
@@ -66,6 +66,10 @@ Older profiles switch to the new voice defaults once. Any voice settings you cho
 | Take a break | Pause | 暂停 |
 | Continue from a spoken pause | Resume | 继续 |
 | Open the round summary | Finish round | 结束本轮 |
+
+**Voice broadcast mode** is also on by default and can be toggled in Quick Setup, Pause, or the top bar during play. When enabled, the game reads each new question aloud in Mandarin (Matcha Baker) or English (Kokoro v1.1) while keeping the background music playing, and keeps hands-free listening active overlapping the broadcast so the child can answer immediately without waiting. Select **Preview Voice** in Quick Setup to test it, tap the broadcast button next to the mic to hear a question again, or say **Repeat** / **再说一遍**.
+
+**Quick Answer Bonus** rewards fast first-try spoken answers when ASR is active—with no stressful pre-answer timer bar on screen (keyboard answers earn standard stars). Answering right away triggers a golden **YEAH! / 闪电秒答 (`+2` bonus stars, `4` total)** stamp with a golden flash, starburst rays, and electric sparkle fanfare; answering quickly triggers a **SUPER! / 超快 (`+1` bonus star, `3` total)** stamp with a sparkle chime and extra bonus star. When Voice Broadcast is on, the bonus window begins after the prompt finishes—and answering early during the prompt earns an instant golden bonus.
 
 Turn off **Hands-free voice play** in Setup or Pause to record manually. In manual mode, tap the microphone or press **Space** while the equation is focused. You can type up to two digits on the equation and press **Enter** or select the check mark beside the answer in either mode. **Esc** opens Pause.
 

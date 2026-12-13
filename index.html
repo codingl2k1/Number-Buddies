@@ -105,10 +105,14 @@
   .hands-free-toggle { display: flex; align-items: center; justify-content: space-between; gap: 6px; font-weight: 800; font-size: .74rem; padding-top: 3px; cursor: pointer; }
   .hands-free-toggle input { accent-color: #367950; width: 18px; height: 18px; margin: 2px; }
   .voice-check { display: flex; align-items: center; gap: 8px; justify-content: space-between; margin-top: 11px; }
+  .broadcast-check { display: flex; align-items: center; gap: 8px; justify-content: space-between; margin-top: 6px; }
   .state-pill { display: flex; align-items: center; gap: 7px; border-radius: 20px; padding: 6px 9px; background: #faf1d9; color: #66512d; font-size: .72rem; font-weight: 850; }
   .state-pill::before { content: ""; width: 8px; height: 8px; flex: none; border-radius: 50%; background: #c79335; }
   .state-pill[data-state="ready"] { background: #e5f3d9; color: #315d43; }
   .state-pill[data-state="ready"]::before { background: #519b57; }
+  .state-pill[data-state="speaking"] { background: #dff2fa; color: #1f546d; }
+  .state-pill[data-state="speaking"]::before { background: #2c8fb8; animation: broadcast-dot 1s ease-in-out infinite; }
+  @keyframes broadcast-dot { 50% { scale: 1.35; opacity: .55; } }
   .test-button { font-size: .73rem; min-height: 33px; box-shadow: none; }
   .test-button[aria-disabled="true"] { opacity: .52; }
   .test-readout { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 4px; min-height: 24px; }
@@ -153,7 +157,7 @@
     --portal-glow: #fff0d7;
     --voice-accent: #6453a1;
   }
-  .hud { display: flex; align-items: center; gap: 10px; }
+  .hud { position: relative; z-index: 1; display: flex; align-items: center; gap: 10px; }
   .hud-text { display: flex; align-items: center; gap: 7px; margin: 0; font-size: .88rem; font-weight: 850; text-shadow: 0 1px #fff9; }
   .scene-name::before { content: ""; flex: 0 0 22px; aspect-ratio: 1; border-radius: 50%; border: 2px solid #fff8d9; background: #ffdb73; box-shadow: 0 2px 5px #a277384d; }
   .game[data-scene="lagoon"] .scene-name::before { border: 0; background: radial-gradient(circle at 70% 25%, var(--scene-mist) 0 39%, transparent 42%), #fff2cc; box-shadow: 0 0 10px #ffefb7c2; }
@@ -175,7 +179,7 @@
   .round[aria-pressed="false"] { color: #555e61; }
   button[aria-pressed="false"] { --mute-mark: inline; }
   .mute-mark { display: var(--mute-mark, none); }
-  .playfield { flex: 1; display: flex; flex-direction: column; align-items: center; width: min(100%, 880px); margin-inline: auto; animation: enter-playfield .48s ease-out both; }
+  .playfield { position: relative; z-index: 1; flex: 1; display: flex; flex-direction: column; align-items: center; width: min(100%, 880px); margin-inline: auto; animation: enter-playfield .48s ease-out both; }
   @keyframes enter-playfield { from { opacity: .55; transform: translateY(12px) scale(.98); } }
   .stage { position: relative; width: 100%; margin-block-start: clamp(56px, 8svh, 88px); border-radius: 28px; }
   .stage:focus-visible { outline-offset: 5px; }
@@ -265,6 +269,15 @@
   .token .tile, .token { transition: fill .13s, scale .13s; }
   .echo { position: absolute; z-index: 3; left: 50%; bottom: calc(100% + 2px); translate: -50%; max-width: 87%; white-space: nowrap; border: 1px solid #fff; border-radius: 20px; background: var(--scene-paper); box-shadow: 0 2px var(--scene-shadow); padding: 5px 14px; font-size: .83rem; text-align: center; font-weight: 850; animation: echo-pop .3s both; pointer-events: none; }
   @keyframes echo-pop { from { scale: .5; } 68% { scale: 1.1; } to { scale: 1; } }
+  .bonus-pop { position: absolute; z-index: 4; left: 50%; bottom: calc(100% + 36px); translate: -50%; display: inline-flex; align-items: center; gap: 6px; padding: 6px 15px; border: 2px solid #fff; border-radius: 999px; font-size: .92rem; letter-spacing: .02em; font-weight: 950; white-space: nowrap; pointer-events: none; overflow: hidden; animation: bonus-stamp .46s cubic-bezier(.2, 1.38, .38, 1) both, bonus-rainbow 3.2s linear infinite; }
+  .bonus-pop::after { content: ""; position: absolute; inset: -40% auto -40% -50%; width: 42%; background: linear-gradient(90deg, transparent, #ffffffad, transparent); transform: skewX(-24deg); animation: stamp-sheen .72s .16s ease-out both; }
+  .bonus-pop[data-tier="quick"] { background: linear-gradient(115deg, #ff8fab 0%, #ffd166 26%, #6ee7b7 54%, #56cfe1 80%, #b892ff 100%); background-size: 220% 220%; color: #1f1d42; text-shadow: 0 1px 0 #ffffff8c; box-shadow: 0 4px 14px #2b2d4224, 0 0 0 2.5px #ffffffd9; }
+  .bonus-pop[data-tier="lightning"] { background: linear-gradient(110deg, #ff595e 0%, #ff924c 17%, #ffca3a 34%, #52d681 52%, #00bbf9 70%, #9b5de5 86%, #ff595e 100%); background-size: 260% 260%; color: #fff; text-shadow: 0 1.5px 0 #2b2d4299, 0 0 6px #2b2d4240; box-shadow: 0 5px 16px #2b2d422e, 0 0 12px #00bbf940, 0 0 0 3px #ffffffe6; animation: bonus-stamp .46s cubic-bezier(.2, 1.38, .38, 1) both, bonus-rainbow 2.4s linear infinite; }
+  .bonus-pop svg { width: 18px; height: 18px; flex: none; filter: drop-shadow(0 1px 2px #2b2d4266); }
+  .bonus-pop small { opacity: .9; font-size: .74rem; font-weight: 850; }
+  @keyframes bonus-stamp { from { opacity: 0; transform: translateY(16px) scale(.35) rotate(-14deg); } 60% { opacity: 1; transform: translateY(-5px) scale(1.14) rotate(3deg); } to { opacity: 1; transform: translateY(0) scale(1) rotate(-2.5deg); } }
+  @keyframes bonus-rainbow { 0% { background-position: 0% 50%; } 100% { background-position: 200% 50%; } }
+  @keyframes stamp-sheen { from { left: -50%; } to { left: 135%; } }
   .controls { display: grid; justify-items: center; gap: 10px; width: 100%; margin-block: auto; text-align: center; }
   .feedback { min-height: 34px; margin: 0; padding: 7px 15px; border: 1px solid transparent; border-radius: 22px; font-weight: 800; font-size: clamp(.79rem, 2.6vw, .97rem); }
   .feedback:not(:empty) { border-color: #fff9; background: var(--scene-paper); box-shadow: 0 2px var(--scene-shadow); }
@@ -295,6 +308,12 @@
   .mic-signal .icon { width: 25px; height: 25px; }
   .game[data-voice="listening"] .mic-signal { color: white; background: var(--voice-accent); box-shadow: 0 0 14px var(--scene-shadow); }
   .game[data-attentive="true"] .mic-signal { scale: 1.06; box-shadow: 0 0 22px var(--voice-accent); }
+  .game[data-broadcast="speaking"] .mic-signal { color: white; background: #2f89ad; box-shadow: 0 0 16px #2f89ad66; animation: broadcast-pulse 1.2s ease-in-out infinite; }
+  @keyframes broadcast-pulse { 50% { scale: 1.05; } }
+  .replay-button { flex: none; display: inline-grid; place-items: center; width: 38px; height: 38px; padding: 0; border: 1px solid #d4e0cf; border-radius: 13px; background: var(--scene-paper); box-shadow: 0 2px var(--scene-shadow); color: var(--scene-ink); }
+  .replay-button:hover { background: #e9f4d9; }
+  .replay-button[aria-disabled="true"] { opacity: .48; }
+  .game[data-broadcast="speaking"] .replay-button { border-color: #69b2cf; background: #dff2fa; color: #1f546d; }
   .mic-readout { min-width: 0; text-align: left; }
   .game-voice-status { margin: 0 0 2px; font-size: .73rem; font-weight: 750; }
   .mic-label { font-size: .96rem; font-weight: 850; }
@@ -319,15 +338,32 @@
   .pause-voice { margin-top: 12px; padding: 8px 10px; border-radius: 10px; background: #f0f6e7; }
   .pause-voice p { margin: 0 0 4px; }
   .celebration { position: absolute; pointer-events: none; inset: 0; overflow: hidden; z-index: 2; }
-  .confetti { position: absolute; width: 16px; height: 16px; left: 61%; top: var(--burst-top); animation: scatter calc(1.2s * var(--speed)) calc(.2s * var(--speed)) both; }
+  .celebration-back { z-index: 0; }
+  .confetti { position: absolute; width: 13px; height: 13px; left: 61%; top: var(--burst-top); animation: scatter calc(1.15s * var(--speed)) calc(.18s * var(--speed)) both; }
   @keyframes scatter {
-    0% { opacity: 0; transform: translate(0, 0) rotate(0deg) scale(.4); }
-    16% { opacity: 1; }
-    50% { opacity: 1; transform: translate(var(--mid-x), var(--mid-y)) rotate(100deg) scale(1); }
-    85% { opacity: 1; }
-    100% { opacity: 0; transform: translate(var(--dx), var(--dy)) rotate(var(--turn)) scale(.7); }
+    0% { opacity: 0; transform: translate(0, 0) rotate(0deg) scale(.45); }
+    18% { opacity: .92; }
+    52% { opacity: .92; transform: translate(var(--mid-x), var(--mid-y)) rotate(96deg) scale(1); }
+    84% { opacity: .85; }
+    100% { opacity: 0; transform: translate(var(--dx), var(--dy)) rotate(var(--turn)) scale(.68); }
   }
   .flight { position: absolute; width: 27px; height: 27px; left: 0; top: 0; animation: fly calc(.7s * var(--speed)) calc(.5s * var(--speed)) both; filter: drop-shadow(0 0 4px #ffd347); }
+  .flight.bonus-star { width: 30px; height: 30px; filter: drop-shadow(0 0 5px var(--star-glow, #ff6b9d)) drop-shadow(0 0 2px #ffffffcc); }
+  .bonus-ring { position: absolute; left: var(--cx); top: var(--cy); width: 112px; height: 112px; margin: -56px 0 0 -56px; border-radius: 50%; animation: ring-burst calc(.78s * var(--speed)) ease-out both; }
+  .bonus-ring::after { content: ""; position: absolute; inset: 0; border-radius: 50%; background: var(--ring-grad, conic-gradient(#ff595e, #ff924c, #ffca3a, #52d681, #00bbf9, #9b5de5, #ff6b9d, #ff595e)); -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - var(--ring-w, 4px)), #000 calc(100% - var(--ring-w, 4px) + 1px)); mask: radial-gradient(farthest-side, transparent calc(100% - var(--ring-w, 4px)), #000 calc(100% - var(--ring-w, 4px) + 1px)); }
+  .bonus-ring.sparkle { --ring-w: 3px; --ring-end: 2.6; --ring-rot: 44deg; --ring-peak: .62; --ring-grad: repeating-conic-gradient(#ff595e 0 10deg, transparent 10deg 20deg, #ffca3a 20deg 30deg, transparent 30deg 40deg, #52d681 40deg 50deg, transparent 50deg 60deg, #00bbf9 60deg 70deg, transparent 70deg 80deg, #9b5de5 80deg 90deg, transparent 90deg 100deg, #ff6b9d 100deg 110deg, transparent 110deg 120deg); animation-delay: calc(.12s * var(--speed)); }
+  @keyframes ring-burst {
+    0% { opacity: 0; transform: scale(.78) rotate(0deg); }
+    18% { opacity: var(--ring-peak, .74); }
+    100% { opacity: 0; transform: scale(var(--ring-end, 2.25)) rotate(var(--ring-rot, 32deg)); }
+  }
+  .bolt-ray { position: absolute; left: var(--cx); top: var(--cy); width: var(--ray-size, 17px); height: var(--ray-size, 17px); margin: calc(var(--ray-size, 17px) / -2) 0 0 calc(var(--ray-size, 17px) / -2); animation: bolt-shoot calc(.72s * var(--speed)) calc(var(--ray-delay, .04s) * var(--speed)) ease-out both; filter: drop-shadow(0 0 3px var(--ray-glow, #ff6b9d)); }
+  @keyframes bolt-shoot {
+    0% { opacity: 0; transform: translate(var(--sx), var(--sy)) scale(.45) rotate(var(--rot)); }
+    24% { opacity: .92; }
+    100% { opacity: 0; transform: translate(var(--rx), var(--ry)) scale(1.06) rotate(var(--rot)); }
+  }
+  .jar-land.bonus-land { box-shadow: 0 0 10px #ff6b9d66, 0 0 18px #00bbf966; background: linear-gradient(125deg, #ffe3ef, #fff5c4, #d8f8ee, #dceeff); border-color: #fff; }
   @keyframes fly {
     0% { opacity: 0; transform: translate(var(--x0), var(--y0)) scale(.7); }
     12% { opacity: 1; }
@@ -341,9 +377,16 @@
   @keyframes victory { 0%, 100% { transform: none; } 18% { transform: translateY(2px) scale(1.12, .83); } 48% { transform: translateY(-15px) scale(.92, 1.11) rotate(-8deg); } 72% { transform: translateY(-4px) rotate(6deg); } }
   @keyframes answer-victory { 0% { transform: none; } 22% { transform: translateY(-4px) scale(1.12, .85); } 60% { transform: translateY(-16px) rotate(265deg); } 100% { transform: rotate(360deg); } }
   .game[data-phase="correct"] .answer-box, .game[data-phase="reveal"] .answer-box { animation: reveal calc(.35s * var(--speed)) both; }
-  .game[data-phase="correct"] .answer-box::before { content: ""; z-index: -1; position: absolute; width: 91%; aspect-ratio: 1; border-radius: 50%; background: repeating-conic-gradient(#ffd65b 0 13deg, transparent 13deg 26deg); mask-image: radial-gradient(#000 14%, transparent 65%); animation: halo calc(1.15s * var(--speed)) both; }
+  .game[data-phase="correct"] .answer-box::before { content: ""; z-index: -1; position: absolute; width: 91%; aspect-ratio: 1; border-radius: 50%; background: repeating-conic-gradient(#ffd65b 0 13deg, transparent 13deg 26deg); -webkit-mask-image: radial-gradient(#000 14%, transparent 65%); mask-image: radial-gradient(#000 14%, transparent 65%); animation: halo calc(1.15s * var(--speed)) both; }
+  .game[data-phase="correct"][data-bonus="quick"] .answer-box::before { background: conic-gradient(#ff7aa2 0 18deg, transparent 18deg 60deg, #ffd166 60deg 78deg, transparent 78deg 120deg, #4fd1a5 120deg 138deg, transparent 138deg 180deg, #4cc9f0 180deg 198deg, transparent 198deg 240deg, #a78bfa 240deg 258deg, transparent 258deg 300deg, #ffa06b 300deg 318deg, transparent 318deg 360deg); -webkit-mask-image: radial-gradient(closest-side, transparent 34%, rgba(0, 0, 0, .62) 56%, rgba(0, 0, 0, .68) 74%, transparent 100%); mask-image: radial-gradient(closest-side, transparent 34%, rgba(0, 0, 0, .62) 56%, rgba(0, 0, 0, .68) 74%, transparent 100%); animation-name: halo-bonus; }
+  .game[data-phase="correct"][data-bonus="lightning"] .answer-box::before { background: conic-gradient(#ff595e 0 16deg, transparent 16deg 45deg, #ff924c 45deg 61deg, transparent 61deg 90deg, #ffca3a 90deg 106deg, transparent 106deg 135deg, #52d681 135deg 151deg, transparent 151deg 180deg, #2ec4b6 180deg 196deg, transparent 196deg 225deg, #00bbf9 225deg 241deg, transparent 241deg 270deg, #9b5de5 270deg 286deg, transparent 286deg 315deg, #ff6b9d 315deg 331deg, transparent 331deg 360deg); -webkit-mask-image: radial-gradient(closest-side, transparent 36%, rgba(0, 0, 0, .72) 58%, rgba(0, 0, 0, .78) 76%, transparent 100%); mask-image: radial-gradient(closest-side, transparent 36%, rgba(0, 0, 0, .72) 58%, rgba(0, 0, 0, .78) 76%, transparent 100%); animation-name: halo-lightning; }
+  .game[data-phase="correct"][data-bonus] .answer-box .buddy { filter: drop-shadow(0 0 6px #ffffffd6) drop-shadow(0 3px 2px #23333a29); }
+  .game[data-phase="correct"][data-bonus="quick"] .answer-plaque { box-shadow: 0 4px #ba9357, 0 0 0 2.5px #ffffffe0, 0 0 16px #56cfe152, 0 9px 15px var(--scene-shadow); }
+  .game[data-phase="correct"][data-bonus="lightning"] .answer-plaque { box-shadow: 0 4px #ba9357, 0 0 0 3px #ffffffeb, 0 0 18px #ffca3a6b, 0 9px 15px var(--scene-shadow); }
   @keyframes reveal { 0% { transform: scale(.58) rotateY(-80deg); } 68% { transform: scale(1.11); } }
   @keyframes halo { 0%, 100% { opacity: 0; scale: .52; } 35% { opacity: 1; scale: 1.35; rotate: 18deg; } }
+  @keyframes halo-bonus { 0%, 100% { opacity: 0; scale: .72; } 36% { opacity: 1; scale: 1.38; rotate: 20deg; } }
+  @keyframes halo-lightning { 0%, 100% { opacity: 0; scale: .72; } 34% { opacity: 1; scale: 1.48; rotate: 28deg; } }
   .game[data-phase="wrong"] .answer-box { animation: ghost-in .25s both, wobble .4s .2s both; }
   .game[data-phase="wrong"] .mascot-slot { animation: curious .6s both; }
   @keyframes ghost-in { from { opacity: .28; scale: .8; } to { opacity: 1; scale: 1; } }
@@ -377,6 +420,9 @@
   .summary h2 { font-size: clamp(1.65rem, 4.3vw, 2.3rem); }
   .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; margin: 17px 0 11px; }
   .stats > div { background: #f2f6e5; padding: 7px 3px; border-radius: 12px; }
+  .stats .stat-wide { grid-column: 1 / -1; background: linear-gradient(100deg, #ffe2ef 0%, #fff3c7 34%, #daf8e8 67%, #dff1ff 100%); border: 1.5px solid #dfbdf2; }
+  .stats .stat-wide dt { color: #523073; }
+  .stats .stat-wide dd { color: #311d52; font-size: 1.18rem; }
   .stats dt { font-size: .73rem; color: var(--muted); font-weight: 800; }
   .stats dd { font-size: 1.43rem; font-weight: 950; margin: 1px 0 0; }
   .summary-copy { color: var(--muted); font-size: .85rem; font-weight: 800; }
@@ -423,10 +469,10 @@
   }
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation-duration: 0s !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; transition-duration: 0s !important; }
-    .celebration, .rainbow, .answer-box::before, .mic-button::before, .mic-button::after { display: none !important; }
+    .celebration, .rainbow, .answer-box::before, .mic-button::before, .mic-button::after, .bonus-pop::after { display: none !important; }
     .token.active, .token.removing, .game[data-attentive="true"] .answer-portal, .game[data-attentive="true"] .mic-signal { scale: 1; }
     .game[data-attentive="true"] .operand .mascot-slot { translate: none; rotate: none; }
-    .reward-area button, .intro-title, .playfield, .buddy-art, .buddy-shadow, .eyes, .answer-portal, .answer-portal svg { animation: none !important; }
+    .reward-area button, .intro-title, .playfield, .buddy-art, .buddy-shadow, .eyes, .answer-portal, .answer-portal svg, .bonus-pop { animation: none !important; }
   }
 </style>
 <link rel="stylesheet" href="./resources/scenes/scene.css">
@@ -460,11 +506,13 @@
     <symbol id="i-book" viewBox="0 0 24 24"><path d="M12 5c-3-2-7-2-9-.5v14C6 17 9 17 12 19c3-2 6-2 9-.5v-14C19 3 15 3 12 5Zm0 0v14M6 8h3m6 3h3m-3-3h3"/></symbol>
     <symbol id="i-music" viewBox="0 0 24 24"><path d="M9 18V5l11-2v13M9 8l11-2"/><ellipse cx="6" cy="18" rx="3" ry="2.3"/><ellipse cx="17" cy="16" rx="3" ry="2.3"/><path class="mute-mark" d="m3 3 18 18" stroke-width="2.5"/></symbol>
     <symbol id="i-sound" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3zm13 0a4 4 0 0 1 0 6m3-9a8 8 0 0 1 0 12"/><path class="mute-mark" d="m3 3 18 18" stroke-width="2.5"/></symbol>
+    <symbol id="i-broadcast" viewBox="0 0 24 24"><path d="M4 6.5A2.5 2.5 0 0 1 6.5 4h11A2.5 2.5 0 0 1 20 6.5v7a2.5 2.5 0 0 1-2.5 2.5H11l-4.5 3.5V16H6.5A2.5 2.5 0 0 1 4 13.5Z"/><path d="M9 10v.01M12 8.5v3M15 7.5v5"/><path class="mute-mark" d="m3 3 18 18" stroke-width="2.5"/></symbol>
     <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="2.5" width="6" height="12" rx="3"/><path d="M6 10.5v1.5a6 6 0 0 0 12 0v-1.5M12 18v3.5m-3.5 0h7"/></symbol>
     <symbol id="i-stop" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="3.8" fill="currentColor" stroke="none"/></symbol>
     <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5" stroke-width="3"/></symbol>
     <symbol id="i-pause" viewBox="0 0 24 24"><path d="M8 5v14m8-14v14" stroke-width="4.5"/></symbol>
     <symbol id="i-star" viewBox="0 0 30 30"><path d="m15 2 3.9 8.1 8.9 1.3-6.4 6.3 1.5 8.9-7.9-4.2-7.9 4.2 1.5-8.9-6.4-6.3 8.9-1.3Z" fill="#ffdc62" stroke="#a86b27" stroke-width="1.5" stroke-linejoin="round"/></symbol>
+    <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13.5 2.5 5 13.5h6l-1.5 8 9.5-11.5h-6Z" fill="#ffd859" stroke="#a66316" stroke-width="1.7" stroke-linejoin="round"/></symbol>
     <symbol id="i-jar" viewBox="0 0 32 39"><path d="M9 9h14v4c5 2 6 5 6 9v9c0 4-3 6-7 6H10c-4 0-7-2-7-6v-9c0-4 1-7 6-9Z" fill="#bbebdf" stroke="#41766d" stroke-width="2"/><rect x="7" y="3" width="18" height="7" rx="3" fill="#e4b674" stroke="#7c5c3c" stroke-width="2"/><use href="#i-star" x="7" y="15" width="18" height="18"/><path d="M7 22v6" stroke="white" stroke-width="2" stroke-linecap="round"/></symbol>
     <symbol id="i-rainbow" viewBox="0 0 32 30"><path d="M3 24a13 13 0 0 1 26 0" stroke="#ee887b" stroke-width="4" fill="none"/><path d="M7 24a9 9 0 0 1 18 0" stroke="#f5bd60" stroke-width="4" fill="none"/><path d="M11 24a5 5 0 0 1 10 0" stroke="#72b3aa" stroke-width="4" fill="none"/><path d="M3 24h5m16 0h5" stroke="#417568" stroke-width="3" stroke-linecap="round"/></symbol>
     <symbol id="i-balloon" viewBox="0 0 32 42"><path d="M16 28c-8-2-12-8-12-15a12 12 0 0 1 24 0c0 7-4 13-12 15Z" fill="var(--balloon,#f8a093)" stroke="#744950" stroke-width="1.7"/><path d="m16 28-2 4h4zm0 4c-6 3 5 3 0 9" fill="none" stroke="#744950" stroke-width="1.7" stroke-linecap="round"/><path d="M9 12c.4-3 1.6-4.3 4-5" fill="none" stroke="#fff3d9" stroke-width="2.8" stroke-linecap="round"/></symbol>
@@ -501,6 +549,10 @@
         <span id="voice-status" class="state-pill" role="status"></span>
         <button id="test-mic" class="soft test-button" type="button"></button>
       </div>
+      <div id="broadcast-check" class="broadcast-check" hidden>
+        <span id="broadcast-status" class="state-pill" role="status"></span>
+        <button id="test-broadcast" class="soft test-button" type="button"></button>
+      </div>
       <div class="test-readout">
         <div class="test-readout-status" role="status">
           <p id="test-result" class="test-result"></p>
@@ -534,10 +586,12 @@
       <div class="tools">
         <button class="round" type="button" data-audio="musicEnabled" aria-pressed="true" data-en-label="Music" data-zh-label="音乐"><svg class="icon" aria-hidden="true"><use href="#i-music"/></svg></button>
         <button class="round" type="button" data-audio="sfxEnabled" aria-pressed="true" data-en-label="Sound effects" data-zh-label="音效"><svg class="icon" aria-hidden="true"><use href="#i-sound"/></svg></button>
+        <button class="round" type="button" data-audio="voiceBroadcast" aria-pressed="true" data-en-label="Voice broadcast mode" data-zh-label="语音播报模式"><svg class="icon" aria-hidden="true"><use href="#i-broadcast"/></svg></button>
         <button id="game-book" class="round" type="button" data-en-label="Sticker Book" data-zh-label="贴纸册"><svg class="icon" aria-hidden="true"><use href="#i-book"/></svg><span id="game-book-badge" class="book-badge" hidden></span></button>
         <button id="pause-button" class="round" type="button" data-en-label="Pause" data-zh-label="暂停"><svg class="icon" aria-hidden="true"><use href="#i-pause"/></svg></button>
       </div>
     </header>
+    <div id="celebration-back" class="celebration celebration-back" aria-hidden="true"></div>
     <div id="reward-area" class="reward-area" data-en-label="Celebration balloons" data-zh-label="庆祝气球"></div>
     <div class="playfield">
       <div class="controls">
@@ -558,6 +612,7 @@
               <div id="mic-label" class="mic-label" role="status"></div>
             </div>
             <div id="game-meter" class="voice-meter" role="meter" data-en-label="Microphone level" data-zh-label="麦克风音量" aria-valuemin="0" aria-valuemax="10" aria-valuenow="0" hidden></div>
+            <button id="replay-question" class="replay-button" type="button" data-en-label="Read question again" data-zh-label="再读一遍题目" hidden><svg class="icon" aria-hidden="true"><use href="#i-broadcast"/></svg></button>
           </div>
         </div>
         <div class="hints">
@@ -583,6 +638,7 @@
           </div>
           <svg class="operator equal" viewBox="0 0 50 50" aria-hidden="true"><path d="M10 18h30M10 31h30" stroke="#347fab" stroke-width="8" stroke-linecap="round" transform="translate(0 3)"/><path d="M10 18h30M10 31h30" stroke="currentColor" stroke-width="8" stroke-linecap="round"/></svg>
           <div class="answer-slot">
+            <div id="bonus-pop" class="bonus-pop" hidden></div>
             <div id="voice-echo" class="echo" hidden></div>
             <div id="answer" class="answer-box"></div>
             <div class="number-plaque answer-plaque">
@@ -606,6 +662,7 @@
         <div><dt data-en="Revealed" data-zh="看答案"></dt><dd id="summary-revealed">0</dd></div>
         <div><dt data-en="Stars earned" data-zh="获得星星"></dt><dd id="summary-stars">0</dd></div>
         <div><dt data-en="Best Rainbow Streak" data-zh="最长连对"></dt><dd id="summary-streak">0</dd></div>
+        <div id="summary-quick-card" class="stat-wide"><dt data-en="⚡ Quick Voice Bonuses" data-zh="⚡ 语音闪答奖励"></dt><dd id="summary-quick">0</dd></div>
       </dl>
       <p id="summary-sticker-count" class="book-total"></p>
       <div id="summary-stickers" class="summary-stickers" hidden></div>
@@ -652,8 +709,16 @@
 </dialog>
 <script type="module">
 import {GameAudio} from "./resources/audio/index.js";
-import {StreamingUtterance} from "./resources/audio/recognition.js";
+import {QuestionBroadcaster, formatQuestionSpeech, sampleBroadcastQuestion} from "./resources/audio/broadcast.js";
+import {
+  OVERLAP_LEAD_IN_SECONDS,
+  StreamingUtterance,
+  classifyOverlapResult,
+  computeLeadInPadFrames,
+  voiceThresholds,
+} from "./resources/audio/recognition.js";
 import {loadSpeechParser} from "./resources/audio/transcripts.js";
+import {evaluateQuickBonus, formatResponseSeconds} from "./resources/bonus.js";
 import {buddy, tokens} from "./resources/numbers.js";
 import {scenes, defaultScene} from "./resources/scenes/index.js";
 import {
@@ -928,7 +993,7 @@ const SETTINGS_KEY = "number-buddies.settings";
 const REWARDS_KEY = "number-buddies.rewards";
 const defaults = {
   duration: "5", pace: "normal", operation: "add", difficulty: "seedling", language: "zh", scene: defaultScene.id,
-  music: .18, sfx: .55, musicEnabled: true, sfxEnabled: true, handsFree: true,
+  music: .18, sfx: .55, musicEnabled: true, sfxEnabled: true, handsFree: true, voiceBroadcast: true,
 };
 const pace = {
   relaxed: {hint: 8000, feedback: 2400, scale: 4 / 3},
@@ -996,6 +1061,7 @@ function soundSettings(location) {
       <input id="${location}-${key}" type="range" min="0" max="100" data-setting="${key}">
     </div>`).join("")}
     <label class="hands-free-toggle"><span data-en="Hands-free voice play" data-zh="免按键语音游戏"></span><input type="checkbox" data-setting="handsFree"></label>
+    <label class="hands-free-toggle"><span data-en="Voice broadcast mode" data-zh="语音播报模式"></span><input type="checkbox" data-setting="voiceBroadcast"></label>
   </div>`;
 }
 
@@ -1035,6 +1101,7 @@ function renderLanguage() {
   }
   renderScene();
   renderBookBadges();
+  renderBroadcastStatus();
 }
 
 function syncSettings() {
@@ -1046,6 +1113,7 @@ function syncSettings() {
   }
   for (const button of soundButtons) button.setAttribute("aria-pressed", settings[button.dataset.audio]);
   renderTitleMusic();
+  renderBroadcastStatus();
 }
 
 function shuffled(items) {
@@ -1143,6 +1211,7 @@ class Deck {
 const speech = await loadSpeechParser();
 
 const audio = new GameAudio(settings);
+const broadcaster = new QuestionBroadcaster();
 const titleMusic = $("title-music");
 
 function musicRequested() {
@@ -1181,6 +1250,8 @@ const messages = {
   almost: ["Almost! Let's count!", "差一点点，数一数！"],
   range: ["Type a number from 0 to 18.", "请输入 0 到 18 之间的数字。"],
   listening: ["Listening…", "正在听…"],
+  broadcasting: ["Reading question…", "正在播报题目…"],
+  broadcastListening: ["Reading — say answer anytime…", "正在播报，可直接回答…"],
   starting: ["Getting the microphone ready…", "正在准备麦克风…"],
   recognizing: ["Checking what you said…", "正在识别你说的数字…"],
   testRetry: ["Try saying one number from 0 to 18.", "请用普通话说一个 0 到 18 的数字。"],
@@ -1197,6 +1268,13 @@ const gameVoiceStateText = {
   ready: ["Voice Ready", "语音就绪"],
   unavailable: ["Voice Unavailable", "语音不可用"],
 };
+const broadcastStateText = {
+  loading: ["Loading Broadcast Voice", "正在加载播报语音"],
+  ready: ["Realistic Voice Ready", "拟真播报已就绪"],
+  browser: ["Browser Voice Ready", "浏览器语音播报"],
+  unavailable: ["Broadcast Unavailable", "语音播报不可用"],
+  speaking: ["Reading Question…", "正在播报题目…"],
+};
 const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
 let screen = "setup";
 let game = null;
@@ -1206,6 +1284,13 @@ let micProblem = null;
 let voicePoll = null;
 let statusRequest = null;
 let voice = null;
+let ttsState = "loading";
+let ttsPoll = null;
+let ttsStatusRequest = null;
+let broadcast = null;
+let lastBroadcastEndedAt = 0;
+let bgmDuckDoneAt = 0;
+let ambientResetTimer = null;
 let wakeLock = null;
 const minimumSpeechSeconds = .035;
 const speechLeadInSeconds = .3;
@@ -1299,6 +1384,7 @@ function beginWrap() {
 
 function expireGrace() {
   game.deadline = true;
+  cancelBroadcast();
   const active = voice?.owner === game.question && hasVoiceWork(voice);
   if (!active) {
     cancelVoice();
@@ -1308,6 +1394,7 @@ function expireGrace() {
 }
 
 function startSession() {
+  cancelBroadcast();
   cancelVoice();
   releaseRoundMicrophone();
   clearTestResult();
@@ -1317,7 +1404,8 @@ function startSession() {
     duration: settings.duration === "unlimited" ? Infinity : Number(settings.duration) * 60000,
     deck: new Deck(settings.difficulty === "seedling" ? 10 : 18, settings.operation),
     elapsed: 0, anchor: performance.now(), number: 0, stars: 0, displayedStars: 0, streak: 0, best: 0,
-    solved: 0, revealed: 0, stickers: [], tasks: new Map(), wrapping: false, deadline: false,
+    solved: 0, revealed: 0, quickCount: 0, lightningCount: 0, quickBonusStars: 0, quickStreak: 0, bestQuickMs: null,
+    stickers: [], tasks: new Map(), wrapping: false, deadline: false,
     microphone: null, micRetryAt: 0,
   };
   game = session;
@@ -1331,11 +1419,12 @@ function startSession() {
     micProblem = null;
     roundMicrophone(game);
   }
-  newQuestion();
+  newQuestion({waitForAudio: audioReady});
   refreshVoice({showLoading: false});
+  if (settings.voiceBroadcast) refreshBroadcastStatus({showLoading: false});
   audioReady.then(() => {
     if (game === session && !modal && game.number === 1 && game.phase === "open"
-        && game.elapsed < 900 && !voice) {
+        && game.elapsed < 900 && !voice && !settings.voiceBroadcast) {
       playUiTap();
       delayHandsFreeForCue("arrival", game.question.pace.scale);
       audio.cue("arrival", game.question.pace.scale);
@@ -1367,20 +1456,38 @@ function operatorSymbol(op) {
   return op === "-" ? "−" : "+";
 }
 
-function newQuestion() {
+function scheduleQuestionHint(question) {
+  if (!game || game.question !== question || question.hintScheduled || game.phase !== "open") return;
+  question.hintScheduled = true;
+  schedule("hint", question.pace.hint, () => {
+    game.hintWaiting = true;
+    maybeHint();
+  });
+}
+
+function newQuestion({waitForAudio = null} = {}) {
   if (!game || game.wrapping || game.elapsed >= game.duration) {
     if (game) endSession();
     return;
   }
+  cancelBroadcast();
   game.tasks.clear();
   const pair = game.deck.next(++game.number);
-  const question = {...pair, wrong: 0, pace: pace[settings.pace]};
+  const question = {
+    ...pair,
+    wrong: 0,
+    pace: pace[settings.pace],
+    paceKey: settings.pace,
+    hintScheduled: false,
+    bonusStartedAt: settings.voiceBroadcast ? null : game.elapsed,
+  };
   game.question = question;
   game.phase = "open";
   game.typed = "";
   game.hintWaiting = false;
   game.counting = false;
   game.result = null;
+  delete $("game").dataset.bonus;
   $("game").style.setProperty("--speed", question.pace.scale);
   $("left-buddy").innerHTML = renderNumberBuddies(pair.a);
   $("right-buddy").innerHTML = renderNumberBuddies(pair.b);
@@ -1394,8 +1501,10 @@ function newQuestion() {
   delete $("equation").dataset.hint;
   game.tiles = [...$("game").querySelectorAll(".token, .zero-token")];
   $("voice-echo").hidden = true;
+  $("bonus-pop").hidden = true;
   $("celebration").replaceChildren();
-  $("jar").classList.remove("jar-land");
+  $("celebration-back").replaceChildren();
+  $("jar").classList.remove("jar-land", "bonus-land");
   const label = localText(`Question ${game.number}`, `第 ${game.number} 题`);
   setText("question-label", label);
   const spoken = pair.op === "-"
@@ -1406,13 +1515,14 @@ function newQuestion() {
   renderAnswer();
   renderControls();
   animateQuestionArrival();
-  schedule("hint", question.pace.hint, () => {
-    game.hintWaiting = true;
-    maybeHint();
-  });
   if (game.number === 1) game.anchor = performance.now();
-  delayHandsFreeForCue("arrival", question.pace.scale);
-  if (game.number > 1) audio.cue("arrival", question.pace.scale);
+  if (settings.voiceBroadcast) {
+    broadcastCurrentQuestion({immediate: true, waitForAudio});
+  } else {
+    delayHandsFreeForCue("arrival", question.pace.scale);
+    if (game.number > 1) audio.cue("arrival", question.pace.scale);
+    scheduleQuestionHint(question);
+  }
 }
 
 function renderScore() {
@@ -1599,12 +1709,14 @@ function closeQuestion(needsReview) {
   if (needsReview) game.deck.revisit(game.question, game.number);
 }
 
-function addStars(earned) {
+function addStars(earned, bonusTier = "none") {
   const before = game.stars;
   game.stars += earned;
   rewards.stars += earned;
   rewards.stats.totalSolved++;
   if (settings.scene === "lagoon") rewards.stats.lagoonSolved++;
+  if (bonusTier !== "none") rewards.stats.quickSolved++;
+  if (bonusTier === "lightning") rewards.stats.lightningSolved++;
   rewards.stats.bestStreak = Math.max(rewards.stats.bestStreak, game.streak);
   const milestones = Math.floor(game.stars / 5) - Math.floor(before / 5);
   const newlyEarned = evaluateStickers(rewards);
@@ -1639,30 +1751,99 @@ function addBalloons(count) {
   while (area.children.length > 9) area.firstElementChild.remove();
 }
 
-function animateCelebration(earned) {
+function animateCelebration(earned, bonus = {tier: "none", baseStars: earned, bonusStars: 0}) {
   if (reducedMotion.matches) return;
+  const backLayer = $("celebration-back");
   const layer = $("celebration");
   const box = $("answer").getBoundingClientRect();
   const bounds = layer.getBoundingClientRect();
   const jar = $("jar-icon").getBoundingClientRect();
-  const startX = box.left + box.width / 2 - bounds.left - 13;
-  const startY = box.top + box.height / 2 - bounds.top - 13;
+  const centerX = box.left + box.width / 2 - bounds.left;
+  const centerY = box.top + box.height / 2 - bounds.top;
+  const starStartX = centerX - 13;
+  const starStartY = box.top - bounds.top + box.height * 0.18;
   const endX = jar.left + jar.width / 2 - bounds.left - 13;
   const endY = jar.top + jar.height / 2 - bounds.top - 13;
-  const burstColours = ["#ffb75d", "#ef799c", "#91d79f", "#83bcf0", "#b98bdf"];
-  const confetti = Array.from({length: 30}, (_, index) => {
-    const angle = index / 30 * Math.PI * 2;
-    const distance = 86 + Math.random() * 137;
+  const isLightning = bonus.tier === "lightning";
+  const isQuick = bonus.tier === "quick";
+  const isBonus = isLightning || isQuick;
+  const rainbowPalette = [
+    {fill: "#ff595e", stroke: "#b82d39", glow: "#ff595e"},
+    {fill: "#ff924c", stroke: "#b5551a", glow: "#ff924c"},
+    {fill: "#ffca3a", stroke: "#a87012", glow: "#ffca3a"},
+    {fill: "#52d681", stroke: "#228548", glow: "#52d681"},
+    {fill: "#2ec4b6", stroke: "#187a71", glow: "#2ec4b6"},
+    {fill: "#00bbf9", stroke: "#13709c", glow: "#00bbf9"},
+    {fill: "#9b5de5", stroke: "#5c2b99", glow: "#9b5de5"},
+    {fill: "#ff6b9d", stroke: "#ab2e5d", glow: "#ff6b9d"},
+  ];
+  const burstColours = isBonus
+    ? rainbowPalette.map(c => c.fill)
+    : ["#ffb75d", "#ef799c", "#91d79f", "#83bcf0", "#b98bdf"];
+  const confettiCount = isLightning ? 36 : isQuick ? 28 : 24;
+  const perimeterR = Math.max(box.width, box.height) * 0.42;
+  const confetti = Array.from({length: confettiCount}, (_, index) => {
+    const angle = index / confettiCount * Math.PI * 2;
+    const launchR = isBonus ? Math.max(36, perimeterR * 0.72) + Math.random() * 14 : 18 + Math.random() * 14;
+    const cStartX = centerX - 6.5 + Math.cos(angle) * launchR;
+    const cStartY = centerY - 6.5 + Math.sin(angle) * launchR;
+    const distance = (isLightning ? 88 : isQuick ? 78 : 74) + Math.random() * (isBonus ? 112 : 108);
     const dx = Math.cos(angle) * distance;
     const dy = Math.sin(angle) * distance;
-    const shape = index % 3 === 0 ? '<circle cx="8" cy="8" r="4"/>' : index % 3 === 1 ? '<rect x="4" y="3" width="8" height="10" rx="2"/>' : '<path d="m8 1 2.1 4.8 5.1.5-3.8 3.4 1.1 5.2-4.5-2.7-4.5 2.7 1.1-5.2L.8 6.3l5.1-.5Z"/>';
-    return `<svg class="confetti" viewBox="0 0 16 16" fill="${burstColours[index % burstColours.length]}" style="left:${startX}px;--burst-top:${startY}px;--mid-x:${dx * .59}px;--mid-y:${dy * .65 - 53}px;--dx:${dx}px;--dy:${dy + 112}px;--turn:${index % 2 ? "-" : ""}${160 + index * 12}deg">${shape}</svg>`;
+    const shapes = [
+      '<circle cx="8" cy="8" r="4"/>',
+      '<rect x="4" y="3" width="8" height="10" rx="2"/>',
+      '<path d="m8 1 2.1 4.8 5.1.5-3.8 3.4 1.1 5.2-4.5-2.7-4.5 2.7 1.1-5.2L.8 6.3l5.1-.5Z"/>',
+      '<path d="M8 1 9.9 6.1 15 8 9.9 9.9 8 15 6.1 9.9 1 8 6.1 6.1Z"/>',
+    ];
+    const shape = shapes[index % (isBonus ? 4 : 3)];
+    return `<svg class="confetti" viewBox="0 0 16 16" fill="${burstColours[index % burstColours.length]}" style="left:${cStartX.toFixed(1)}px;--burst-top:${cStartY.toFixed(1)}px;--mid-x:${(dx * .56).toFixed(1)}px;--mid-y:${(dy * .62 - 44).toFixed(1)}px;--dx:${dx.toFixed(1)}px;--dy:${(dy + 96).toFixed(1)}px;--turn:${index % 2 ? "-" : ""}${150 + index * 11}deg">${shape}</svg>`;
   }).join("");
+  const rings = isLightning
+    ? `<div class="bonus-ring" style="--cx:${centerX}px;--cy:${centerY}px;--ring-end:2.35"></div><div class="bonus-ring sparkle" style="--cx:${centerX}px;--cy:${centerY}px"></div>`
+    : isQuick
+      ? `<div class="bonus-ring" style="--cx:${centerX}px;--cy:${centerY}px;--ring-end:2.1;--ring-peak:.66"></div>`
+      : "";
+  const rayCount = isLightning ? 8 : isQuick ? 6 : 0;
+  const rays = rayCount > 0
+    ? Array.from({length: rayCount}, (_, index) => {
+        const angle = (index / rayCount) * Math.PI * 2 - Math.PI / 2;
+        const startDist = Math.max(52, perimeterR * 0.92);
+        const endDist = startDist + (isLightning ? 72 : 58) + (index % 2) * 16;
+        const sx = `${(Math.cos(angle) * startDist).toFixed(1)}px`;
+        const sy = `${(Math.sin(angle) * startDist).toFixed(1)}px`;
+        const rx = `${(Math.cos(angle) * endDist).toFixed(1)}px`;
+        const ry = `${(Math.sin(angle) * endDist).toFixed(1)}px`;
+        const rot = `${Math.round(angle * 180 / Math.PI) + 90}deg`;
+        const tone = rainbowPalette[index % rainbowPalette.length];
+        const useBolt = isLightning && index % 2 === 0;
+        const size = useBolt ? "19px" : "16px";
+        const delay = (0.04 + (index % 2) * 0.04).toFixed(2);
+        const icon = useBolt
+          ? `<path d="M13.5 2.5 5 13.5h6l-1.5 8 9.5-11.5h-6Z" fill="${tone.fill}" stroke="#fff" stroke-width="1.4" stroke-linejoin="round"/>`
+          : `<path d="M12 1.5 14.8 9.2 22.5 12 14.8 14.8 12 22.5 9.2 14.8 1.5 12 9.2 9.2Z" fill="${tone.fill}" stroke="#fff" stroke-width="1.3" stroke-linejoin="round"/>`;
+        return `<svg class="bolt-ray" viewBox="0 0 24 24" style="--cx:${centerX}px;--cy:${centerY}px;--sx:${sx};--sy:${sy};--rx:${rx};--ry:${ry};--rot:${rot};--ray-glow:${tone.glow};--ray-size:${size};--ray-delay:${delay}s">${icon}</svg>`;
+      }).join("")
+    : "";
+  const baseCount = bonus.baseStars ?? earned;
+  const bonusStarTones = [
+    {fill: "#ff6b9d", stroke: "#9e2553", glow: "#ff6b9d"},
+    {fill: "#00bbf9", stroke: "#0c648f", glow: "#00bbf9"},
+    {fill: "#9b5de5", stroke: "#51238c", glow: "#9b5de5"},
+    {fill: "#52d681", stroke: "#1b7a40", glow: "#52d681"},
+  ];
   const stars = Array.from({length: earned}, (_, index) => {
-    const top = Math.min(startY, endY) - 42 - 26 * index;
-    return `<svg class="flight" viewBox="0 0 30 30" style="--x0:${startX + 11 * index}px;--y0:${startY}px;--x1:${(startX + endX) / 2}px;--y1:${top}px;--x2:${endX}px;--y2:${endY}px"><use href="#i-star" width="30" height="30"/></svg>`;
+    const isBonusStar = index >= baseCount;
+    const top = Math.min(starStartY, endY) - 42 - 24 * index;
+    const x0 = starStartX + (index - (earned - 1) / 2) * 14;
+    if (!isBonusStar) {
+      return `<svg class="flight" viewBox="0 0 30 30" style="--x0:${x0.toFixed(1)}px;--y0:${starStartY.toFixed(1)}px;--x1:${((x0 + endX) / 2).toFixed(1)}px;--y1:${top.toFixed(1)}px;--x2:${endX}px;--y2:${endY}px"><use href="#i-star" width="30" height="30"/></svg>`;
+    }
+    const tone = bonusStarTones[(index - baseCount) % bonusStarTones.length];
+    return `<svg class="flight bonus-star" viewBox="0 0 30 30" style="--x0:${x0.toFixed(1)}px;--y0:${starStartY.toFixed(1)}px;--x1:${((x0 + endX) / 2).toFixed(1)}px;--y1:${top.toFixed(1)}px;--x2:${endX}px;--y2:${endY}px;--star-glow:${tone.glow}"><path d="m15 2 3.9 8.1 8.9 1.3-6.4 6.3 1.5 8.9-7.9-4.2-7.9 4.2 1.5-8.9-6.4-6.3 8.9-1.3Z" fill="${tone.fill}" stroke="${tone.stroke}" stroke-width="1.5" stroke-linejoin="round"/></svg>`;
   }).join("");
-  layer.innerHTML = confetti + stars;
+  backLayer.innerHTML = rings + rays + confetti;
+  layer.innerHTML = stars;
 }
 
 function nextOrSummary() {
@@ -1672,6 +1853,7 @@ function nextOrSummary() {
 
 function reveal() {
   if (!game || modal || !["open", "wrong"].includes(game.phase)) return;
+  cancelBroadcast();
   cancelVoice();
   stopCounting();
   game.tasks.clear();
@@ -1682,9 +1864,12 @@ function reveal() {
   game.result = game.question.answer;
   game.revealed++;
   game.streak = 0;
+  game.quickStreak = 0;
+  delete $("game").dataset.bonus;
   closeQuestion(true);
   renderScore();
   $("voice-echo").hidden = true;
+  $("bonus-pop").hidden = true;
   renderAnswer();
   renderControls();
   const revealCopy = game.question.op === "-"
@@ -1696,13 +1881,14 @@ function reveal() {
   schedule("feedback", game.question.pace.feedback, nextOrSummary);
 }
 
-function submit(number, attempt = null) {
+function submit(number, attempt = null, decoder = null) {
   if (!game || modal || game.phase !== "open" || (game.deadline && !attempt)) return;
   if (attempt && attempt.owner !== game.question) return;
   const question = game.question;
   const correct = number === question.answer;
   // Lock the question before side effects so only one submission can commit.
   game.phase = correct ? "correct" : "wrong";
+  cancelBroadcast();
   if (correct || !attempt?.automatic) cancelVoice();
   stopCounting();
   game.tasks.clear();
@@ -1722,6 +1908,9 @@ function submit(number, attempt = null) {
   if (!correct) {
     question.wrong++;
     game.streak = 0;
+    game.quickStreak = 0;
+    $("bonus-pop").hidden = true;
+    delete $("game").dataset.bonus;
     renderScore();
     showFeedback(localText(`You answered ${number}.`, `你回答了 ${number}。`), "try");
     schedule("wobble", 200, () => audio.cue("wrong"));
@@ -1747,24 +1936,70 @@ function submit(number, attempt = null) {
 
   game.solved++;
   const firstTry = question.wrong === 0;
-  const earned = firstTry ? 2 : 1;
+  const usedAsr = Boolean(attempt);
+  let responseMs = Infinity;
+  if (usedAsr) {
+    if (question.bonusStartedAt === null) {
+      responseMs = 0;
+    } else {
+      const answerElapsed = Number.isFinite(decoder?.speechStartedElapsed)
+        ? decoder.speechStartedElapsed
+        : game.elapsed;
+      responseMs = Math.max(0, answerElapsed - question.bonusStartedAt);
+    }
+  }
+  const bonus = evaluateQuickBonus({usedAsr, firstTry, responseMs, paceKey: question.paceKey});
+  const earned = bonus.totalStars;
   if (firstTry) {
     game.streak++;
     game.best = Math.max(game.best, game.streak);
   }
+  if (bonus.tier !== "none") {
+    game.quickCount++;
+    game.quickBonusStars += bonus.bonusStars;
+    game.quickStreak++;
+    if (bonus.tier === "lightning") game.lightningCount++;
+    game.bestQuickMs = game.bestQuickMs === null ? bonus.responseMs : Math.min(game.bestQuickMs, bonus.responseMs);
+    $("game").dataset.bonus = bonus.tier;
+    const pop = $("bonus-pop");
+    pop.dataset.tier = bonus.tier;
+    const combo = game.quickStreak >= 2 ? ` · ${game.quickStreak}×` : "";
+    const speedTag = bonus.responseMs > 0 ? ` <small>${formatResponseSeconds(bonus.responseMs)}</small>` : "";
+    pop.innerHTML = bonus.tier === "lightning"
+      ? `<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-bolt"/></svg><span>${localText(`YEAH! +${bonus.bonusStars}⭐${combo}`, `闪电秒答！+${bonus.bonusStars}⭐${combo}`)}</span>${speedTag}`
+      : `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.5 14.8 9.2 22.5 12 14.8 14.8 12 22.5 9.2 14.8 1.5 12 9.2 9.2Z" fill="#fff6a8" stroke="#6c3483" stroke-width="1.5" stroke-linejoin="round"/></svg><span>${localText(`SUPER! +${bonus.bonusStars}⭐${combo}`, `超快！+${bonus.bonusStars}⭐${combo}`)}</span>${speedTag}`;
+    pop.hidden = false;
+  } else {
+    game.quickStreak = 0;
+    $("bonus-pop").hidden = true;
+    delete $("game").dataset.bonus;
+  }
   closeQuestion(!firstTry);
-  const {milestones, unlocked} = addStars(earned);
+  const {milestones, unlocked} = addStars(earned, bonus.tier);
   const scale = question.pace.scale;
   renderScore();
-  const headline = unlocked ? localText("New sticker ready! ", "新贴纸可贴上！") : localText("Awesome! ", "太棒了！");
-  showFeedback(`${headline}${question.a} ${operatorSymbol(question.op)} ${question.b} = ${number}`, "good");
+  let headline;
+  if (bonus.tier === "lightning") {
+    headline = localText(`⚡ YEAH! (+${earned}⭐) `, `⚡ 闪电秒答！（+${earned}⭐）`);
+  } else if (bonus.tier === "quick") {
+    headline = localText(`✨ SUPER! (+${earned}⭐) `, `✨ 超快！（+${earned}⭐）`);
+  } else {
+    headline = localText("Awesome! ", "太棒了！");
+  }
+  const stickerSuffix = unlocked ? localText(" · New sticker ready!", " · 新贴纸可贴上！") : "";
+  showFeedback(`${headline}${question.a} ${operatorSymbol(question.op)} ${question.b} = ${number}${stickerSuffix}`, "good");
   if (reducedMotion.matches) {
     game.displayedStars = game.stars;
     renderScore();
   }
-  animateCelebration(earned);
+  animateCelebration(earned, bonus);
   audio.cue("flip", scale);
   audio.cue("correct", scale);
+  if (bonus.tier === "lightning") {
+    schedule("bonus", 150 * scale, () => audio.cue("lightningBonus", scale));
+  } else if (bonus.tier === "quick") {
+    schedule("bonus", 160 * scale, () => audio.cue("quickBonus", scale));
+  }
   schedule("confetti", 200 * scale, () => audio.cue("confetti", scale));
   schedule("flight", 500 * scale, () => audio.cue("flight", scale));
   if (game.streak === 3 || game.streak === 5) {
@@ -1784,7 +2019,9 @@ function submit(number, attempt = null) {
     game.displayedStars = game.stars;
     renderScore();
     $("jar").classList.add("jar-land");
+    if (bonus.tier !== "none") $("jar").classList.add("bonus-land");
     audio.cue("land", scale);
+    if (bonus.tier !== "none") audio.cue("quickLand", scale);
     if (milestones) addBalloons(milestones);
     if (unlocked) audio.cue("sticker", scale);
   });
@@ -1795,6 +2032,7 @@ function endSession() {
   if (!game) return;
   const summary = game;
   closeDialog(false);
+  cancelBroadcast();
   cancelVoice();
   releaseRoundMicrophone();
   game = null;
@@ -1814,7 +2052,15 @@ function endSession() {
   setText("summary-revealed", String(summary.revealed));
   setText("summary-stars", String(summary.stars));
   setText("summary-streak", String(summary.best));
+  const quickSummary = summary.quickCount > 0
+    ? localText(
+        `${summary.quickCount} (+${summary.quickBonusStars} ⭐${summary.bestQuickMs !== null ? ` · Best ${formatResponseSeconds(summary.bestQuickMs)}` : ""})`,
+        `${summary.quickCount} 次（+${summary.quickBonusStars} ⭐${summary.bestQuickMs !== null ? ` · 最快 ${formatResponseSeconds(summary.bestQuickMs)}` : ""}）`,
+      )
+    : "0";
+  setText("summary-quick", quickSummary);
   stopVoiceStatusCheck();
+  stopBroadcastStatusCheck();
   switchScreen("summary");
   renderBookBadges();
   $("summary-title").focus();
@@ -1822,6 +2068,7 @@ function endSession() {
 
 function returnToTitle() {
   closeDialog(false);
+  cancelBroadcast();
   cancelVoice();
   releaseRoundMicrophone();
   game = null;
@@ -1830,6 +2077,7 @@ function returnToTitle() {
   clearTestResult();
   switchScreen("setup");
   refreshVoice();
+  if (settings.voiceBroadcast) refreshBroadcastStatus({showLoading: ttsState !== "ready"});
   $("play").focus();
   playUiTap();
 }
@@ -1844,11 +2092,13 @@ function openDialog(kind, {listenForCommands = false} = {}) {
   modal = {dialog, focus: document.activeElement, listenForCommands};
   if (game) {
     document.body.classList.add("paused");
+    cancelBroadcast();
     cancelVoice();
     if (!listenForCommands) releaseRoundMicrophone();
     audio.cutEffects();
     renderControls();
   } else {
+    cancelBroadcast();
     if (voice) clearTestResult();
     cancelVoice();
   }
@@ -1875,6 +2125,10 @@ function closeDialog(resume = true) {
     tick();
     if (!game) return;
     if (game.deadline && game.phase === "open" && !voice) reveal();
+    if (game.phase === "open" && game.question && game.question.bonusStartedAt === null) {
+      game.question.bonusStartedAt = game.elapsed;
+    }
+    if (game.phase === "open" && !game.question?.hintScheduled) scheduleQuestionHint(game.question);
     renderControls();
     maybeHint();
   }
@@ -1933,6 +2187,7 @@ function renderVoice() {
   setText("game-voice-status", localText(...gameVoiceStateText[status]));
   const run = voice?.owner === game.question ? voice : null;
   const phase = run?.phase ?? "idle";
+  const speaking = Boolean(broadcast && !broadcast.isTest && broadcast.owner === game.question);
   const voicePause = Boolean(settings.handsFree && modal?.listenForCommands);
   const pausedRun = voicePause && voice?.owner === modal ? voice : null;
   $("pause-voice").hidden = !voicePause;
@@ -1943,6 +2198,8 @@ function renderVoice() {
   }
   const mic = $("mic");
   if ($("game").dataset.voice !== phase) $("game").dataset.voice = phase;
+  if (speaking) $("game").dataset.broadcast = "speaking";
+  else delete $("game").dataset.broadcast;
   renderVoiceAttention(run);
   if (mic.dataset.state !== phase) mic.dataset.state = phase;
   const canStart = game.phase === "open" && !game.deadline && !modal && testAvailable;
@@ -1950,6 +2207,9 @@ function renderVoice() {
   if (hideMic && !modal && document.activeElement === mic) $("question").focus({preventScroll: true});
   mic.hidden = hideMic;
   showMeter(gameMeter, phase === "listening" || autoReady);
+  const replay = $("replay-question");
+  replay.hidden = !settings.voiceBroadcast;
+  replay.setAttribute("aria-disabled", !(game.phase === "open" && !game.deadline && !modal));
   $("voice-help").hidden = !autoReady;
   if (settings.handsFree) {
     mic.setAttribute("aria-disabled", !canStart);
@@ -1963,7 +2223,11 @@ function renderVoice() {
       : localText("Use microphone", "使用麦克风"));
   }
   let label = "";
-  if (run) {
+  if (speaking && run?.phase === "listening") {
+    label = localText(...messages.broadcastListening);
+  } else if (speaking) {
+    label = localText(...messages.broadcasting);
+  } else if (run) {
     label = voiceMessage(phase);
   } else if (micProblem && !mic.hidden && settings.handsFree) {
     label = localText("Tap to retry the microphone", "点按重试麦克风");
@@ -1978,6 +2242,230 @@ function renderVoice() {
     );
   }
   if ($("mic-label").innerHTML !== label) $("mic-label").innerHTML = label;
+}
+
+function hasBrowserSpeech() {
+  return typeof window !== "undefined" && "speechSynthesis" in window && typeof SpeechSynthesisUtterance !== "undefined";
+}
+
+function renderBroadcastStatus() {
+  const row = $("broadcast-check");
+  if (!row) return;
+  row.hidden = !settings.voiceBroadcast;
+  if (!settings.voiceBroadcast) return;
+  const testing = Boolean(broadcast?.isTest);
+  const effectiveState = testing
+    ? "speaking"
+    : ttsState === "ready"
+      ? "ready"
+      : ttsState === "loading"
+        ? "loading"
+        : hasBrowserSpeech()
+          ? "browser"
+          : "unavailable";
+  const pill = $("broadcast-status");
+  pill.dataset.state = effectiveState === "browser" ? "ready" : effectiveState;
+  setText("broadcast-status", localText(...broadcastStateText[effectiveState]));
+  const testButton = $("test-broadcast");
+  const canPreview = testing || ttsState === "ready" || (ttsState === "unavailable" && hasBrowserSpeech());
+  testButton.setAttribute("aria-disabled", !canPreview);
+  setText("test-broadcast", testing ? localText("Stop Preview", "停止试听") : localText("Preview Voice", "试听播报"));
+}
+
+function stopBroadcastStatusCheck() {
+  clearTimeout(ttsPoll);
+  const previous = ttsStatusRequest;
+  ttsStatusRequest = null;
+  previous?.abort();
+}
+
+function isGameBroadcastActive() {
+  return Boolean(broadcast && !broadcast.isTest);
+}
+
+function isBroadcastAudioActive(now = performance.now()) {
+  return isGameBroadcastActive() || now < bgmDuckDoneAt;
+}
+
+function refreshBroadcastStatus({showLoading = true} = {}) {
+  stopBroadcastStatusCheck();
+  if (!settings.voiceBroadcast) {
+    renderBroadcastStatus();
+    return;
+  }
+  const language = settings.language;
+  if (showLoading && ttsState !== "ready") {
+    ttsState = "loading";
+    renderBroadcastStatus();
+  }
+
+  async function check() {
+    const request = new AbortController();
+    ttsStatusRequest = request;
+    const status = await broadcaster.checkStatus(language, {signal: request.signal});
+    if (ttsStatusRequest !== request || !settings.voiceBroadcast || settings.language !== language) return;
+    ttsState = status;
+    renderBroadcastStatus();
+    if (ttsState === "loading") ttsPoll = setTimeout(check, 1200);
+    else if (ttsState === "unavailable" && screen === "game") ttsPoll = setTimeout(check, 15000);
+  }
+
+  check();
+}
+
+function cancelBroadcast() {
+  if (!broadcast) return;
+  const current = broadcast;
+  broadcast = null;
+  clearTimeout(current.delayTimer);
+  clearTimeout(ambientResetTimer);
+  if (!current.isTest) {
+    const now = performance.now();
+    if (current.playing) lastBroadcastEndedAt = now;
+    bgmDuckDoneAt = Math.max(bgmDuckDoneAt, now + 180);
+  }
+  current.controller.abort();
+  broadcaster.stop(audio);
+  delete $("game").dataset.broadcast;
+  syncDucking();
+  renderBroadcastStatus();
+  if (game) renderVoice();
+}
+
+function sleepAbortable(ms, signal, assignTimer) {
+  if (ms <= 0) return Promise.resolve(!signal.aborted);
+  return new Promise(resolve => {
+    if (signal.aborted) {
+      resolve(false);
+      return;
+    }
+    const onAbort = () => {
+      clearTimeout(timer);
+      resolve(false);
+    };
+    const timer = setTimeout(() => {
+      signal.removeEventListener("abort", onAbort);
+      resolve(true);
+    }, ms);
+    assignTimer(timer);
+    signal.addEventListener("abort", onAbort, {once: true});
+  });
+}
+
+async function broadcastCurrentQuestion({immediate = false, waitForAudio = null} = {}) {
+  if (!game || modal || !settings.voiceBroadcast || game.phase !== "open" || game.deadline) return;
+  const question = game.question;
+  cancelBroadcast();
+  const controller = new AbortController();
+  const run = {owner: question, controller, delayTimer: null, isTest: false, playing: false, startedAt: 0};
+  broadcast = run;
+  // Keep BGM playing mixed with the broadcast while overlapping hands-free listening stays active.
+  syncDucking();
+  renderVoice();
+
+  const language = settings.language;
+  const text = formatQuestionSpeech(question, language, speech.numberWord);
+  const preferLocal = ttsState !== "unavailable";
+  // Prefetch TTS audio while the short arrival hop-in cue plays so speaking begins immediately.
+  const prefetch = preferLocal ? broadcaster.fetchAudio(text, language, {signal: controller.signal}) : null;
+  if (waitForAudio) {
+    try { await waitForAudio; } catch { /* Continue cleanly. */ }
+  }
+  const cueWait = immediate ? 0 : Math.min(220, audio.cueDuration("arrival", question.pace.scale));
+  const stillOpen = await sleepAbortable(cueWait, controller.signal, timer => { run.delayTimer = timer; });
+  if (!stillOpen || broadcast !== run) return;
+
+  if (prefetch) await prefetch;
+  if (broadcast !== run) return;
+
+  const {engine} = await broadcaster.speak(text, language, {
+    audio,
+    signal: controller.signal,
+    preferLocal,
+    allowFallback: true,
+    onStart: () => {
+      if (broadcast === run) {
+        run.playing = true;
+        run.startedAt = performance.now();
+      }
+    },
+  });
+  if (engine === "local" && ttsState !== "ready") {
+    ttsState = "ready";
+    renderBroadcastStatus();
+  }
+  if (broadcast !== run) return;
+
+  const endedAt = performance.now();
+  if (run.playing) lastBroadcastEndedAt = endedAt;
+  bgmDuckDoneAt = endedAt + 180;
+  broadcast = null;
+  delete $("game").dataset.broadcast;
+  // Broadcast ended: gently duck BGM for quiet listening without interrupting the already-live mic.
+  syncDucking();
+  clearTimeout(ambientResetTimer);
+  ambientResetTimer = setTimeout(() => {
+    if (voice && voice.phase === "listening" && !voice.voicedFrames) {
+      voice.ambient = Math.min(voice.ambient, .002);
+    }
+  }, 185);
+  if (game && game.question === question && game.phase === "open") {
+    if (question.bonusStartedAt === null) question.bonusStartedAt = game.elapsed;
+    scheduleQuestionHint(question);
+    renderVoice();
+  }
+}
+
+async function previewBroadcast() {
+  if (screen !== "setup" || !settings.voiceBroadcast) return;
+  if (broadcast?.isTest) {
+    cancelBroadcast();
+    return;
+  }
+  cancelVoice();
+  cancelBroadcast();
+  const controller = new AbortController();
+  const run = {owner: $("setup"), controller, delayTimer: null, isTest: true, playing: false, startedAt: 0};
+  broadcast = run;
+  renderBroadcastStatus();
+  await unlockAudio();
+  if (broadcast !== run) return;
+  const text = formatQuestionSpeech(sampleBroadcastQuestion(), settings.language, speech.numberWord);
+  const {engine} = await broadcaster.speak(text, settings.language, {
+    audio,
+    signal: controller.signal,
+    preferLocal: ttsState !== "unavailable",
+    allowFallback: true,
+    onStart: () => {
+      if (broadcast === run) {
+        run.playing = true;
+        run.startedAt = performance.now();
+      }
+    },
+  });
+  if (engine === "local" && ttsState !== "ready") ttsState = "ready";
+  if (broadcast === run) {
+    broadcast = null;
+    renderBroadcastStatus();
+  }
+}
+
+function handleBroadcastToggle(enabled) {
+  if (enabled) {
+    refreshBroadcastStatus({showLoading: ttsState !== "ready"});
+    if (game && !modal && game.phase === "open" && !game.deadline) {
+      broadcastCurrentQuestion({immediate: true});
+    }
+  } else {
+    stopBroadcastStatusCheck();
+    cancelBroadcast();
+    if (game && game.phase === "open" && game.question) {
+      if (game.question.bonusStartedAt === null) game.question.bonusStartedAt = game.elapsed;
+      if (!game.question.hintScheduled) scheduleQuestionHint(game.question);
+    }
+  }
+  renderBroadcastStatus();
+  if (game) renderVoice();
 }
 
 function voiceMessage(phase) {
@@ -2031,8 +2519,8 @@ function refreshVoice({showLoading = true} = {}) {
 }
 
 function syncDucking() {
-  // Keep speaker playback quiet before capture begins and while waiting for the first syllable.
-  audio.duck(Boolean(voice && ["preparing", "listening"].includes(voice.phase)));
+  // Keep BGM playing mixed with the question broadcast; duck only after broadcast ends while listening.
+  audio.duck(!isGameBroadcastActive() && Boolean(voice && ["preparing", "listening"].includes(voice.phase)));
 }
 
 const workletSource = `
@@ -2099,7 +2587,6 @@ function roundMicrophone(round) {
     }
     microphone.stream = stream;
     for (const track of stream.getAudioTracks()) {
-      track.enabled = false;
       track.addEventListener("ended", () => {
         if (game !== round || round.microphone !== microphone) return;
         releaseRoundMicrophone();
@@ -2148,10 +2635,9 @@ function detachCapture(attempt) {
   attempt.source?.disconnect();
   attempt.recorder?.disconnect();
   attempt.monitor?.disconnect();
-  attempt.stream?.getTracks().forEach(track => {
-    if (attempt.automatic) track.enabled = false;
-    else track.stop();
-  });
+  if (!attempt.automatic) {
+    attempt.stream?.getTracks().forEach(track => track.stop());
+  }
   attempt.stream = null;
   setMeterLevel(attempt.meter, 0);
   audio.capture(false);
@@ -2235,11 +2721,12 @@ function logVoiceFailure(attempt, transcript, parsed, reason) {
   }).catch(() => {});
 }
 
-function finishVoice(attempt, transcript = "") {
+function finishVoice(attempt, transcript = "", decoder = null) {
   tick();
   if (!isVoiceCurrent(attempt)) return;
   const wasTest = attempt.owner === $("setup");
   if (!attempt.automatic) cancelVoice();
+  const overlappedBroadcast = Boolean(attempt.automatic && !modal && decoder?.broadcastOverlap);
   if (attempt.automatic) {
     game.micRetryAt = performance.now() + (transcript === null ? 750 : 180);
     if (handleVoiceCommand(attempt, transcript)) return;
@@ -2250,6 +2737,26 @@ function finishVoice(attempt, transcript = "") {
   }
   const expected = !wasTest && attempt.owner === game?.question ? game.question.answer : null;
   const number = speech.parseAnswer(transcript, attempt.language, {expected});
+
+  // Guard against residual TTS speaker bleed during overlapping broadcast playback.
+  if (overlappedBroadcast && !wasTest && game?.question) {
+    const overlapReason = classifyOverlapResult({
+      transcript,
+      number,
+      question: game.question,
+      endedDuringBroadcast: decoder.endedDuringBroadcast,
+      endedAt: decoder.endedAt,
+      startedAt: decoder.startedAt,
+      broadcastStartedAt: decoder.broadcastStartedAt,
+      lastBroadcastEndedAt,
+      peakRms: decoder.peakRms,
+    });
+    if (overlapReason) {
+      logVoiceFailure(attempt, transcript, number, overlapReason);
+      return;
+    }
+  }
+
   if (transcript === null) {
     logVoiceFailure(attempt, null, null, "error");
   } else if (number === null) {
@@ -2260,7 +2767,7 @@ function finishVoice(attempt, transcript = "") {
   if (wasTest) {
     showTestResult(attempt.language, number, transcript);
   } else if (number !== null) {
-    submit(number, attempt);
+    submit(number, attempt, decoder);
   } else if (game.deadline && !(attempt.automatic && hasVoiceWork(attempt))) {
     reveal();
   } else {
@@ -2296,8 +2803,12 @@ function handleVoiceCommand(attempt, transcript) {
     const symbol = operatorSymbol(op);
     showFeedback(localText(`What is ${a} ${symbol} ${b}?`, `${a} ${symbol} ${b} 等于几？`));
     animateQuestionArrival();
-    delayHandsFreeForCue("arrival", questionPace.scale);
-    audio.cue("arrival", questionPace.scale);
+    if (settings.voiceBroadcast) {
+      broadcastCurrentQuestion({immediate: true});
+    } else {
+      delayHandsFreeForCue("arrival", questionPace.scale);
+      audio.cue("arrival", questionPace.scale);
+    }
     return true;
   }
   if (command === "hint") {
@@ -2330,6 +2841,7 @@ function beginVoice(owner, {automatic = false} = {}) {
     owner, automatic, language: settings.language, phase: "preparing", chunks: [], bufferedFrames: 0, frames: 0,
     meter: owner === $("setup") ? setupMeter : owner === modal ? pauseMeter : gameMeter,
     voicedFrames: 0, lastSpeech: 0, ambient: .001, rate: 0, meterLevel: 0,
+    overlapHotBlocks: 0, overlapHotFrames: 0, overlapHotPeakRms: 0,
     activeDecoder: null, pendingDecoders: [], decoder: null, decoders: new Set(),
   };
   voice = attempt;
@@ -2368,7 +2880,8 @@ function beginVoice(owner, {automatic = false} = {}) {
     micProblem = null;
     if (!automatic) audio.cue("micStart");
     // Leave speaker and room decay headroom after music fade-out (120 ms) or micStart (180 ms) before capture begins.
-    const musicHeadroom = Math.max(0, 210 - (performance.now() - duckStartedAt));
+    // When voice broadcast is active, start capture immediately so listening overlaps with AEC active.
+    const musicHeadroom = automatic && isGameBroadcastActive() ? 0 : Math.max(0, 210 - (performance.now() - duckStartedAt));
     const cueHeadroom = !automatic && audio.cueDuration("micStart") ? audio.cueDuration("micStart") + 80 : 0;
     attempt.prepare = setTimeout(() => startCapture(attempt), Math.max(musicHeadroom, cueHeadroom));
   }).catch(error => {
@@ -2419,10 +2932,10 @@ function startCapture(attempt) {
   audio.capture(true);
 }
 
-function pushLeadIn(attempt, part) {
+function pushLeadIn(attempt, part, maxSeconds = speechLeadInSeconds) {
   attempt.chunks.push(part);
   attempt.bufferedFrames += part.length;
-  const maxLeadIn = attempt.rate * speechLeadInSeconds;
+  const maxLeadIn = attempt.rate * maxSeconds;
   while (attempt.chunks.length > 1 && attempt.bufferedFrames - attempt.chunks[0].length >= maxLeadIn) {
     attempt.bufferedFrames -= attempt.chunks.shift().length;
   }
@@ -2445,20 +2958,62 @@ function receiveAudio(attempt, chunk) {
   const level = clamp((20 * Math.log10(rms) + 58) / 44, 0, 1);
   attempt.meterLevel += (level - attempt.meterLevel) * (level > attempt.meterLevel ? .65 : .19);
   setMeterLevel(attempt.meter, Math.round(attempt.meterLevel * meterSegments));
-  const threshold = clamp(attempt.ambient * 3, .003, .027);
+  const broadcastAudio = Boolean(attempt.automatic && !modal && isBroadcastAudioActive());
+  const musicLevel = settings.musicEnabled ? settings.music : 0;
+  const {onset, hold} = voiceThresholds({ambient: attempt.ambient, broadcastAudio, musicLevel});
+  const threshold = attempt.voicedFrames ? hold : onset;
+  const leadInSeconds = broadcastAudio
+    ? (OVERLAP_LEAD_IN_SECONDS[attempt.language] ?? .04)
+    : speechLeadInSeconds;
   const minSpeechFrames = attempt.rate * minimumSpeechSeconds;
   if (rms >= threshold) {
     const wasSpeech = attempt.voicedFrames >= minSpeechFrames;
     if (!attempt.voicedFrames) {
+      // During active BGM/TTS broadcast, require two consecutive blocks (~42 ms) so single BGM plucks never trigger ASR.
+      if (broadcastAudio && ++attempt.overlapHotBlocks < 2) {
+        attempt.overlapHotFrames += part.length;
+        attempt.overlapHotPeakRms = Math.max(attempt.overlapHotPeakRms, rms);
+        attempt.chunks.push(part);
+        attempt.bufferedFrames += part.length;
+        attempt.frames = attempt.bufferedFrames;
+        return;
+      }
+      const priorHotFrames = attempt.overlapHotFrames;
+      const peakRms = Math.max(attempt.overlapHotPeakRms, rms);
+      attempt.overlapHotBlocks = 0;
+      attempt.overlapHotFrames = 0;
+      attempt.overlapHotPeakRms = 0;
+      const now = performance.now();
+      const playingNow = Boolean(broadcast && !broadcast.isTest && broadcast.playing);
+      const overlapContext = {
+        broadcastOverlap: isBroadcastAudioActive(now) || (now - lastBroadcastEndedAt < 220),
+        broadcastStartedAt: playingNow ? broadcast.startedAt : 0,
+        startedAt: now,
+        peakRms,
+      };
       if (attempt.automatic) {
         stopCounting();
         attempt.limit = setTimeout(() => stopRecording(attempt), 5000);
       }
-      pushLeadIn(attempt, part);
-      attempt.frames = attempt.bufferedFrames;
-      attempt.voicedFrames = part.length;
+      if (priorHotFrames > 0) {
+        attempt.chunks.push(part);
+        attempt.bufferedFrames += part.length;
+      } else {
+        pushLeadIn(attempt, part, leadInSeconds);
+      }
+      const initialVoicedFrames = priorHotFrames + part.length;
+      const leadPadFrames = computeLeadInPadFrames({
+        bufferedFrames: attempt.bufferedFrames,
+        voicedFrames: initialVoicedFrames,
+        rate: attempt.rate,
+        maxFrames: attempt.maxFrames,
+      });
+      attempt.frames = leadPadFrames + attempt.bufferedFrames;
+      attempt.voicedFrames = initialVoicedFrames;
       attempt.lastSpeech = attempt.frames;
-      if (!attempt.automatic || attempt.pendingDecoders.length < 2) startStreamingUtterance(attempt);
+      if (!attempt.automatic || attempt.pendingDecoders.length < 2) {
+        startStreamingUtterance(attempt, overlapContext, leadPadFrames);
+      }
       attempt.chunks = [];
       attempt.bufferedFrames = 0;
     } else {
@@ -2467,19 +3022,25 @@ function receiveAudio(attempt, chunk) {
       attempt.lastSpeech = attempt.frames;
       attempt.chunks = [];
       attempt.bufferedFrames = 0;
-      attempt.decoder?.append([part]);
+      if (attempt.decoder) {
+        attempt.decoder.peakRms = Math.max(attempt.decoder.peakRms, rms);
+        attempt.decoder.append([part]);
+      }
     }
     if (attempt.automatic && !modal && !wasSpeech && attempt.voicedFrames >= minSpeechFrames) {
       renderVoiceAttention(attempt);
     }
   } else if (!attempt.voicedFrames) {
+    attempt.overlapHotBlocks = 0;
+    attempt.overlapHotFrames = 0;
+    attempt.overlapHotPeakRms = 0;
     attempt.ambient = .86 * attempt.ambient + .14 * rms;
     // Keep quiet consonants that precede the first block loud enough to trigger recording.
-    pushLeadIn(attempt, part);
+    pushLeadIn(attempt, part, leadInSeconds);
     attempt.frames = attempt.bufferedFrames;
   } else {
     attempt.frames += part.length;
-    if (attempt.automatic) pushLeadIn(attempt, part);
+    if (attempt.automatic) pushLeadIn(attempt, part, leadInSeconds);
     attempt.decoder?.append([part]);
   }
   const speechStarted = attempt.automatic ? attempt.voicedFrames > 0 : attempt.voicedFrames >= attempt.rate * minimumSpeechSeconds;
@@ -2490,15 +3051,29 @@ function receiveAudio(attempt, chunk) {
   }
 }
 
-function startStreamingUtterance(attempt) {
+function startStreamingUtterance(attempt, overlapContext = null, leadPadFrames = 0) {
   const onPartial = attempt.owner === $("setup")
     ? text => { if (isVoiceCurrent(attempt)) showTestPartial(attempt.language, text); }
     : null;
-  const decoder = new StreamingUtterance(attempt.language, attempt.rate, {onPartial});
+  const now = overlapContext?.startedAt ?? performance.now();
+  const playingNow = Boolean(broadcast && !broadcast.isTest && broadcast.playing);
+  const broadcastOverlap = overlapContext
+    ? overlapContext.broadcastOverlap
+    : (isBroadcastAudioActive(now) || (now - lastBroadcastEndedAt < 220));
+  const decoder = new StreamingUtterance(attempt.language, attempt.rate, {onPartial, overlap: broadcastOverlap});
+  decoder.broadcastOverlap = broadcastOverlap;
+  decoder.broadcastStartedAt = overlapContext
+    ? overlapContext.broadcastStartedAt
+    : (playingNow ? broadcast.startedAt : 0);
+  decoder.startedAt = now;
+  decoder.peakRms = overlapContext?.peakRms ?? 0;
+  decoder.endedDuringBroadcast = false;
+  decoder.endedAt = 0;
+  decoder.speechStartedElapsed = game ? game.elapsed : null;
   attempt.decoder = decoder;
   attempt.decoders.add(decoder);
   decoder.result.then(() => attempt.decoders.delete(decoder));
-  decoder.append(attempt.chunks);
+  decoder.append(leadPadFrames > 0 ? [new Float32Array(leadPadFrames), ...attempt.chunks] : attempt.chunks);
 }
 
 function stopRecording(attempt) {
@@ -2507,6 +3082,10 @@ function stopRecording(attempt) {
   const {rate, voicedFrames} = attempt;
   const decoder = attempt.decoder;
   attempt.decoder = null;
+  if (decoder) {
+    decoder.endedDuringBroadcast = Boolean(broadcast && !broadcast.isTest && broadcast.playing);
+    decoder.endedAt = performance.now();
+  }
   const keepDecoder = Boolean(decoder) && voicedFrames >= rate * minimumSpeechSeconds
     && (!attempt.automatic || attempt.pendingDecoders.length < 2);
   if (keepDecoder) decoder.finish();
@@ -2529,6 +3108,9 @@ function stopRecording(attempt) {
   attempt.frames = attempt.bufferedFrames;
   attempt.lastSpeech = 0;
   attempt.voicedFrames = 0;
+  attempt.overlapHotBlocks = 0;
+  attempt.overlapHotFrames = 0;
+  attempt.overlapHotPeakRms = 0;
   // Cap the backlog while keeping the earliest clips for the current question.
   if (keepDecoder) attempt.pendingDecoders.push(decoder);
   if (!modal) renderVoiceAttention(attempt);
@@ -2551,7 +3133,7 @@ async function recognizeVoiceClip(attempt, decoder) {
   if (!isVoiceCurrent(attempt) || attempt.activeDecoder !== decoder) return;
   attempt.activeDecoder = null;
   if (transcript === null) refreshVoice({showLoading: false});
-  finishVoice(attempt, transcript);
+  finishVoice(attempt, transcript, decoder);
   if (attempt.automatic) {
     recognizeNextVoiceClip(attempt);
     if (!modal && isVoiceCurrent(attempt)) renderVoiceAttention(attempt);
@@ -2560,6 +3142,7 @@ async function recognizeVoiceClip(attempt, decoder) {
 
 function pressMic(owner) {
   tick();
+  cancelBroadcast();
   if (settings.handsFree && game && game.question === owner && !modal) {
     if (!micProblem || game.phase !== "open" || game.deadline || voiceState !== "ready"
         || !navigator.mediaDevices?.getUserMedia) return;
@@ -2599,12 +3182,16 @@ function changeSetting(input) {
   saveSettings();
   if (input.type !== "range") playUiTap();
   if (key === "language") {
+    cancelBroadcast();
     renderLanguage();
     cancelVoice();
     clearTestResult();
     refreshVoice();
+    ttsState = "loading";
+    if (settings.voiceBroadcast) refreshBroadcastStatus();
   }
   if (key === "scene") renderScene();
+  if (key === "voiceBroadcast") handleBroadcastToggle(value);
   if (key === "handsFree" && game) {
     if (value) micProblem = null;
     else {
@@ -2624,6 +3211,7 @@ for (const button of soundButtons) {
     settings[key] = !settings[key];
     saveSettings();
     playUiTap();
+    if (key === "voiceBroadcast") handleBroadcastToggle(settings[key]);
   });
 }
 titleMusic.addEventListener("click", () => {
@@ -2697,6 +3285,14 @@ $("question").addEventListener("animationend", event => {
 $("play").addEventListener("click", startSession);
 $("again").addEventListener("click", startSession);
 $("test-mic").addEventListener("click", () => pressMic($("setup")));
+$("test-broadcast").addEventListener("click", previewBroadcast);
+$("replay-question").addEventListener("click", () => {
+  tick();
+  if (game && !modal && settings.voiceBroadcast && game.phase === "open" && !game.deadline) {
+    broadcastCurrentQuestion({immediate: true});
+    $("question").focus({preventScroll: true});
+  }
+});
 $("mic").addEventListener("click", () => { if (game) pressMic(game.question); });
 $("show-me").addEventListener("click", () => {
   tick();
@@ -2750,12 +3346,17 @@ document.addEventListener("keydown", event => {
 });
 document.addEventListener("visibilitychange", () => {
   syncWakeLock();
+  if (document.hidden) cancelBroadcast();
+  else if (game && game.phase === "open" && !broadcast && game.question) {
+    if (game.question.bonusStartedAt === null) game.question.bonusStartedAt = game.elapsed;
+    if (!game.question.hintScheduled) scheduleQuestionHint(game.question);
+  }
   if (!document.hidden || !game || !settings.handsFree) return;
   if (voice?.automatic) cancelVoice();
   releaseRoundMicrophone();
   if (game.deadline && game.phase === "open" && !modal) reveal();
 });
-window.addEventListener("pagehide", () => { cancelVoice(); releaseRoundMicrophone(); });
+window.addEventListener("pagehide", () => { cancelBroadcast(); cancelVoice(); releaseRoundMicrophone(); });
 
 switchScreen("setup");
 renderLanguage();
@@ -2763,6 +3364,7 @@ syncSettings();
 titleMusic.hidden = !(window.AudioContext || window.webkitAudioContext);
 if (musicRequested()) unlockAudio();
 refreshVoice();
+if (settings.voiceBroadcast) refreshBroadcastStatus();
 requestAnimationFrame(frame);
 </script>
 </body>
