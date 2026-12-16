@@ -70,7 +70,7 @@ To remove a named profile, choose **Edit player → Delete player** and confirm.
 
 Choose **English** or **中文** above Play to set the selected player's interface and speech recognition language. In Mandarin mode, voice answers must be recognized as Chinese number words.
 
-Open **Settings → Round** to choose a round length, pace, operation, difficulty, language, or scene. You can also switch scenes from Pause during a round. Select **Test Mic** under **Audio & Voice** to grant browser microphone permission and try saying a number.
+Open **Settings → Round** to choose a round length, pace, operation, difficulty, or scene. You can also switch scenes from Pause during a round. Select **Test Mic** under **Audio & Voice** to grant browser microphone permission and try saying a number.
 
 **Hands-free voice play** is on by default. Allow microphone access when the round starts. Read the equation on screen, wait for **Listening**, then say one number. With sound effects enabled, a short chime cues each turn. The microphone keeps listening while the game checks your answer, so you can pause briefly and try again on the same equation. A correct answer advances the round automatically. A wrong answer brings up counting blocks and another try. Unclear speech leaves the score alone.
 
