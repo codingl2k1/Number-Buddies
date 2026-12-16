@@ -12,11 +12,13 @@ Number Buddies is a bilingual addition and subtraction game for kids. Practice a
 
 ## Screenshots
 
+[Browse the 3:4 portrait screenshots](docs/screenshots/portrait).
+
 ### Main page
 
 | English | Mandarin |
 | :---: | :---: |
-| ![Number Buddies title screen with Quick Setup in English](docs/screenshots/title-en.png) | ![Number Buddies title screen with Quick Setup in Mandarin](docs/screenshots/title-zh.png) |
+| ![Number Buddies title screen with the player card and language switch in English](docs/screenshots/title-en.png) | ![Number Buddies title screen with the player card and language switch in Mandarin](docs/screenshots/title-zh.png) |
 
 ### Scenes
 
@@ -36,9 +38,9 @@ A correct answer brings confetti and sends stars to the jar. A wrong answer brin
 
 ### Round summary
 
-Every round ends with the Adventure Complete summary, which shows the equations solved and revealed, stars earned, the best Rainbow Streak, Quick Voice Bonuses, and any new stickers.
+The Adventure Complete summary shows how many equations you solved or revealed, the stars you earned, your best streak, and any Quick Voice Bonuses or new stickers.
 
-![Adventure Complete summary with the Magic Wand and Happy Daisy ready to add to the album](docs/screenshots/round-summary.png)
+![Adventure Complete summary with five equations solved, one answer revealed, and two new stickers](docs/screenshots/round-summary.png)
 
 ### Sticker Album
 
