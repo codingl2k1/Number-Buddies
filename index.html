@@ -3289,13 +3289,11 @@ async function broadcastCurrentQuestion({immediate = false, waitForAudio = null,
   const stillOpen = await sleepAbortable(cueWait, controller.signal, timer => { run.delayTimer = timer; });
   if (!stillOpen || broadcast !== run) return;
 
-  if (prefetch) await prefetch;
-  if (broadcast !== run) return;
-
   const {engine} = await broadcaster.speak(text, language, {
     audio,
     signal: controller.signal,
     preferLocal,
+    prefetch,
     allowFallback: true,
     onStart: () => {
       if (broadcast === run) {
@@ -3304,11 +3302,11 @@ async function broadcastCurrentQuestion({immediate = false, waitForAudio = null,
       }
     },
   });
+  if (broadcast !== run) return;
   if (engine === "local" && ttsState !== "ready") {
     ttsState = "ready";
     renderBroadcastStatus();
   }
-  if (broadcast !== run) return;
 
   const endedAt = performance.now();
   question.practice.pause(practicePause, false, endedAt);
@@ -3358,11 +3356,10 @@ async function previewBroadcast() {
       }
     },
   });
+  if (broadcast !== run) return;
   if (engine === "local" && ttsState !== "ready") ttsState = "ready";
-  if (broadcast === run) {
-    broadcast = null;
-    renderBroadcastStatus();
-  }
+  broadcast = null;
+  renderBroadcastStatus();
 }
 
 function handleBroadcastToggle(enabled) {

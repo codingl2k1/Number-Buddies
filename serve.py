@@ -59,6 +59,7 @@ TTS_MODEL_RELEASE = "https://github.com/k2-fsa/sherpa-onnx/releases/download/tts
 VOCODER_MODEL_RELEASE = "https://github.com/k2-fsa/sherpa-onnx/releases/download/vocoder-models"
 MAX_TTS_TEXT_LENGTH = 120
 TTS_CACHE_LIMIT = 256
+TTS_CACHED_WARMUP_TIMEOUT = 5
 
 
 @dataclass(frozen=True)
@@ -111,17 +112,17 @@ TTS_MODELS = {
             ),
         ),
     ),
-    # Warm, friendly American English teacher voice (Kokoro v1.1 af_maple, sid 0).
+    # Kokoro v1.0 af_heart (sid 3), paced for early learners.
     "en": TtsModel(
         kind="kokoro",
-        label="Kokoro v1.1 English neural TTS",
-        name="kokoro-multi-lang-v1_1",
-        size=364_855_331,
-        sha256="b78e1ac42b852e839cceaafbe88f66806bf5860992d1d7b9a3f2ad1198427aed",
-        files=("model.onnx", "voices.bin", "tokens.txt", "lexicon-us-en.txt", "lexicon-zh.txt"),
-        directories=("dict",),
-        sid=0,
-        speed=0.95,
+        label="Kokoro v1.0 English neural TTS (af_heart)",
+        name="kokoro-multi-lang-v1_0",
+        size=349_886_476,
+        sha256="60703707bc05ccd48d60e1eb723f38b07d6e474795a0b6a588d7220400e0f7a4",
+        files=("model.onnx", "voices.bin", "tokens.txt", "lexicon-us-en.txt"),
+        directories=(),
+        sid=3,
+        speed=0.80,
         warmup_text="What is one plus one?",
     ),
 }
@@ -260,13 +261,16 @@ def tts_model_cached(language="zh"):
     destination = CACHE / model.name
     marker = destination / ".verified"
     expected_files = (*model.files, *(item.filename for item in model.extra))
-    return (
-        marker.is_file()
-        and marker.read_text().strip() == model.verification_stamp
-        and all((destination / name).is_file() for name in expected_files)
-        and all((destination / directory).is_dir() and any((destination / directory).iterdir())
-                for directory in model.directories)
-    )
+    try:
+        return (
+            marker.is_file()
+            and marker.read_text().strip() == model.verification_stamp
+            and all((destination / name).is_file() for name in expected_files)
+            and all((destination / directory).is_dir() and any((destination / directory).iterdir())
+                    for directory in model.directories)
+        )
+    except OSError:
+        return False
 
 
 def tts_model_directory(language):
@@ -687,16 +691,18 @@ class Voice:
 
 class Speaker:
     def __init__(self):
-        self.guard = threading.Lock()
+        self.guard = threading.Condition()
         self.state = {}
         self.engines = {}
         self.cache = OrderedDict()
 
-    def status(self, language):
+    def status(self, language, *, wait_for_cached=0):
         with self.guard:
             if language not in self.state:
                 self.state[language] = "loading"
                 threading.Thread(target=self.load, args=(language,), daemon=True).start()
+            if wait_for_cached and self.state[language] == "loading" and tts_model_cached(language):
+                self.guard.wait_for(lambda: self.state[language] != "loading", timeout=wait_for_cached)
             return self.state[language]
 
     def load(self, language):
@@ -724,8 +730,7 @@ class Speaker:
                         model=str(directory / "model.onnx"),
                         voices=str(directory / "voices.bin"),
                         tokens=str(directory / "tokens.txt"),
-                        lexicon=f"{directory / 'lexicon-us-en.txt'},{directory / 'lexicon-zh.txt'}",
-                        dict_dir=str(directory / "dict"),
+                        lexicon=str(directory / "lexicon-us-en.txt"),
                     ),
                     num_threads=threads,
                     provider="cpu",
@@ -736,10 +741,12 @@ class Speaker:
             print(f"{model.label} unavailable ({language}): {error}", file=sys.stderr, flush=True)
             with self.guard:
                 self.state[language] = "unavailable"
+                self.guard.notify_all()
         else:
             with self.guard:
                 self.engines[language] = (engine, threading.Lock())
                 self.state[language] = "ready"
+                self.guard.notify_all()
             print(f"{model.label} ready ({language})", flush=True)
 
     def synthesize(self, language, text):
@@ -1020,7 +1027,7 @@ class Handler(BaseHTTPRequestHandler):
         if not text or len(text) > MAX_TTS_TEXT_LENGTH or any(ord(char) < 32 for char in text):
             self.json(HTTPStatus.BAD_REQUEST, error="Invalid text to speak")
             return
-        if self.speaker.status(language) != "ready":
+        if self.speaker.status(language, wait_for_cached=TTS_CACHED_WARMUP_TIMEOUT) != "ready":
             self.json(HTTPStatus.SERVICE_UNAVAILABLE, error="Voice broadcast is unavailable")
             return
         try:
@@ -1032,7 +1039,7 @@ class Handler(BaseHTTPRequestHandler):
         if not wav:
             self.json(HTTPStatus.SERVICE_UNAVAILABLE, error="Voice synthesis produced no audio")
             return
-        self.response(HTTPStatus.OK, wav, "audio/wav", cache_control="private, max-age=3600")
+        self.response(HTTPStatus.OK, wav, "audio/wav")
 
     def stream_audio(self, language, query):
         params = parse_qs(query, keep_blank_values=True)

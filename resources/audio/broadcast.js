@@ -156,7 +156,7 @@ export class QuestionBroadcaster {
     signal?.addEventListener("abort", onAbort, {once: true});
     try {
       const params = new URLSearchParams({language, text});
-      const response = await fetch(`/tts/speak?${params}`, {signal: controller.signal});
+      const response = await fetch(`/tts/speak?${params}`, {signal: controller.signal, cache: "no-store"});
       if (!response.ok) return null;
       const wavBuffer = await response.arrayBuffer();
       if (!wavBuffer.byteLength) return null;
@@ -235,11 +235,13 @@ export class QuestionBroadcaster {
     });
   }
 
-  async speak(text, language, {audio, signal = null, preferLocal = true, allowFallback = true, onStart = null} = {}) {
+  async speak(text, language, {
+    audio, signal = null, preferLocal = true, prefetch = null, allowFallback = true, onStart = null,
+  } = {}) {
     if (!text || signal?.aborted) return {played: false, engine: "none"};
     const key = this.cacheKey(language, text);
     if (preferLocal) {
-      const payload = await this.fetchAudio(text, language, {signal});
+      const payload = await (prefetch ?? this.fetchAudio(text, language, {signal}));
       if (signal?.aborted) return {played: false, engine: "none"};
       if (payload) {
         // Play via HTMLAudioElement in browsers so Chrome/Safari AEC tracks and cancels speaker playback.

@@ -58,9 +58,10 @@ test("QuestionBroadcaster fetches, caches, and plays local TTS audio without duc
   const fakeWav = new Uint8Array([82, 73, 70, 70, 1, 2, 3, 4]).buffer;
   const fakeDecoded = {duration: 1.5};
 
-  globalThis.fetch = async url => {
+  globalThis.fetch = async (url, {cache}) => {
     fetchCount++;
     assert.match(String(url), /^\/tts\/speak\?language=en&text=What\+is\+three\+plus\+five%3F$/);
+    assert.equal(cache, "no-store");
     return {
       ok: true,
       async arrayBuffer() { return fakeWav; },
@@ -85,9 +86,11 @@ test("QuestionBroadcaster fetches, caches, and plays local TTS audio without duc
 
   try {
     const broadcaster = new QuestionBroadcaster();
+    const prefetch = broadcaster.fetchAudio("What is three plus five?", "en");
     const first = await broadcaster.speak("What is three plus five?", "en", {
       audio: fakeAudio,
       allowFallback: false,
+      prefetch,
       onStart: () => { startedCount++; },
     });
     assert.deepEqual(first, {played: true, engine: "local"});
@@ -104,6 +107,27 @@ test("QuestionBroadcaster fetches, caches, and plays local TTS audio without duc
     assert.equal(fetchCount, 1);
     assert.equal(playCount, 2);
     assert.equal(startedCount, 2);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
+test("QuestionBroadcaster does not retry a prefetched prompt when the local voice is unavailable", async () => {
+  const originalFetch = globalThis.fetch;
+  let fetchCount = 0;
+  globalThis.fetch = async () => {
+    fetchCount++;
+    return {ok: false, status: 503};
+  };
+
+  try {
+    const broadcaster = new QuestionBroadcaster();
+    const text = "What is three plus five?";
+    const prefetch = broadcaster.fetchAudio(text, "en");
+    assert.deepEqual(await broadcaster.speak(text, "en", {prefetch, allowFallback: false}), {
+      played: false, engine: "none",
+    });
+    assert.equal(fetchCount, 1);
   } finally {
     globalThis.fetch = originalFetch;
   }
