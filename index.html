@@ -505,7 +505,6 @@
   .profile-chip { display: flex; align-items: center; gap: 6px; margin: 3px 0 0; color: var(--muted); font-size: .78rem; font-weight: 850; }
   .profile-chip span { overflow-wrap: anywhere; }
   .profile-chip .avatar { --avatar-size: 24px; }
-  .summary .profile-chip { justify-content: center; }
   .game .profile-chip { max-inline-size: 16ch; color: var(--scene-ink); font-size: .68rem; text-shadow: 0 1px #fff9; }
   .game .profile-chip .avatar { --avatar-size: 19px; }
   .game .profile-chip span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -555,19 +554,163 @@
   .danger-action:hover { background: #f6dfd1; }
   .dialog-actions .primary { min-height: 43px; }
   .dialog-actions .soft { text-align: center; }
-  .book-total { font-weight: 850; font-size: .84rem; color: var(--muted); }
-  .summary-screen { width: min(94%, 540px); min-height: 100svh; margin-inline: auto; display: grid; place-items: center; padding-block: 25px; }
-  .summary { width: 100%; padding: clamp(19px, 4vw, 36px); text-align: center; }
-  .summary-emblem { width: 64px; height: 63px; margin: 0 auto 11px; }
-  .summary h2 { font-size: clamp(1.65rem, 4.3vw, 2.3rem); }
-  .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; margin: 17px 0 11px; }
-  .stats > div { background: #f2f6e5; padding: 7px 3px; border-radius: 12px; }
-  .stats .stat-wide { grid-column: 1 / -1; background: linear-gradient(100deg, #ffe2ef 0%, #fff3c7 34%, #daf8e8 67%, #dff1ff 100%); border: 1.5px solid #dfbdf2; }
-  .stats .stat-wide dt { color: #523073; }
-  .stats .stat-wide dd { color: #311d52; font-size: 1.18rem; }
-  .stats dt { font-size: .73rem; color: var(--muted); font-weight: 800; }
-  .stats dd { font-size: 1.43rem; font-weight: 950; margin: 1px 0 0; }
-  .summary-copy { color: var(--muted); font-size: .85rem; font-weight: 800; }
+  body[data-screen="summary"] { min-width: 0; min-height: 0; }
+  .summary-screen {
+    display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); place-items: center;
+    block-size: 100vh; block-size: 100dvh; overflow: clip;
+    padding-block: max(8px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-bottom));
+    padding-inline: max(8px, env(safe-area-inset-left)) max(8px, env(safe-area-inset-right));
+    background: radial-gradient(ellipse at center, #173a3033, #172e2966);
+  }
+  .summary {
+    display: flex; flex-direction: column; gap: 8px;
+    width: min(100%, 21rem); max-block-size: 100%; min-block-size: 0; padding: 9px;
+    border: 2px solid #fffdf1; border-radius: 23px; background: #fffaf0;
+    box-shadow: 0 5px #20463875, 0 15px 35px #1b3c3554;
+  }
+  .summary-hero {
+    flex: none; position: relative; isolation: isolate; overflow: clip;
+    display: grid; justify-items: center; gap: 7px;
+    min-width: 0; padding: 9px 8px 8px; border-radius: 15px; text-align: center;
+    color: #fff9e5;
+    background: radial-gradient(ellipse at 65% 120%, #5c9b67, transparent 81%), linear-gradient(145deg, #397858, #225142);
+  }
+  .summary-hero::before {
+    content: ""; position: absolute; z-index: -1; inset: 0;
+    background:
+      radial-gradient(circle at 11% 32%, #ffd576 1.5px, transparent 2.5px),
+      radial-gradient(circle at 87% 24%, #ffc2aa 1.5px, transparent 2.5px),
+      radial-gradient(circle at 81% 75%, #ffe995 1.5px, transparent 2.5px),
+      radial-gradient(circle at 18% 83%, #b2e5c2 1px, transparent 2px),
+      radial-gradient(circle, #edffdc23 .8px, transparent 1.4px) 5px 5px / 17px 17px;
+  }
+  .summary h2 {
+    font-size: clamp(1.2rem, 5.5vw, 1.5rem); font-weight: 950; line-height: 1.05;
+    letter-spacing: -.035em; text-wrap: balance; text-shadow: 0 2px #17382f90;
+  }
+  .summary h2:lang(zh) { letter-spacing: 0; line-height: 1.12; }
+  .summary h2:focus-visible { outline-color: #ffe781; outline-offset: 2px; }
+  .summary-winnings { display: flex; align-items: center; justify-content: center; gap: 11px; max-width: 100%; }
+  .summary-score {
+    position: relative; display: flex; align-items: center; justify-content: center; gap: 7px;
+    flex: none; max-width: 68%; padding: 3px 10px 4px 7px; border: 1px solid #d3f2c65e; border-radius: 13px;
+    background: #204a3abd;
+  }
+  .summary-score::before, .summary-score::after {
+    content: ""; position: absolute; width: 11px; aspect-ratio: 1; background: #ffe7a3;
+    clip-path: polygon(50% 0, 63% 37%, 100% 50%, 63% 63%, 50% 100%, 37% 63%, 0 50%, 37% 37%);
+  }
+  .summary-score::before { inset: 37% auto auto -17px; }
+  .summary-score::after { inset: -4px -5px auto auto; width: 9px; background: #c9edc2; }
+  .summary-score svg {
+    flex: none; width: 42px; height: 42px; rotate: -9deg;
+    filter: drop-shadow(0 2px #754e21) drop-shadow(0 0 7px #ffdb695c);
+    animation: summary-star-in .45s cubic-bezier(.2, .8, .35, 1.25) both;
+  }
+  @keyframes summary-star-in { from { scale: .55; rotate: -28deg; opacity: .5; } }
+  .summary-score dl { display: flex; flex-direction: column-reverse; margin: 0; text-align: start; overflow-wrap: anywhere; }
+  .summary-score dt { color: #fff6cf; font-size: .7rem; line-height: 1.1; font-weight: 800; }
+  .summary-score dd { margin: 0; color: #ffe48b; font-size: 2rem; line-height: .98; font-weight: 950; font-variant-numeric: tabular-nums; }
+  .summary .profile-chip {
+    min-width: 0; gap: 4px; margin: 0; padding: 3px 6px 3px 3px;
+    border: 1px solid #d3f2c65e; border-radius: 999px; background: #204a3a75;
+    color: #eefbec; font-size: .72rem; line-height: 1.1;
+  }
+  .summary .profile-chip .avatar { --avatar-size: 18px; }
+  .summary .profile-chip span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .summary-body { display: flex; flex: 1; flex-direction: column; gap: 8px; min-block-size: 0; min-inline-size: 0; }
+  .summary-details {
+    display: grid; flex: 1; align-content: safe center; gap: 6px;
+    min-block-size: 0; min-inline-size: 0; overflow: auto; overscroll-behavior: contain; scrollbar-width: thin;
+  }
+  .summary-results {
+    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; margin: 0; padding: 5px;
+    border: 1px solid #dce8d5; border-radius: 12px; background: #eff5e9;
+  }
+  .summary-stat { display: flex; flex-direction: column-reverse; align-items: center; justify-content: start; gap: 2px; padding: 3px 2px; text-align: center; overflow-wrap: anywhere; }
+  .summary-stat + .summary-stat { border-inline-start: 1px solid #d7e5d1; }
+  .summary-stat dt { color: #415c4d; font-size: .7rem; line-height: 1.1; font-weight: 800; }
+  .summary-stat dd { max-width: 100%; margin: 0; color: #24583f; font-size: 1.17rem; line-height: 1; font-weight: 950; font-variant-numeric: tabular-nums; }
+  .summary-quick {
+    display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 2px 7px;
+    margin: 0; padding: 4px 6px; border: 1px solid #e5d8f1; border-radius: 9px;
+    background: #f7efff; color: #563873; font-size: .69rem; line-height: 1.15; font-weight: 800;
+  }
+  .summary-quick dt { display: flex; align-items: center; gap: 3px; }
+  .summary-quick .icon { width: 15px; height: 15px; }
+  .summary-quick dd { margin: 0; font-variant-numeric: tabular-nums; }
+  .summary-rewards {
+    display: flex; align-items: center; gap: 5px; min-width: 0; padding: 3px 4px 3px 7px;
+    border: 1px solid #ead9b3; border-radius: 12px; background: #fff1d8;
+  }
+  .summary-rewards p { flex: none; max-width: 55%; margin: 0; color: #69471b; font-size: .71rem; font-weight: 850; line-height: 1.15; overflow-wrap: anywhere; }
+  .summary-rewards:has(.summary-open-book[hidden]) { padding-block: 6px; }
+  .summary-rewards:has(.summary-open-book[hidden]) p { max-width: 100%; }
+  .summary-actions {
+    display: grid; flex: none; grid-template-columns: minmax(0, 1.4fr) repeat(2, minmax(0, 1fr)); gap: 5px;
+    width: min(100%, 18rem); margin-inline: auto; padding-bottom: 3px;
+  }
+  .summary-actions button {
+    display: flex; align-items: center; justify-content: center; gap: 4px; min-height: 38px; min-width: 0;
+    padding: 4px 5px; border-radius: 11px; font-size: .74rem; line-height: 1.1;
+  }
+  .summary-actions .icon { width: 14px; height: 14px; }
+  .summary-actions .primary {
+    border-color: #c1842e; background: linear-gradient(#ffe591, #f9bd55); color: #51351a;
+    box-shadow: 0 2px #ad702a, inset 0 1px #fff5c7; font-size: .82rem;
+  }
+  .summary-actions .primary:hover { background: linear-gradient(#ffedab, #ffd073); }
+  .summary-actions .primary .icon { fill: currentColor; }
+  .summary-back .icon { rotate: 180deg; }
+  @media (min-width: 32rem) and (min-height: 34rem) {
+    .summary { width: min(100%, 30rem); gap: 11px; padding: 13px; border-radius: 29px; }
+    .summary-hero { gap: 10px; padding: 13px 12px 12px; border-radius: 19px; }
+    .summary h2 { font-size: 1.875rem; }
+    .summary-winnings { gap: 16px; }
+    .summary-score { gap: 9px; padding: 4px 13px 5px 9px; border-radius: 16px; }
+    .summary-score svg { width: 54px; height: 54px; }
+    .summary-score dt, .summary-stat dt { font-size: .88rem; }
+    .summary-score dd { font-size: 2.6rem; }
+    .summary .profile-chip { gap: 6px; padding: 4px 8px 4px 4px; font-size: .9rem; }
+    .summary .profile-chip .avatar { --avatar-size: 24px; }
+    .summary-body { gap: 11px; }
+    .summary-details { gap: 8px; }
+    .summary-results { padding: 6px; border-radius: 15px; }
+    .summary-stat { gap: 3px; padding-block: 4px; }
+    .summary-stat dd { font-size: 1.5rem; }
+    .summary-quick { padding: 5px 8px; border-radius: 11px; font-size: .86rem; }
+    .summary-quick .icon { width: 18px; height: 18px; }
+    .summary-rewards { gap: 7px; padding: 4px 5px 4px 9px; border-radius: 15px; }
+    .summary-rewards p { font-size: .89rem; }
+    .summary-actions { width: min(100%, 25rem); gap: 7px; }
+    .summary-actions button { min-height: 46px; border-radius: 13px; font-size: .88rem; }
+    .summary-actions .primary { font-size: 1rem; }
+    .summary-actions .icon { width: 17px; height: 17px; }
+  }
+  @media (max-height: 450px) {
+    .summary-screen { padding-block: max(5px, env(safe-area-inset-top)) max(7px, env(safe-area-inset-bottom)); }
+    .summary { gap: 4px; padding: 5px; border-radius: 18px; }
+    .summary-hero { gap: 3px; padding: 4px 6px; border-radius: 11px; }
+    .summary h2 { font-size: 1.12rem; }
+    .summary-score { gap: 4px; padding: 1px 6px 2px 4px; border-radius: 9px; }
+    .summary-score svg { width: 28px; height: 28px; }
+    .summary-score dl { flex-direction: row-reverse; align-items: baseline; gap: 4px; }
+    .summary-score dd { font-size: 1.5rem; }
+    .summary-body { gap: 4px; }
+    .summary-details { gap: 3px; }
+    .summary-results { padding: 2px; }
+    .summary-stat { gap: 1px; padding-block: 2px; }
+    .summary-stat dd { font-size: 1rem; }
+    .summary-quick { padding-block: 2px; }
+    .summary-quick .icon { width: 14px; height: 14px; }
+    .summary-rewards { padding-block: 2px; }
+    .summary-actions button { min-height: 34px; }
+  }
+  @media (max-height: 165px) {
+    .summary { overflow: auto; overscroll-behavior: contain; }
+    .summary-body, .summary-details { flex: none; }
+    .summary-details { overflow: visible; }
+  }
   @media (max-width: 820px) {
     .screen { width: min(94%, 680px); }
     .setup { grid-template-columns: minmax(0, 1fr); gap: 11px; justify-items: center; padding-block: 22px 31px; }
@@ -857,21 +1000,51 @@
   </section>
   <section id="summary-screen" class="summary-screen" aria-labelledby="summary-title" hidden>
     <div class="panel summary">
-      <svg class="summary-emblem" aria-hidden="true" viewBox="0 0 65 65"><circle cx="32.5" cy="32.5" r="30" fill="#fff0b1"/><use href="#i-star" x="11" y="10" width="44" height="44"/></svg>
-      <h2 id="summary-title" tabindex="-1" data-en="Adventure Complete!" data-zh="今日大冒险完成！"></h2>
-      <p class="profile-chip"><img id="summary-player-avatar" class="avatar" alt=""><span id="summary-player"></span></p>
-      <dl class="stats">
-        <div><dt data-en="Solved" data-zh="答对"></dt><dd id="summary-solved">0</dd></div>
-        <div><dt data-en="Revealed" data-zh="看答案"></dt><dd id="summary-revealed">0</dd></div>
-        <div><dt data-en="Stars earned" data-zh="获得星星"></dt><dd id="summary-stars">0</dd></div>
-        <div><dt data-en="Best Rainbow Streak" data-zh="最长连对"></dt><dd id="summary-streak">0</dd></div>
-        <div id="summary-quick-card" class="stat-wide"><dt data-en="⚡ Quick Voice Bonuses" data-zh="⚡ 语音闪答奖励"></dt><dd id="summary-quick">0</dd></div>
-      </dl>
-      <p id="summary-sticker-count" class="book-total"></p>
-      <div id="summary-stickers" class="summary-stickers" hidden></div>
-      <button id="summary-book" class="soft summary-open-book" type="button" hidden><svg class="icon" aria-hidden="true"><use href="#i-book"/></svg><span id="summary-book-label"></span></button>
-      <p class="summary-copy" data-en="Great job! Time to rest your eyes!" data-zh="做得真棒！休息一下眼睛吧！"></p>
-      <div class="dialog-actions"><button id="again" class="primary" type="button" data-en="Play Another Round" data-zh="再玩一轮"></button><button id="summary-review" class="soft" type="button" data-en="Practice Review" data-zh="练习回顾"></button><button id="summary-title-button" class="soft" type="button" data-en="Back to Title" data-zh="返回首页"></button></div>
+      <header class="summary-hero">
+        <h2 id="summary-title" tabindex="-1" data-en="Adventure Complete!" data-zh="今日大冒险完成！"></h2>
+        <div class="summary-winnings">
+          <div class="summary-score">
+            <svg viewBox="0 0 30 30" aria-hidden="true"><use href="#i-star"/></svg>
+            <dl>
+              <dt data-en="Stars earned" data-zh="获得星星"></dt>
+              <dd id="summary-stars">0</dd>
+            </dl>
+          </div>
+          <p class="profile-chip"><img id="summary-player-avatar" class="avatar" alt=""><span id="summary-player"></span></p>
+        </div>
+      </header>
+      <div class="summary-body">
+        <div class="summary-details">
+          <dl class="summary-results">
+            <div class="summary-stat">
+              <dt data-en="Solved" data-zh="答对"></dt>
+              <dd id="summary-solved">0</dd>
+            </div>
+            <div class="summary-stat">
+              <dt data-en="Revealed" data-zh="看答案"></dt>
+              <dd id="summary-revealed">0</dd>
+            </div>
+            <div class="summary-stat">
+              <dt data-en="Best streak" data-zh="最长连对"></dt>
+              <dd id="summary-streak">0</dd>
+            </div>
+          </dl>
+          <dl id="summary-quick-card" class="summary-quick" hidden>
+            <dt><svg class="icon" aria-hidden="true"><use href="#i-bolt"/></svg><span data-en="Quick voice bonus" data-zh="语音闪答奖励"></span></dt>
+            <dd id="summary-quick"></dd>
+          </dl>
+          <div class="summary-rewards">
+            <p id="summary-sticker-count"></p>
+            <div id="summary-stickers" class="summary-stickers" role="region" aria-labelledby="summary-sticker-count" tabindex="0" hidden></div>
+            <button id="summary-book" class="soft summary-open-book" type="button" aria-haspopup="dialog" aria-describedby="summary-sticker-count" hidden><svg class="icon" aria-hidden="true"><use href="#i-book"/></svg><span data-en="Album" data-zh="贴纸册"></span></button>
+          </div>
+        </div>
+        <div class="summary-actions">
+          <button id="again" class="primary" type="button"><svg class="icon" aria-hidden="true"><use href="#i-play"/></svg><span data-en="Play Again" data-zh="再玩一轮"></span></button>
+          <button id="summary-review" class="soft" type="button" aria-haspopup="dialog"><svg class="icon" aria-hidden="true"><use href="#i-review"/></svg><span data-en="Review" data-zh="练习回顾"></span></button>
+          <button id="summary-title-button" class="soft summary-back" type="button"><svg class="icon" aria-hidden="true"><use href="#i-chevron"/></svg><span data-en="Home" data-zh="返回首页"></span></button>
+        </div>
+      </div>
     </div>
   </section>
 </main>
@@ -1091,11 +1264,9 @@ let summaryStickerIds = [];
 function summaryStickerCard(id) {
   const item = STICKER_BY_ID.get(id);
   if (!item) return "";
-  const state = stickerState(item, rewards);
-  const mode = state === "placed" ? "placed" : "ready";
   const caption = localText(...item.name);
-  const tag = state === "placed" ? localText("Stuck ✓", "已贴上 ✓") : localText("Tap in book!", "去手册贴上");
-  return `<figure class="summary-sticker-card">${stickerSvgMarkup(item, {mode})}<figcaption>${caption}<br><small>${tag}</small></figcaption></figure>`;
+  const tag = stickerState(item, rewards) === "placed" ? localText("Stuck ✓", "已贴上 ✓") : localText("Ready to stick", "待贴");
+  return `<figure class="summary-sticker-card">${stickerSvgMarkup(item)}<figcaption class="sr-only">${caption} · ${tag}</figcaption></figure>`;
 }
 
 function stickBurstMarkup() {
@@ -1142,13 +1313,13 @@ function renderSummaryStickers() {
   const currentPlaced = currentStickers.filter(item => rewards.stickers.placed.includes(item.id)).length;
   if (entries.length) {
     setText("summary-sticker-count", localText(
-      `New stickers earned: ${entries.length}`,
-      `本轮新解锁贴纸：${entries.length} 张`,
+      `${entries.length} new sticker${entries.length > 1 ? "s" : ""}`,
+      `${entries.length} 张新贴纸`,
     ));
   } else if (pending > 0) {
     setText("summary-sticker-count", localText(
-      `${pending} sticker${pending > 1 ? "s" : ""} waiting in your album!`,
-      `贴纸手册里还有 ${pending} 张贴纸等你贴上！`,
+      `${pending} sticker${pending > 1 ? "s" : ""} to place`,
+      `${pending} 张贴纸待贴`,
     ));
   } else {
     setText("summary-sticker-count", localText(
@@ -1158,11 +1329,7 @@ function renderSummaryStickers() {
   }
   $("summary-stickers").innerHTML = entries.map(summaryStickerCard).join("");
   $("summary-stickers").hidden = !entries.length;
-  const openBtn = $("summary-book");
-  openBtn.hidden = pending === 0 && entries.length === 0;
-  setText("summary-book-label", pending > 0
-    ? localText(`Stick in Album (${pending})!`, `去贴纸手册贴上！（${pending}）`)
-    : localText("Open Sticker Album", "打开贴纸手册"));
+  $("summary-book").hidden = pending === 0 && entries.length === 0;
 }
 
 function setAlbumNote(text, tone = "") {
@@ -2813,11 +2980,13 @@ function endSession() {
         `${summary.quickCount} 次（+${summary.quickBonusStars} ⭐${summary.bestQuickMs !== null ? ` · 最快 ${formatResponseSeconds(summary.bestQuickMs)}` : ""}）`,
       )
     : "0";
+  $("summary-quick-card").hidden = summary.quickCount === 0;
   setText("summary-quick", quickSummary);
   stopVoiceStatusCheck();
   stopBroadcastStatusCheck();
   switchScreen("summary");
   renderBookBadges();
+  $("summary-stickers").scrollLeft = 0;
   $("summary-title").focus();
 }
 

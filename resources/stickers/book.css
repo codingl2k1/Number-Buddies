@@ -767,50 +767,67 @@
 /* ── Summary Screen Sticker Preview ────────────────────────────────── */
 .summary-stickers {
   display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 10px;
-  margin-block: 10px 6px;
+  flex: 1;
+  gap: 3px;
+  min-width: 0;
+  overflow-x: auto;
+  overscroll-behavior-inline: contain;
+  scrollbar-width: thin;
+  scrollbar-color: #b88d55 #fff1d8;
+  padding: 1px;
 }
 
 .summary-sticker-card {
+  position: relative;
   display: grid;
-  justify-items: center;
-  gap: 4px;
-  width: 96px;
+  place-items: center;
+  flex: 0 0 34px;
+  height: 34px;
   margin: 0;
-  padding: 8px 6px;
-  border-radius: 16px;
-  border: 2px dashed #f0b25a;
-  background: linear-gradient(#fffdf0, #ffefc5);
-  box-shadow: 0 3px 10px #df9d362e;
+  border: 1px solid #eddbb8;
+  border-radius: 8px;
+  background: #fffcf4;
 }
 
-.summary-sticker-card svg {
-  width: 58px;
-  height: 58px;
-}
-
-.summary-sticker-card figcaption {
-  font-size: .7rem;
-  font-weight: 850;
-  color: #6a4417;
+.summary-sticker-card > .sticker-art {
+  width: 26px;
+  height: 26px;
 }
 
 .summary-open-book {
-  margin: 6px auto 4px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 7px;
-  border-color: #f1b45a;
-  background: linear-gradient(#fff6cf, #ffe399);
-  color: #6e4110;
-  box-shadow: 0 2px #d9a0436e;
+  flex: none;
+  gap: 4px;
+  min-height: 38px;
+  margin-inline-start: auto;
+  padding: 3px 6px;
+  border-color: #e7c384;
+  border-radius: 9px;
+  background: linear-gradient(#fff4d4, #ffe2a5);
+  box-shadow: 0 1px #e5c38a;
+  color: #69451b;
+  font-size: .72rem;
+  line-height: 1.15;
 }
 
-.summary-open-book:hover {
-  background: linear-gradient(#fff9de, #ffeaad);
+.summary-stickers:focus-visible, .summary-open-book:focus-visible { outline-offset: -2px; }
+.summary-open-book .icon { width: 14px; height: 14px; }
+.summary-open-book:hover { background: #fff0ca; }
+
+@media (min-width: 32rem) and (min-height: 34rem) {
+  .summary-stickers { gap: 4px; }
+  .summary-sticker-card { flex-basis: 44px; height: 44px; border-radius: 10px; }
+  .summary-sticker-card > .sticker-art { width: 34px; height: 34px; }
+  .summary-open-book { gap: 5px; min-height: 46px; padding-inline: 9px; border-radius: 11px; font-size: .88rem; }
+  .summary-open-book .icon { width: 17px; height: 17px; }
+}
+
+@media (max-height: 450px) {
+  .summary-sticker-card { flex-basis: 28px; height: 28px; }
+  .summary-sticker-card > .sticker-art { width: 22px; height: 22px; }
+  .summary-open-book { min-height: 32px; }
 }
 
 /* ── Responsive Layout (Single-page flip on narrow viewports) ──────── */
