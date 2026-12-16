@@ -51,6 +51,7 @@ RESOURCE_TYPES = {
 CACHE = Path(os.environ.get("XDG_CACHE_HOME") or Path.home() / ".cache") / "number-buddies"
 ASR_LOG_PATH = ROOT / "asr_failures.log"
 ASR_LOG_LOCK = threading.Lock()
+LOG_LOCK = threading.Lock()
 RATE = 16_000
 MAX_STREAM_RATE = 192_000
 MAX_STREAM_PACKET = MAX_STREAM_RATE  # Half a second of PCM16 at the highest input rate.
@@ -202,7 +203,7 @@ def model_directory(model):
         raise RuntimeError(f"{model.label} is missing from the local cache")
 
     CACHE.mkdir(parents=True, exist_ok=True)
-    print(f"Downloading the {model.label} model ({model.size / 1_000_000:.0f} MB)…", flush=True)
+    log("ASR", f"downloading {model.label} ({model.size / 1_000_000:.0f} MB)…")
     # ProxyHandler reads the system and environment proxy settings, including HTTPS_PROXY.
     downloader = build_opener(ProxyHandler())
     with tempfile.TemporaryDirectory(dir=CACHE) as temporary:
@@ -284,7 +285,7 @@ def tts_model_directory(language):
 
     CACHE.mkdir(parents=True, exist_ok=True)
     total_mb = (model.size + sum(item.size for item in model.extra)) / 1_000_000
-    print(f"Downloading the {model.label} model ({total_mb:.0f} MB)…", flush=True)
+    log("TTS", f"downloading {model.label} ({total_mb:.0f} MB)…")
     downloader = build_opener(ProxyHandler())
     with tempfile.TemporaryDirectory(dir=CACHE) as temporary:
         staging = Path(temporary)
@@ -480,17 +481,24 @@ def hotwords_file(directory, tokens_name, model):
     return path
 
 
+def log(tag, message, *, stream=None):
+    line = f"[{time.strftime('%H:%M:%S')}] [{tag}] {message}"
+    target = sys.stderr if stream is None else stream
+    with LOG_LOCK:
+        print(line, file=target, flush=True)
+    return line
+
+
 def reset_asr_log():
     with ASR_LOG_LOCK:
         ASR_LOG_PATH.write_text("", encoding="utf-8")
 
 
-def log_asr_failure(message):
-    line = f"[{time.strftime('%H:%M:%S')}] {message}"
+def log_asr_failure(reason, message):
+    line = log("ASR", f"{reason} {message}" if message else reason)
     with ASR_LOG_LOCK:
         with ASR_LOG_PATH.open("a", encoding="utf-8") as log_file:
             log_file.write(line + "\n")
-    print(line, file=sys.stderr, flush=True)
 
 
 def frame_energy(frame):
@@ -679,14 +687,14 @@ class Voice:
             while recognizer.is_ready(stream):
                 recognizer.decode_stream(stream)
         except Exception as error:
-            print(f"{MODELS[language].label} unavailable ({language}): {error}", file=sys.stderr, flush=True)
+            log("ASR", f"unavailable {language} {MODELS[language].label}: {error}")
             with self.guard:
                 self.state[language] = "unavailable"
         else:
             with self.guard:
                 self.recognizers[language] = (recognizer, threading.Lock())
                 self.state[language] = "ready"
-            print(f"{MODELS[language].label} ready ({language})", flush=True)
+            log("ASR", f"ready {language} {MODELS[language].label}")
 
 
 class Speaker:
@@ -738,7 +746,7 @@ class Speaker:
             engine = sherpa_onnx.OfflineTts(sherpa_onnx.OfflineTtsConfig(model=model_config))
             engine.generate(model.warmup_text, sid=model.sid, speed=model.speed)
         except Exception as error:
-            print(f"{model.label} unavailable ({language}): {error}", file=sys.stderr, flush=True)
+            log("TTS", f"unavailable {language} {model.label}: {error}")
             with self.guard:
                 self.state[language] = "unavailable"
                 self.guard.notify_all()
@@ -747,7 +755,7 @@ class Speaker:
                 self.engines[language] = (engine, threading.Lock())
                 self.state[language] = "ready"
                 self.guard.notify_all()
-            print(f"{model.label} ready ({language})", flush=True)
+            log("TTS", f"ready {language} {model.label}")
 
     def synthesize(self, language, text):
         key = (language, text)
@@ -782,6 +790,20 @@ class Handler(BaseHTTPRequestHandler):
     @property
     def profiles(self):
         return self.server.profiles
+
+    def log_request(self, code="-", size="-"):
+        if isinstance(code, HTTPStatus):
+            code = code.value
+        if hasattr(self, "command") and hasattr(self, "path"):
+            request = f"{self.command} {self.path}"
+        else:
+            request = self.requestline
+        request = request.translate(self._control_char_table)
+        log("HTTP", f"{self.address_string()} {request} {code}")
+
+    def log_message(self, format, *args):
+        message = (format % args).translate(self._control_char_table)
+        log("HTTP", f"{self.address_string()} {message}")
 
     def response(self, status, body, content_type, cache_control="no-store", extra_headers=None):
         self.send_response(status)
@@ -886,17 +908,17 @@ class Handler(BaseHTTPRequestHandler):
 
         language = data.get("language") if data.get("language") in MODELS else "?"
         context = str(data.get("context", ""))[:40]
-        reason = str(data.get("reason", "miss"))[:24]
+        reason = str(data.get("reason", "miss")).strip()[:24] or "miss"
         transcript = data.get("transcript")
         parsed = data.get("parsed")
-        parts = [f"[ASR {reason}]", language]
+        parts = [language]
         if context:
             parts.append(context)
         if isinstance(transcript, str):
             parts.append(f"transcript={transcript[:80]!r}")
         if parsed is not None:
             parts.append(f"parsed={parsed!r}")
-        log_asr_failure(" ".join(parts))
+        log_asr_failure(reason, " ".join(parts))
         self.send_response(HTTPStatus.NO_CONTENT)
         self.send_header("Content-Length", "0")
         self.end_headers()
@@ -1033,7 +1055,7 @@ class Handler(BaseHTTPRequestHandler):
         try:
             wav = self.speaker.synthesize(language, text)
         except Exception as error:
-            print(f"[TTS error] {language} {error}", file=sys.stderr, flush=True)
+            log("TTS", f"error {language} {error}")
             self.json(HTTPStatus.INTERNAL_SERVER_ERROR, error="Voice synthesis failed")
             return
         if not wav:
@@ -1079,7 +1101,7 @@ class Handler(BaseHTTPRequestHandler):
         except OSError:
             pass  # The client stopped listening or stopped sending audio.
         except Exception as error:
-            log_asr_failure(f"[ASR error] {language} {error}")
+            log_asr_failure("error", f"{language} {error}")
             if protocol.state is State.OPEN:
                 protocol.send_close(1011, "Local recognition failed")
                 try:
@@ -1170,10 +1192,10 @@ class Handler(BaseHTTPRequestHandler):
                                     text = core_text
                         if not text:
                             duration_ms = round(stream_frames * 1000 / RATE)
-                            log_asr_failure(f"[ASR empty] {language} dur={duration_ms}ms peak={peak}")
+                            log_asr_failure("empty", f"{language} dur={duration_ms}ms peak={peak}")
                     else:
                         duration_ms = round(frame_count * 1000 / rate)
-                        log_asr_failure(f"[ASR quiet] {language} dur={duration_ms}ms peak={peak}")
+                        log_asr_failure("quiet", f"{language} dur={duration_ms}ms peak={peak}")
                     protocol.send_text(json.dumps({"type": "final", "text": text},
                                                   ensure_ascii=False).encode())
                     protocol.send_close(1000)
@@ -1216,7 +1238,10 @@ class Server(ThreadingHTTPServer):
     def __init__(self, address, handler, profiles_dir=None):
         # An address with a colon is IPv6, which needs an IPv6 socket to bind.
         self.address_family = socket.AF_INET6 if ":" in address[0] else socket.AF_INET
-        self.profiles = ProfileStore(profiles_dir or DEFAULT_PROFILES_DIR)
+        self.profiles = ProfileStore(
+            profiles_dir or DEFAULT_PROFILES_DIR,
+            logger=lambda message: log("ProfileStore", message),
+        )
         super().__init__(address, handler)
 
     def server_bind(self):
@@ -1250,8 +1275,8 @@ def main():
         signal.signal(signal.SIGTERM, handle_sigterm)
         host, port = server.server_address[:2]
         url_host = f"[{host}]" if ":" in host else host
-        print(f"Number Buddies is at http://{url_host}:{port}", flush=True)
-        print(f"Profiles directory: {server.profiles.profiles_dir}", flush=True)
+        log("Server", f"Number Buddies is at http://{url_host}:{port}")
+        log("Server", f"Profiles directory: {server.profiles.profiles_dir}")
         Handler.voice.status("zh")
         if tts_model_cached("zh"):
             Handler.speaker.status("zh")

@@ -11,6 +11,7 @@ from pathlib import Path
 import re
 import sys
 import threading
+import time
 import uuid
 
 
@@ -416,9 +417,10 @@ class _Entry:
 class ProfileStore:
     """Thread-safe, stat-cached, portable file-per-profile store with background disk writer."""
 
-    def __init__(self, profiles_dir: Path | str):
+    def __init__(self, profiles_dir: Path | str, *, logger=None):
         self.profiles_dir = Path(profiles_dir).resolve()
         self.profiles_dir.mkdir(parents=True, exist_ok=True)
+        self._logger = logger
         self._dir_lock = threading.RLock()
         self._entries: dict[str, _Entry] = {}
         self._warned_collisions: set[tuple[str, str]] = set()
@@ -427,6 +429,12 @@ class ProfileStore:
         self._closed = False
         self._writer = threading.Thread(target=self._writer_loop, name="profile-writer", daemon=True)
         self._writer.start()
+
+    def _log(self, message: str) -> None:
+        if self._logger is not None:
+            self._logger(message)
+        else:
+            print(f"[{time.strftime('%H:%M:%S')}] [ProfileStore] {message}", file=sys.stderr, flush=True)
 
     def _safe_path(self, filename: str) -> Path:
         resolved = (self.profiles_dir / filename).resolve()
@@ -517,7 +525,7 @@ class ProfileStore:
                     pass
             with entry.lock:
                 entry.last_write_error = str(error)
-            print(f"[ProfileStore] Failed to write {planned_path}: {error}", file=sys.stderr, flush=True)
+            self._log(f"Failed to write {planned_path}: {error}")
             raise
 
     def _writer_loop(self) -> None:
@@ -592,7 +600,7 @@ class ProfileStore:
             try:
                 dir_entries = sorted(os.scandir(self.profiles_dir), key=lambda item: item.name)
             except OSError as error:
-                print(f"[ProfileStore] Failed to scan {self.profiles_dir}: {error}", file=sys.stderr, flush=True)
+                self._log(f"Failed to scan {self.profiles_dir}: {error}")
                 return
 
             for dir_entry in dir_entries:
@@ -634,7 +642,7 @@ class ProfileStore:
                         assigned_id = new_profile_id()
                     doc = normalize_profile_doc(raw_data, fallback_id=assigned_id)
                 except (OSError, UnicodeDecodeError, json.JSONDecodeError, ProfileStoreError) as error:
-                    print(f"[ProfileStore] Skipping invalid profile file {path.name}: {error}", file=sys.stderr, flush=True)
+                    self._log(f"Skipping invalid profile file {path.name}: {error}")
                     continue
 
                 profile_id = doc["id"]
@@ -661,10 +669,8 @@ class ProfileStore:
                     warn_key = (profile_id, ignored_name)
                     if warn_key not in self._warned_collisions:
                         self._warned_collisions.add(warn_key)
-                        print(
-                            f"[ProfileStore] Duplicate profile id {profile_id!r}: using {kept_name}, ignoring {ignored_name}",
-                            file=sys.stderr,
-                            flush=True,
+                        self._log(
+                            f"Duplicate profile id {profile_id!r}: using {kept_name}, ignoring {ignored_name}"
                         )
                     continue
 

@@ -2,8 +2,11 @@
 
 from __future__ import annotations
 
+from contextlib import redirect_stderr
+import io
 import json
 from pathlib import Path
+import re
 import sys
 import tempfile
 import threading
@@ -321,6 +324,34 @@ class HttpProfileApiTests(unittest.TestCase):
         # Deleting again returns 404
         status, _, _ = self.request(f"/api/profiles/{maya_id}", method="DELETE")
         self.assertEqual(status, 404)
+
+    def test_unified_log_format_across_http_and_asr(self):
+        orig_log_path = self.serve.ASR_LOG_PATH
+        self.serve.ASR_LOG_PATH = Path(self.tmp.name) / "asr_failures.log"
+        buffer = io.StringIO()
+        try:
+            with redirect_stderr(buffer):
+                status, _, _ = self.request(
+                    "/asr/log",
+                    method="POST",
+                    body={"language": "en", "context": "q=7+0=7", "reason": "unrecognized", "transcript": "Okay,"},
+                )
+        finally:
+            self.serve.ASR_LOG_PATH = orig_log_path
+
+        self.assertEqual(status, 204)
+        lines = [line for line in buffer.getvalue().splitlines() if line.strip()]
+        self.assertEqual(len(lines), 2)
+        self.assertRegex(
+            lines[0],
+            r"^\[\d{2}:\d{2}:\d{2}\] \[ASR\] unrecognized en q=7\+0=7 transcript='Okay,'$",
+        )
+        self.assertRegex(
+            lines[1],
+            r"^\[\d{2}:\d{2}:\d{2}\] \[HTTP\] 127\.0\.0\.1 POST /asr/log 204$",
+        )
+        logged_to_file = (Path(self.tmp.name) / "asr_failures.log").read_text(encoding="utf-8").strip()
+        self.assertEqual(logged_to_file, lines[0])
 
 
 if __name__ == "__main__":
