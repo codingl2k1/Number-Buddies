@@ -179,16 +179,18 @@ export function stickerProgress(item, rewards, now = new Date()) {
   return {current, target: item.target, remaining, met: seasonOpen && raw >= item.target};
 }
 
+export const REWARDS_VERSION = 5;
+
 export function stickerState(item, rewards) {
-  if (rewards.placed.includes(item.id)) return "placed";
-  if (rewards.unlocked.includes(item.id)) return "ready";
+  if (rewards.stickers.placed.includes(item.id)) return "placed";
+  if (rewards.stickers.unlocked.includes(item.id)) return "ready";
   return "locked";
 }
 
 export function unplacedStickerIds(rewards, albumId = null) {
-  return rewards.unlocked.filter(id => {
+  return rewards.stickers.unlocked.filter(id => {
     const item = STICKER_BY_ID.get(id);
-    if (!item || rewards.placed.includes(id)) return false;
+    if (!item || rewards.stickers.placed.includes(id)) return false;
     return albumId ? item.album === albumId : true;
   });
 }
@@ -209,9 +211,9 @@ export function evaluateStickers(rewards, {now = new Date(), albums = null} = {}
   for (const item of STICKERS) {
     if (allowedAlbums && !allowedAlbums.has(item.album)) continue;
     if (item.album === "christmas" && !isDecember(now)) continue;
-    if (rewards.unlocked.includes(item.id)) continue;
+    if (rewards.stickers.unlocked.includes(item.id)) continue;
     if (stickerProgress(item, rewards, now).met) {
-      rewards.unlocked.push(item.id);
+      rewards.stickers.unlocked.push(item.id);
       newlyEarned.push(item.id);
     }
   }
@@ -273,19 +275,29 @@ export function recordRoundCompleted(rewards, {language = "zh", now = new Date()
 }
 
 export function normalizeRewards(saved, now = new Date()) {
-  const current = saved?.version === 4 ? saved : {};
-  const rawUnlocked = Array.isArray(current.unlocked) ? current.unlocked : [];
-  const rawPlaced = Array.isArray(current.placed) ? current.placed : [];
+  const current = saved?.version === REWARDS_VERSION ? saved : {};
+  const rawUnlocked = Array.isArray(current.stickers?.unlocked) ? current.stickers.unlocked : [];
+  const rawPlaced = Array.isArray(current.stickers?.placed) ? current.stickers.placed : [];
   const unlocked = STICKERS.map(item => item.id).filter(id => rawUnlocked.includes(id));
+  const tracks = {
+    zh: normalizeTrack(current.tracks?.zh),
+    en: normalizeTrack(current.tracks?.en),
+    christmas: normalizeTrack(current.tracks?.christmas, {year: now.getFullYear()}),
+  };
+  if (current.tracks && typeof current.tracks === "object") {
+    for (const [key, value] of Object.entries(current.tracks)) {
+      if (!(key in tracks) && value && typeof value === "object") {
+        tracks[key] = structuredClone(value);
+      }
+    }
+  }
   const rewards = {
-    version: 4,
-    tracks: {
-      zh: normalizeTrack(current.tracks?.zh),
-      en: normalizeTrack(current.tracks?.en),
-      christmas: normalizeTrack(current.tracks?.christmas, {year: now.getFullYear()}),
+    version: REWARDS_VERSION,
+    tracks,
+    stickers: {
+      unlocked,
+      placed: unlocked.filter(id => rawPlaced.includes(id)),
     },
-    unlocked,
-    placed: unlocked.filter(id => rawPlaced.includes(id)),
   };
   syncSeasonalProgress(rewards, now);
   evaluateStickers(rewards, {

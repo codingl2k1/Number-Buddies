@@ -77,26 +77,29 @@ test("Current profile rewards keep earned and placed stickers distinct", () => {
   const pages = new Set(albumPages("zh").slice(0, 2).map(page => page.id));
   const starterStickers = albumStickers("zh").filter(sticker => pages.has(sticker.page)).map(sticker => sticker.id);
   const saved = {
-    version: 4,
+    version: 5,
     tracks: {zh: {stars: 350, stats: {totalSolved: 150, bestStreak: 15, roundsCompleted: 12, lagoonSolved: 25}}},
-    unlocked: [...starterStickers, "dinosaur"],
-    placed: [...starterStickers.slice(1), "dinosaur"],
+    stickers: {
+      unlocked: [...starterStickers, "dinosaur"],
+      placed: [...starterStickers.slice(1), "dinosaur"],
+    },
   };
   const rewards = normalizeRewards(saved, dec2026);
-  assert.equal(rewards.version, 4);
+  assert.equal(rewards.version, 5);
   assert.equal(rewards.tracks.zh.stars, 350);
   assert.equal(rewards.tracks.en.stars, 0);
   assert.equal(rewards.tracks.christmas.stars, 0);
   assert.equal(starterStickers.length, 12);
-  assert.deepEqual(rewards.unlocked, starterStickers);
-  assert.deepEqual(rewards.placed, starterStickers.slice(1));
+  assert.deepEqual(rewards.stickers.unlocked, starterStickers);
+  assert.deepEqual(rewards.stickers.placed, starterStickers.slice(1));
 });
 
-test("Earlier reward layouts are not imported into profile saves", () => {
+test("Earlier reward layouts are not imported directly into v5 normalizer", () => {
   const now = new Date(2026, 11, 14);
   const fresh = normalizeRewards(null, now);
   assert.deepEqual(normalizeRewards({version: 2, stars: 350, unlocked: ["rainbow"]}, now), fresh);
   assert.deepEqual(normalizeRewards({version: 3, tracks: {zh: {stars: 350}}, unlocked: ["rainbow"]}, now), fresh);
+  assert.deepEqual(normalizeRewards({version: 4, tracks: {zh: {stars: 350}}, unlocked: ["rainbow"]}, now), fresh);
 });
 
 test("Mandarin and English scoring are strictly isolated, even during December", () => {
@@ -158,17 +161,17 @@ test("Christmas stickers unlock ONLY in December English mode and unfinished pro
   assert.ok(res1.newlyEarned.includes("en-eiffel")); // 100 EN stars
   assert.ok(res1.newlyEarned.includes("xmas-tree")); // 80 Dec EN stars
   assert.ok(res1.newlyEarned.includes("xmas-reindeer")); // 10 Dec EN streak
-  assert.ok(!rewards.unlocked.includes("xmas-santa")); // needs 160 Dec EN stars
+  assert.ok(!rewards.stickers.unlocked.includes("xmas-santa")); // needs 160 Dec EN stars
 
   // Stick xmas-tree into the album.
-  rewards.placed.push("xmas-tree");
+  rewards.stickers.placed.push("xmas-tree");
 
   // Completing 6 English rounds in Dec 2026 unlocks Snowman (6 Dec rounds), while Canal House needs 8.
   for (let i = 0; i < 6; i++) {
     recordRoundCompleted(rewards, {language: "en", now: dec2026});
   }
-  assert.ok(rewards.unlocked.includes("xmas-snowman"));
-  assert.ok(!rewards.unlocked.includes("en-canalhouse"));
+  assert.ok(rewards.stickers.unlocked.includes("xmas-snowman"));
+  assert.ok(!rewards.stickers.unlocked.includes("en-canalhouse"));
 
   // Roll over to next year (2027-01-02): unfinished Christmas progress resets to 0!
   const jan2027 = new Date(2027, 0, 2);
@@ -181,8 +184,8 @@ test("Christmas stickers unlock ONLY in December English mode and unfinished pro
   assert.equal(rewards.tracks.christmas.stats.roundsCompleted, 0);
 
   // Already-earned Christmas stickers stay preserved; unearned Santa starts back at 0/160.
-  assert.ok(rewards.placed.includes("xmas-tree"));
-  assert.ok(rewards.unlocked.includes("xmas-reindeer"));
+  assert.ok(rewards.stickers.placed.includes("xmas-tree"));
+  assert.ok(rewards.stickers.unlocked.includes("xmas-reindeer"));
   assert.equal(stickerProgress(STICKER_BY_ID.get("xmas-santa"), rewards, jan2027).current, 0);
 
   // English progress from 2026 is permanent and unaffected by new year.
@@ -192,7 +195,7 @@ test("Christmas stickers unlock ONLY in December English mode and unfinished pro
   const dec2027 = new Date(2027, 11, 5);
   recordAnswer(rewards, {language: "en", earned: 80, streak: 1, now: dec2027});
   assert.equal(rewards.tracks.christmas.stars, 80);
-  assert.ok(!rewards.unlocked.includes("xmas-santa"));
+  assert.ok(!rewards.stickers.unlocked.includes("xmas-santa"));
 
   // Another 80 stars in Dec 2027 reaches 160 and unlocks Santa!
   const res2027 = recordAnswer(rewards, {language: "en", earned: 80, streak: 2, now: dec2027});

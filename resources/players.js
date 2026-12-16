@@ -10,64 +10,114 @@ export const AVATARS = [
   {id: "frog", name: ["Frog", "青蛙"]},
 ];
 
-function savedAvatar(value, fallback = AVATARS[0].id) {
+export const isNamedPlayerId = id => typeof id === "string" && /^[a-f0-9]{32}$/.test(id);
+
+export function savedAvatar(value, fallback = AVATARS[0].id) {
   return AVATARS.some(avatar => avatar.id === value) ? value : fallback;
 }
 
-function savedDefaultName(value) {
+export function savedDefaultName(value) {
   const name = typeof value === "string" ? value.trim() : "";
   return DEFAULT_PLAYER_LABEL.some(label => label.toLowerCase() === name.toLowerCase()) ? "" : name;
 }
 
-const isNamedPlayerId = id => typeof id === "string" && /^[a-f0-9]{32}$/.test(id);
+export function normalizeRoster(items) {
+  const list = Array.isArray(items) ? items : [];
+  let defaultEntry = null;
+  const named = [];
+  const seen = new Set();
 
-export function normalizePlayers(saved) {
-  const named = Array.isArray(saved?.named) ? saved.named.filter(player =>
-    player && isNamedPlayerId(player.id) && typeof player.name === "string" && player.name.trim())
-    .map((player, index) => ({
-      ...player,
-      avatar: savedAvatar(player.avatar, AVATARS[(index + 1) % AVATARS.length].id),
-    })) : [];
-  const active = named.some(player => player.id === saved?.active) ? saved.active : DEFAULT_PLAYER;
-  const pendingDeletes = Array.isArray(saved?.pendingDeletes) ? [...new Set(saved.pendingDeletes.filter(id =>
-    isNamedPlayerId(id) && !named.some(player => player.id === id)))] : [];
-  return {
-    named, active, defaultAvatar: savedAvatar(saved?.defaultAvatar),
-    defaultName: savedDefaultName(saved?.defaultName), pendingDeletes,
-  };
+  for (const raw of list) {
+    if (!raw || typeof raw !== "object") continue;
+    const id = raw.id;
+    if (id === DEFAULT_PLAYER) {
+      if (!defaultEntry) {
+        defaultEntry = {
+          id: DEFAULT_PLAYER,
+          name: savedDefaultName(raw.name),
+          avatar: savedAvatar(raw.avatar, AVATARS[0].id),
+          isDefault: true,
+          revision: Number.isSafeInteger(raw.revision) ? raw.revision : 0,
+          existsOnDisk: Boolean(raw.existsOnDisk),
+          fileName: typeof raw.fileName === "string" ? raw.fileName : "default.json",
+          updatedAt: typeof raw.updatedAt === "string" ? raw.updatedAt : "",
+        };
+      }
+      continue;
+    }
+    if (!isNamedPlayerId(id) || seen.has(id)) continue;
+    const name = typeof raw.name === "string" ? raw.name.trim() : "";
+    if (!name) continue;
+    seen.add(id);
+    named.push({
+      id,
+      name,
+      avatar: savedAvatar(raw.avatar, AVATARS[(named.length + 1) % AVATARS.length].id),
+      isDefault: false,
+      revision: Number.isSafeInteger(raw.revision) ? raw.revision : 0,
+      existsOnDisk: raw.existsOnDisk !== false,
+      fileName: typeof raw.fileName === "string" ? raw.fileName : `${id}.json`,
+      updatedAt: typeof raw.updatedAt === "string" ? raw.updatedAt : "",
+    });
+  }
+
+  if (!defaultEntry) {
+    defaultEntry = {
+      id: DEFAULT_PLAYER,
+      name: "",
+      avatar: AVATARS[0].id,
+      isDefault: true,
+      revision: 0,
+      existsOnDisk: false,
+      fileName: "default.json",
+      updatedAt: "",
+    };
+  }
+
+  return [defaultEntry, ...named];
 }
 
-export function getPlayerAvatar(players, id) {
-  return id === DEFAULT_PLAYER ? players.defaultAvatar : players.named.find(player => player.id === id)?.avatar ?? AVATARS[0].id;
+export function getPlayer(roster, id) {
+  return roster.find(player => player.id === id) ?? null;
 }
 
-export function canAddPlayer(players) {
-  return players.named.length + 1 < PLAYER_LIMIT;
+export function getPlayerAvatar(roster, id) {
+  return getPlayer(roster, id)?.avatar ?? AVATARS[0].id;
 }
 
-export function addPlayer(players, {id, name, avatar}) {
-  if (!canAddPlayer(players)) return null;
-  return {...players, active: id, named: [...players.named, {id, name, avatar: savedAvatar(avatar)}]};
+export function canAddPlayer(roster) {
+  return roster.length < PLAYER_LIMIT;
 }
 
-export function setPlayerAvatar(players, id, avatar) {
-  if (!AVATARS.some(candidate => candidate.id === avatar)) return null;
-  if (id === DEFAULT_PLAYER) return {...players, defaultAvatar: avatar};
-  if (!players.named.some(player => player.id === id)) return null;
-  return {...players, named: players.named.map(player => player.id === id ? {...player, avatar} : player)};
+export function nextUnusedAvatar(roster) {
+  const used = new Set(roster.map(player => player.avatar));
+  return (AVATARS.find(avatar => !used.has(avatar.id)) ?? AVATARS[0]).id;
 }
 
-export function editDefaultPlayer(players, {name, avatar}) {
-  const updated = setPlayerAvatar(players, DEFAULT_PLAYER, avatar);
-  return updated && {...updated, defaultName: savedDefaultName(name)};
+export function isNameTaken(roster, name, {excludeId = null, editingDefault = false} = {}) {
+  const trimmed = typeof name === "string" ? name.trim() : "";
+  if (!trimmed) return false;
+  const lowered = trimmed.toLowerCase();
+  const names = roster
+    .filter(player => player.id !== excludeId)
+    .map(player => player.name)
+    .filter(Boolean);
+  if (!editingDefault) {
+    names.push(...DEFAULT_PLAYER_LABEL);
+  }
+  return names.some(used => used.toLowerCase() === lowered);
 }
 
-export function removePlayer(players, id) {
-  if (id === DEFAULT_PLAYER || !players.named.some(player => player.id === id)) return null;
-  return {
-    ...players,
-    named: players.named.filter(player => player.id !== id),
-    active: players.active === id ? DEFAULT_PLAYER : players.active,
-    pendingDeletes: [...players.pendingDeletes, id],
-  };
+export function upsertRosterProfile(roster, summary) {
+  if (!summary?.id) return roster;
+  const exists = roster.some(player => player.id === summary.id);
+  const next = exists
+    ? roster.map(player => player.id === summary.id ? {...player, ...summary} : player)
+    : [...roster, summary];
+  return normalizeRoster(next);
+}
+
+export function removeRosterProfile(roster, id) {
+  if (id === DEFAULT_PLAYER || !roster.some(player => player.id === id)) return null;
+  return roster.filter(player => player.id !== id);
 }

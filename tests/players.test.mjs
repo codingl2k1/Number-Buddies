@@ -1,74 +1,73 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {DEFAULT_PLAYER, PLAYER_LIMIT, addPlayer, canAddPlayer, editDefaultPlayer, getPlayerAvatar, normalizePlayers, removePlayer, setPlayerAvatar} from "../resources/players.js";
+import {
+  DEFAULT_PLAYER,
+  PLAYER_LIMIT,
+  canAddPlayer,
+  getPlayer,
+  getPlayerAvatar,
+  isNameTaken,
+  nextUnusedAvatar,
+  normalizeRoster,
+  removeRosterProfile,
+  upsertRosterProfile,
+} from "../resources/players.js";
 
 const id = index => index.toString(16).padStart(32, "0");
 
-test("legacy profiles keep their IDs and get usable animal avatars", () => {
-  const saved = normalizePlayers({active: id(1), named: [{id: id(1), name: "Maya"}]});
-  assert.equal(saved.active, id(1));
-  assert.equal(saved.named[0].name, "Maya");
-  assert.equal(getPlayerAvatar(saved, DEFAULT_PLAYER), "bunny");
-  assert.equal(getPlayerAvatar(saved, id(1)), "fox");
-  assert.equal(getPlayerAvatar(normalizePlayers({named: [{id: id(1), name: "Maya", avatar: "unknown"}]}), id(1)), "fox");
+test("roster always includes default player first and normalizes avatars", () => {
+  const roster = normalizeRoster([{id: id(1), name: "Maya", avatar: "unknown"}]);
+  assert.equal(roster.length, 2);
+  assert.equal(roster[0].id, DEFAULT_PLAYER);
+  assert.equal(getPlayerAvatar(roster, DEFAULT_PLAYER), "bunny");
+  assert.equal(getPlayerAvatar(roster, id(1)), "fox");
 });
 
-test("avatar edits keep the player ID, selection, and other players' avatars", () => {
-  const original = addPlayer(normalizePlayers(null), {id: id(1), name: "Maya", avatar: "cat"});
-  const updated = setPlayerAvatar(original, DEFAULT_PLAYER, "panda");
-  const edited = setPlayerAvatar(updated, id(1), "frog");
-  assert.deepEqual(edited.named, [{id: id(1), name: "Maya", avatar: "frog"}]);
-  assert.equal(edited.active, id(1));
-  assert.equal(edited.defaultAvatar, "panda");
-  assert.equal(original.defaultAvatar, "bunny");
-  assert.equal(original.named[0].avatar, "cat");
-  assert.equal(setPlayerAvatar(edited, id(2), "bear"), null);
+test("default player custom name survives normalization and localized labels reset to empty", () => {
+  const renamed = normalizeRoster([{id: DEFAULT_PLAYER, name: "  Alex  ", avatar: "cat"}]);
+  assert.equal(getPlayer(renamed, DEFAULT_PLAYER).name, "Alex");
+  assert.equal(getPlayerAvatar(renamed, DEFAULT_PLAYER), "cat");
+
+  const reset = normalizeRoster([{id: DEFAULT_PLAYER, name: "默认玩家", avatar: "cat"}]);
+  assert.equal(getPlayer(reset, DEFAULT_PLAYER).name, "");
 });
 
-test("the default player's display name survives reload and can return to the localized label", () => {
-  const saved = normalizePlayers({active: DEFAULT_PLAYER, defaultAvatar: "cat", named: [{id: id(1), name: "Maya"}]});
-  assert.equal(saved.defaultName, "");
-  const edited = editDefaultPlayer(saved, {name: "  Alex  ", avatar: "cat"});
-  const reloaded = normalizePlayers(JSON.parse(JSON.stringify(edited)));
-  assert.equal(reloaded.defaultName, "Alex");
-  assert.equal(reloaded.active, DEFAULT_PLAYER);
-  assert.equal(reloaded.defaultAvatar, saved.defaultAvatar);
-  assert.deepEqual(reloaded.named, saved.named);
-  assert.equal(editDefaultPlayer(reloaded, {name: "默认玩家", avatar: "cat"}).defaultName, "");
-});
-
-test("the profile limit includes Default Player and preserves larger legacy rosters", () => {
-  let players = normalizePlayers(null);
+test("profile limit includes Default Player and preserves larger transferred rosters", () => {
+  let roster = normalizeRoster([]);
   for (let count = 1; count < PLAYER_LIMIT; count++) {
-    players = addPlayer(players, {id: id(count), name: `Player ${count}`, avatar: "bear"});
+    roster = upsertRosterProfile(roster, {id: id(count), name: `Player ${count}`, avatar: "bear"});
   }
-  assert.equal(players.named.length + 1, PLAYER_LIMIT);
-  assert.equal(canAddPlayer(players), false);
-  assert.equal(addPlayer(players, {id: id(5), name: "Another player", avatar: "bunny"}), null);
+  assert.equal(roster.length, PLAYER_LIMIT);
+  assert.equal(canAddPlayer(roster), false);
 
-  const older = normalizePlayers({named: [...players.named, {id: id(5), name: "Older player"}], active: id(5)});
-  assert.equal(older.named.length, PLAYER_LIMIT);
-  assert.equal(older.active, id(5));
-  assert.equal(canAddPlayer(older), false);
+  const larger = normalizeRoster([
+    ...roster,
+    {id: id(5), name: "Transferred Kid", avatar: "frog"},
+  ]);
+  assert.equal(larger.length, PLAYER_LIMIT + 1);
+  assert.equal(canAddPlayer(larger), false);
 });
 
-test("only named players can be removed, and removal frees a slot", () => {
-  let players = normalizePlayers(null);
-  for (let count = 1; count < PLAYER_LIMIT; count++) {
-    players = addPlayer(players, {id: id(count), name: `Player ${count}`, avatar: "cat"});
-  }
-  assert.equal(removePlayer(players, DEFAULT_PLAYER), null);
-  assert.equal(removePlayer(players, id(9)), null);
-  const inactive = removePlayer(players, id(1));
-  assert.equal(canAddPlayer(inactive), true);
-  assert.equal(inactive.active, players.active);
-  assert.deepEqual(inactive.pendingDeletes, [id(1)]);
+test("name conflict detection and unused avatar picking work cleanly", () => {
+  const roster = normalizeRoster([
+    {id: DEFAULT_PLAYER, name: "Alex", avatar: "bunny"},
+    {id: id(1), name: "Maya", avatar: "fox"},
+  ]);
+  assert.equal(isNameTaken(roster, "maya"), true);
+  assert.equal(isNameTaken(roster, "Maya", {excludeId: id(1)}), false);
+  assert.equal(isNameTaken(roster, "Default Player"), true);
+  assert.equal(isNameTaken(roster, "Default Player", {excludeId: DEFAULT_PLAYER, editingDefault: true}), false);
+  assert.equal(nextUnusedAvatar(roster), "panda");
+});
 
-  const active = removePlayer(inactive, inactive.active);
-  assert.equal(active.active, DEFAULT_PLAYER);
-  assert.deepEqual(active.named.map(player => player.id), [id(2)]);
-  assert.deepEqual(active.pendingDeletes, [id(1), players.active]);
-  assert.deepEqual(normalizePlayers({
-    ...active, pendingDeletes: [...active.pendingDeletes, id(2), DEFAULT_PLAYER, id(1)],
-  }).pendingDeletes, active.pendingDeletes);
+test("only named players can be removed from the roster", () => {
+  const roster = normalizeRoster([
+    {id: DEFAULT_PLAYER, name: "", avatar: "bunny"},
+    {id: id(1), name: "Maya", avatar: "fox"},
+  ]);
+  assert.equal(removeRosterProfile(roster, DEFAULT_PLAYER), null);
+  assert.equal(removeRosterProfile(roster, id(9)), null);
+  const removed = removeRosterProfile(roster, id(1));
+  assert.equal(removed.length, 1);
+  assert.equal(removed[0].id, DEFAULT_PLAYER);
 });

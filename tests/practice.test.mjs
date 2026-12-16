@@ -1,38 +1,36 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {PracticeStore, RECENT_ATTEMPT_LIMIT, practiceKey, practiceRanks} from "../resources/practice.js";
-
-function browserStorage() {
-  const records = new Map();
-  return {
-    read: key => JSON.parse(records.get(key) ?? "null"),
-    write: (key, value) => Boolean(records.set(key, JSON.stringify(value))),
-  };
-}
+import {PracticeStore, RECENT_ATTEMPT_LIMIT, practiceRanks} from "../resources/practice.js";
 
 function answer(store, question, {number = 12, correct = true, activeMs = 6500, input = "keyboard", at = 1} = {}) {
   store.answer(question, {number, correct, input, sample: question.sample(input, activeMs), at});
 }
 
-test("recent attempts rotate while lifetime counts survive reloads", () => {
-  const {read, write} = browserStorage();
-  const store = new PracticeStore(read, write);
+test("recent attempts rotate while lifetime counts and emitted deltas stay accurate", () => {
+  const deltas = [];
+  const store = new PracticeStore({onChange: (playerId, delta) => deltas.push({playerId, delta})});
   const total = RECENT_ATTEMPT_LIMIT + 7;
   for (let index = 0; index < total; index++) {
     const question = store.begin("default", "+:7:5", {pace: "normal", question: index + 1}, 0);
     answer(store, question, {at: index + 1});
   }
-  const reloaded = new PracticeStore(read, write).load("default");
-  assert.equal(reloaded.recentAttempts.length, RECENT_ATTEMPT_LIMIT);
-  assert.equal(reloaded.recentAttempts[0].question, 8);
-  assert.equal(reloaded.recentAttempts.at(-1).question, total);
-  assert.equal(reloaded.facts["+:7:5"].firstTryCorrect, total);
-  assert.equal(practiceRanks(reloaded)[0].slow, total);
+  const snapshot = store.getRaw("default");
+  const reloaded = new PracticeStore();
+  reloaded.setData("default", snapshot);
+  const data = reloaded.load("default");
+
+  assert.equal(data.recentAttempts.length, RECENT_ATTEMPT_LIMIT);
+  assert.equal(data.recentAttempts[0].question, 8);
+  assert.equal(data.recentAttempts.at(-1).question, total);
+  assert.equal(data.facts["+:7:5"].firstTryCorrect, total);
+  assert.equal(practiceRanks(data)[0].slow, total);
+  assert.equal(deltas.length, total);
+  assert.equal(deltas.at(-1).delta.op, "record");
+  assert.equal(deltas.at(-1).delta.appendAttempts.length, 1);
 });
 
 test("misses count once per appearance and timeout and exit have their own outcomes", () => {
-  const {read, write} = browserStorage();
-  const store = new PracticeStore(read, write);
+  const store = new PracticeStore();
   const begin = () => store.begin("default", "+:7:5", {pace: "normal"}, 0);
   const corrected = begin();
   answer(store, corrected, {number: 11, correct: false});
@@ -65,8 +63,7 @@ test("misses count once per appearance and timeout and exit have their own outco
 });
 
 test("clock excludes prompt and overlapping pauses and snapshots the hint state at voice onset", () => {
-  const {read, write} = browserStorage();
-  const store = new PracticeStore(read, write);
+  const store = new PracticeStore();
   const question = store.begin("default", "+:7:5", {pace: "fast"}, 0);
   question.pause("prompt", true, 0);
   assert.deepEqual(question.sample("keyboard", 2000), {activeMs: 0, duringPrompt: true, hint: null, replays: 0});
@@ -95,8 +92,7 @@ test("clock excludes prompt and overlapping pauses and snapshots the hint state 
 });
 
 test("practice ranks combine misses and slow answers in one row per equation", () => {
-  const {read, write} = browserStorage();
-  const store = new PracticeStore(read, write);
+  const store = new PracticeStore();
   const begin = key => store.begin("default", key, {pace: "normal"}, 0);
   answer(store, begin("+:7:5"), {number: 11, correct: false});
   answer(store, begin("+:7:5"), {input: "voice", activeMs: 7000});
@@ -119,31 +115,27 @@ test("practice ranks combine misses and slow answers in one row per equation", (
   assert.deepEqual(practiceRanks(saved, "voice").map(row => row.key), ["+:6:6", "+:7:5"]);
 });
 
-test("clearing one player resets both stores and rejects results from before the reset", () => {
-  const {read, write} = browserStorage();
-  const store = new PracticeStore(read, write);
-  const otherTab = new PracticeStore(read, write);
-  const stale = otherTab.begin("default", "+:7:5", {pace: "normal"}, 0);
+test("clearing one player bumps revision and rejects stale questions from before the reset", () => {
+  const store = new PracticeStore();
+  const stale = store.begin("default", "+:7:5", {pace: "normal"}, 0);
   answer(store, store.begin("default", "+:7:5", {pace: "normal"}, 0));
   answer(store, store.begin("other", "+:7:5", {pace: "normal"}, 0));
-  write("number-buddies.player.default.rewards", {stars: 10});
 
-  assert.equal(store.clear("default"), true);
-  answer(otherTab, stale);
+  const cleared = store.clear("default");
+  assert.deepEqual(cleared, {previousRevision: 0, revision: 1});
+  answer(store, stale);
   assert.deepEqual(store.load("default").recentAttempts, []);
   assert.deepEqual(store.load("default").facts, {});
   assert.equal(store.load("other").facts["+:7:5"].firstTryCorrect, 1);
-  assert.deepEqual(read("number-buddies.player.default.rewards"), {stars: 10});
-  answer(otherTab, otherTab.begin("default", "+:7:5", {pace: "normal"}, 0));
+  answer(store, store.begin("default", "+:7:5", {pace: "normal"}, 0));
   assert.equal(store.load("default").recentAttempts.length, 1);
 });
 
 test("an older app leaves a future practice record intact", () => {
-  const {read, write} = browserStorage();
-  const store = new PracticeStore(read, write);
+  const store = new PracticeStore();
   const future = {version: 2, revision: 1, newData: 123};
-  write(practiceKey("default"), future);
+  store.setData("default", future);
   answer(store, store.begin("default", "+:7:5", {pace: "normal"}, 0));
-  assert.equal(store.clear("default"), false);
-  assert.deepEqual(read(practiceKey("default")), future);
+  assert.equal(store.clear("default"), null);
+  assert.deepEqual(store.getRaw("default"), future);
 });

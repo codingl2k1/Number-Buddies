@@ -1022,7 +1022,7 @@
     <button id="player-delete" class="player-delete-link" type="button" data-en="Delete player…" data-zh="删除玩家…" hidden></button>
   </form>
   <section id="player-delete-view" class="player-delete-view" aria-labelledby="players-title" hidden>
-    <p id="player-delete-note" data-en="This permanently deletes the player's stars, stickers, practice history, and settings from this browser." data-zh="此操作会永久删除该玩家在此浏览器中保存的星星、贴纸、练习记录和设置。"></p>
+    <p id="player-delete-note" data-en="This permanently deletes the player's profile, stars, stickers, practice history, and settings." data-zh="此操作会永久删除该玩家的资料、星星、贴纸、练习记录和设置。"></p>
     <p id="player-delete-error" class="review-message" role="status"></p>
     <div class="dialog-actions">
       <button id="player-delete-cancel" class="soft" type="button" data-en="Cancel" data-zh="取消"></button>
@@ -1043,11 +1043,13 @@ import {
 } from "./resources/audio/recognition.js";
 import {loadSpeechParser} from "./resources/audio/transcripts.js";
 import {evaluateQuickBonus, formatResponseSeconds} from "./resources/bonus.js";
-import {PracticeStore, practiceKey, practiceRanks} from "./resources/practice.js";
+import {PracticeStore, practiceRanks} from "./resources/practice.js";
 import {
-  AVATARS, DEFAULT_PLAYER, DEFAULT_PLAYER_LABEL, PLAYER_LIMIT, addPlayer, canAddPlayer,
-  editDefaultPlayer, getPlayerAvatar, normalizePlayers, removePlayer, setPlayerAvatar,
+  AVATARS, DEFAULT_PLAYER, DEFAULT_PLAYER_LABEL, PLAYER_LIMIT, canAddPlayer, getPlayer,
+  getPlayerAvatar, isNameTaken, nextUnusedAvatar, normalizeRoster, removeRosterProfile, upsertRosterProfile,
 } from "./resources/players.js";
+import {CLIENT_OPTIONS_KEY, ClientOptionsStore} from "./resources/storage/client-options.js";
+import {ApiError, ProfileSyncClient} from "./resources/storage/profile-client.js";
 import {buddy, tokens} from "./resources/numbers.js";
 import {scenes, defaultScene} from "./resources/scenes/index.js";
 import {
@@ -1137,7 +1139,7 @@ function renderSummaryStickers() {
   const pending = unplacedStickerIds(rewards).length;
   const currentAlbum = settings.language === "en" ? "en" : "zh";
   const currentStickers = albumStickers(currentAlbum);
-  const currentPlaced = currentStickers.filter(item => rewards.placed.includes(item.id)).length;
+  const currentPlaced = currentStickers.filter(item => rewards.stickers.placed.includes(item.id)).length;
   if (entries.length) {
     setText("summary-sticker-count", localText(
       `New stickers earned: ${entries.length}`,
@@ -1191,7 +1193,7 @@ function defaultAlbumNote(albumId = activeAlbumId) {
     };
   }
   const items = albumStickers(albumId);
-  const placedInAlbum = items.filter(item => rewards.placed.includes(item.id)).length;
+  const placedInAlbum = items.filter(item => rewards.stickers.placed.includes(item.id)).length;
   if (placedInAlbum === items.length) {
     return {
       text: localText(
@@ -1307,7 +1309,7 @@ function renderStickerBook({stuckId = null, note = null} = {}) {
   const spreadPageIds = new Set(spreadPages.map(page => page.id));
 
   const items = albumStickers(activeAlbumId);
-  const placedCount = items.filter(item => rewards.placed.includes(item.id)).length;
+  const placedCount = items.filter(item => rewards.stickers.placed.includes(item.id)).length;
   const track = albumTrack(rewards, activeAlbumId);
   const readyIds = unplacedStickerIds(rewards, activeAlbumId);
 
@@ -1331,7 +1333,7 @@ function renderStickerBook({stuckId = null, note = null} = {}) {
 
   $("album-switcher").innerHTML = ALBUMS.map(entry => {
     const entryItems = albumStickers(entry.id);
-    const entryPlaced = entryItems.filter(item => rewards.placed.includes(item.id)).length;
+    const entryPlaced = entryItems.filter(item => rewards.stickers.placed.includes(item.id)).length;
     const hasReady = unplacedStickerIds(rewards, entry.id).length > 0;
     const selected = entry.id === activeAlbumId;
     return `<button class="album-book-tab" type="button" role="tab" aria-selected="${selected}" data-album="${entry.id}" style="--album-accent:${entry.accent};--album-tab-bg:${entry.tabBg}">
@@ -1383,7 +1385,7 @@ function renderStickerBook({stuckId = null, note = null} = {}) {
 
   $("album-spread").innerHTML = pages.map((page, idx) => {
     const pageStickers = items.filter(item => item.page === page.id);
-    const pagePlaced = pageStickers.filter(item => rewards.placed.includes(item.id)).length;
+    const pagePlaced = pageStickers.filter(item => rewards.stickers.placed.includes(item.id)).length;
     const active = page.id === activeAlbumPage;
     const inSpread = spreadPageIds.has(page.id);
     const side = idx % 2 === 0 ? "left" : "right";
@@ -1428,8 +1430,8 @@ function handleStickerSlotClick(button) {
   const name = localText(...item.name);
 
   if (state === "ready") {
-    rewards.placed.push(id);
-    saveRewards();
+    rewards.stickers.placed.push(id);
+    saveRewards(activePlayerId, {delayMs: 350, defer: false});
     playAlbumSound("sticker");
     renderBookBadges();
     renderStickerBook({
@@ -1471,8 +1473,6 @@ function handleStickerSlotClick(button) {
   }), "");
 }
 
-const PLAYERS_KEY = "number-buddies.players";
-const profileKey = (playerId, section) => `number-buddies.player.${playerId}.${section}`;
 const defaults = {
   duration: "5", pace: "normal", operation: "add", difficulty: "seedling", language: "zh", scene: defaultScene.id,
   music: .18, sfx: .55, musicEnabled: true, sfxEnabled: true, handsFree: true, voiceBroadcast: true,
@@ -1497,84 +1497,171 @@ const options = {
   scene: ["Scene", "场景", scenes.map(({id, name}) => [id, ...name])],
 };
 
-function readStorage(key) {
-  try { return JSON.parse(localStorage.getItem(key)); }
-  catch { return null; }
-}
-
-function writeStorage(key, value) {
-  try {
-    const profile = /^number-buddies\.player\.([a-f0-9]{32})\./.exec(key);
-    if (profile && !readPlayers().named.some(player => player.id === profile[1])) return false;
-    localStorage.setItem(key, JSON.stringify(value));
-    return true;
-  } catch {
-    return false;
-  }
-}
+const validOptionChoices = Object.fromEntries(
+  Object.entries(options).map(([key, [, , entries]]) => [key, entries.map(choice => choice[0])]),
+);
 
 function newId() {
   return Array.from(crypto.getRandomValues(new Uint32Array(4)), value => value.toString(16).padStart(8, "0")).join("");
 }
 
-function readPlayers() {
-  return normalizePlayers(readStorage(PLAYERS_KEY));
-}
+const optionsStore = new ClientOptionsStore({
+  storage: localStorage,
+  validChoices: validOptionChoices,
+  defaultSceneId: defaultScene.id,
+});
 
-function finishPlayerDeletions() {
-  const players = readPlayers();
-  if (!players.pendingDeletes.length) return players;
-  const erased = players.pendingDeletes.filter(id => {
-    try {
-      localStorage.removeItem(profileKey(id, "settings"));
-      localStorage.removeItem(profileKey(id, "rewards"));
-      localStorage.removeItem(practiceKey(id));
-      return true;
-    } catch {
-      return false;
-    }
-  });
-  const latest = readPlayers();
-  if (!erased.length) return latest;
-  const updated = {...latest, pendingDeletes: latest.pendingDeletes.filter(id => !erased.includes(id))};
-  return writeStorage(PLAYERS_KEY, updated) ? updated : latest;
-}
-
-function loadSettings(playerId) {
-  const saved = readStorage(profileKey(playerId, "settings")) ?? {};
-  const loaded = {...defaults};
-  if (saved.language === "en" || saved.language === "zh") loaded.language = saved.language;
-  for (const key of Object.keys(defaults)) {
-    const value = saved[key];
-    if (key in options && options[key][2].some(choice => choice[0] === value)) loaded[key] = value;
-    if (typeof defaults[key] === "boolean" && typeof value === "boolean") loaded[key] = value;
-    if (typeof defaults[key] === "number" && Number.isFinite(value)) loaded[key] = clamp(value, 0, 1);
-  }
-  return loaded;
-}
-
-function loadRewards(playerId) {
-  const key = profileKey(playerId, "rewards");
-  const saved = readStorage(key);
-  const loaded = normalizeRewards(saved);
-  if (saved === null) writeStorage(key, loaded);
-  return loaded;
-}
-
-function saveRewards(playerId = activePlayerId) {
-  writeStorage(profileKey(playerId, "rewards"), rewards);
-}
-
-let players = finishPlayerDeletions();
-let activePlayerId = players.active;
-const settings = loadSettings(activePlayerId);
-let rewards = loadRewards(activePlayerId);
-const practice = new PracticeStore(readStorage, writeStorage);
+let roster = normalizeRoster([]);
+let activePlayerId = optionsStore.getActivePlayerId();
+const settings = optionsStore.getEffectiveOptions(activePlayerId);
+let rewards = normalizeRewards(null);
+const profileCache = new Map();
+let syncWarning = false;
 let editingPlayerId = null;
 
+function renderSyncStatus() {
+  if (modal?.dialog === $("review-dialog")) {
+    setText("review-error", profileClient.hasUnsaved(activePlayerId)
+      ? localText("Saving practice changes to server…", "正在将练习记录同步到服务器…")
+      : "");
+  }
+  if (modal?.dialog === $("player-dialog") && !$("player-roster-view").hidden) {
+    setText("player-roster-status", syncWarning
+      ? localText("Could not reach the server to save latest changes. Retrying automatically.", "暂时无法连接服务器保存最新进度，系统会自动重试。")
+      : "");
+  }
+}
+
+const profileClient = new ProfileSyncClient({
+  onSyncStateChange: ({profileId, status}) => {
+    if (profileId !== activePlayerId) return;
+    syncWarning = status === "retrying";
+    renderSyncStatus();
+  },
+  onRemoteEvent: event => {
+    if (!event || typeof event !== "object") return;
+    handleRemoteProfileEvent(event);
+  },
+});
+
+const practice = new PracticeStore({
+  onChange: (playerId, delta) => {
+    if (delta.op === "record") {
+      // Buffer practice deltas in memory during a round; flush at round finish / pause / exit.
+      profileClient.queuePatch(playerId, {practice: delta}, {defer: true});
+    }
+  },
+});
+
+function saveRewards(playerId = activePlayerId, {delayMs = 350, immediate = false, defer = Boolean(game)} = {}) {
+  const cached = profileCache.get(playerId);
+  if (cached?.doc) cached.doc.rewards = structuredClone(rewards);
+  profileClient.queuePatch(playerId, {rewards}, {delayMs, immediate, defer});
+}
+
+function applyProfileDocument(doc, etag = null) {
+  const id = doc.id;
+  profileCache.set(id, {doc, etag});
+  if (id === activePlayerId) {
+    rewards = normalizeRewards(doc.rewards);
+    practice.setData(id, doc.practice);
+  }
+  roster = upsertRosterProfile(roster, {
+    id,
+    name: doc.profile?.name ?? "",
+    avatar: doc.profile?.avatar,
+    isDefault: id === DEFAULT_PLAYER,
+    revision: doc.meta?.revision ?? 0,
+    existsOnDisk: true,
+    updatedAt: doc.meta?.updatedAt ?? "",
+  });
+}
+
+async function refreshRoster() {
+  try {
+    const data = await profileClient.listProfiles();
+    roster = normalizeRoster(data?.profiles);
+    syncWarning = false;
+    return true;
+  } catch {
+    syncWarning = true;
+    return false;
+  }
+}
+
+async function loadProfileFromServer(playerId, {force = false} = {}) {
+  const cached = profileCache.get(playerId);
+  const etag = !force && cached?.etag ? cached.etag : null;
+  const result = await profileClient.getProfile(playerId, {etag});
+  if (result.status === 200 && result.profile) {
+    applyProfileDocument(result.profile, result.etag);
+    return result.profile;
+  }
+  if (result.status === 304 && cached?.doc) {
+    if (playerId === activePlayerId) {
+      rewards = normalizeRewards(cached.doc.rewards);
+      practice.setData(playerId, cached.doc.practice);
+    }
+    return cached.doc;
+  }
+  return null;
+}
+
+async function handleRemoteProfileEvent(event) {
+  if (event.type === "deleted") {
+    profileCache.delete(event.id);
+    practice.deletePlayer(event.id);
+    optionsStore.removePlayerOptions(event.id);
+    roster = removeRosterProfile(roster, event.id) ?? roster;
+    if (activePlayerId === event.id) {
+      if (screen !== "setup" || modal) returnToTitle();
+      await switchPlayer(DEFAULT_PLAYER, {forceFallback: true});
+      return;
+    }
+    if (screen === "setup") renderActivePlayer();
+    if (modal?.dialog === $("player-dialog")) {
+      if (editingPlayerId === event.id) showPlayerRoster("close-player");
+      else if (!$("player-roster-view").hidden) renderPlayerRoster();
+    }
+    return;
+  }
+  if (event.type === "conflict" && event.id === activePlayerId) {
+    try {
+      await loadProfileFromServer(activePlayerId, {force: true});
+      if (modal?.dialog === $("review-dialog")) renderPracticeReview();
+      if (modal?.dialog === $("book-dialog")) renderStickerBook();
+      renderBookBadges();
+    } catch {
+      // Ignore refresh failure while offline.
+    }
+    return;
+  }
+  if (event.type === "created" || event.type === "updated") {
+    if (event.type === "created" || event.profileChanged || (modal?.dialog === $("player-dialog") && !$("player-roster-view").hidden)) {
+      await refreshRoster();
+      if (screen === "setup") renderActivePlayer();
+      if (modal?.dialog === $("player-dialog") && !$("player-roster-view").hidden) {
+        renderPlayerRoster();
+      }
+    }
+    if (event.id === activePlayerId && !profileClient.hasUnsaved(activePlayerId)) {
+      try {
+        await loadProfileFromServer(activePlayerId);
+        renderActivePlayer();
+        renderBookBadges();
+        if (modal?.dialog === $("review-dialog")) renderPracticeReview();
+        if (modal?.dialog === $("book-dialog")) renderStickerBook();
+      } catch {
+        // Ignore transient failure.
+      }
+    }
+  }
+}
+
 function playerName(playerId = activePlayerId) {
-  if (playerId === DEFAULT_PLAYER) return players.defaultName || localText(...DEFAULT_PLAYER_LABEL);
-  return players.named.find(player => player.id === playerId)?.name ?? localText("Player", "玩家");
+  const entry = getPlayer(roster, playerId);
+  if (playerId === DEFAULT_PLAYER) return entry?.name || localText(...DEFAULT_PLAYER_LABEL);
+  return entry?.name ?? localText("Player", "玩家");
 }
 
 const avatarPath = id => `./resources/avatars/${id}.svg`;
@@ -1582,25 +1669,25 @@ const avatarPath = id => `./resources/avatars/${id}.svg`;
 function renderActivePlayer() {
   const name = playerName();
   setText("active-player-name", name);
-  $("active-player-avatar").src = avatarPath(getPlayerAvatar(players, activePlayerId));
+  $("active-player-avatar").src = avatarPath(getPlayerAvatar(roster, activePlayerId));
   $("open-players").setAttribute("aria-label", localText(`Players, playing as ${name}`, `玩家，当前玩家为${name}`));
 }
 
 function renderPlayerBadge(target, playerId = activePlayerId) {
   setText(target, playerName(playerId));
-  $(`${target}-avatar`).src = avatarPath(getPlayerAvatar(players, playerId));
+  $(`${target}-avatar`).src = avatarPath(getPlayerAvatar(roster, playerId));
 }
 
 function renderPlayerRoster() {
-  const profileIds = [DEFAULT_PLAYER, ...players.named.map(player => player.id)];
   const focusId = document.activeElement?.id;
-  const items = profileIds.map(id => {
+  const items = roster.map(player => {
+    const id = player.id;
     const item = document.createElement("li");
     const isActive = id === activePlayerId;
     item.dataset.active = String(isActive);
     item.innerHTML = `
       <button class="roster-player" type="button" data-pick-player="${id}">
-        <img class="avatar" alt="" src="${avatarPath(getPlayerAvatar(players, id))}">
+        <img class="avatar" alt="" src="${avatarPath(player.avatar)}">
         <span><strong></strong><small></small></span>
       </button>
       <button id="edit-avatar-${id}" class="soft roster-edit" type="button" data-edit-player="${id}"></button>`;
@@ -1615,12 +1702,10 @@ function renderPlayerRoster() {
     return item;
   });
   $("player-roster").replaceChildren(...items);
-  const canAdd = canAddPlayer(players);
+  const canAdd = canAddPlayer(roster);
   $("add-player").disabled = !canAdd;
   setText("player-limit", canAdd ? "" : localText(`Up to ${PLAYER_LIMIT} players.`, `最多 ${PLAYER_LIMIT} 位玩家。`));
-  setText("player-roster-status", players.pendingDeletes.length
-    ? localText("Some deleted player data is still on this device. The game will retry cleanup when it opens.", "部分已删除玩家的数据仍保存在此设备上。游戏下次打开时会重试清理。")
-    : "");
+  renderSyncStatus();
   if (focusId?.startsWith("edit-avatar-")) $(focusId)?.focus();
 }
 
@@ -1643,20 +1728,17 @@ function playerEditorTitle(playerId) {
 function showPlayerEditor(playerId) {
   const editing = playerId !== null;
   const editingDefault = playerId === DEFAULT_PLAYER;
-  const showName = !editing || editingDefault;
-  if (!editing && !canAddPlayer(players)) return;
+  if (!editing && !canAddPlayer(roster)) return;
   editingPlayerId = playerId;
-  const used = new Set([players.defaultAvatar, ...players.named.map(player => player.avatar)]);
-  const selected = editing ? getPlayerAvatar(players, playerId) : AVATARS.find(avatar => !used.has(avatar.id)).id;
+  const selected = editing ? getPlayerAvatar(roster, playerId) : nextUnusedAvatar(roster);
   const nameInput = $("player-name");
-  nameInput.value = editingDefault ? playerName(playerId) : "";
+  nameInput.value = editing ? (editingDefault ? playerName(playerId) : getPlayer(roster, playerId)?.name ?? "") : "";
   nameInput.placeholder = editingDefault ? localText(...DEFAULT_PLAYER_LABEL) : "";
-  nameInput.hidden = !showName;
-  nameInput.required = !editing;
-  $("new-player-name-label").hidden = !showName;
+  nameInput.hidden = false;
+  nameInput.required = !editingDefault;
+  $("new-player-name-label").hidden = false;
   setText("players-title", playerEditorTitle(playerId));
-  setText("player-save", editingDefault ? localText("Save changes", "保存修改")
-    : editing ? localText("Save avatar", "保存头像") : localText("Add player", "添加玩家"));
+  setText("player-save", editing ? localText("Save changes", "保存修改") : localText("Add player", "添加玩家"));
   setText("player-error", "");
   $("avatar-options").innerHTML = AVATARS.map(({id, name}) => `
     <label class="avatar-option">
@@ -1667,8 +1749,7 @@ function showPlayerEditor(playerId) {
   $("player-form").hidden = false;
   $("player-delete-view").hidden = true;
   $("player-delete").hidden = !editing || playerId === DEFAULT_PLAYER;
-  if (showName) nameInput.focus();
-  else $("avatar-options").querySelector(":checked").focus();
+  nameInput.focus();
 }
 
 function choices(key, location) {
@@ -2716,7 +2797,9 @@ function endSession() {
     for (const id of roundUnlocked) {
       if (!summary.stickers.includes(id)) summary.stickers.push(id);
     }
-    saveRewards(summary.playerId);
+    saveRewards(summary.playerId, {immediate: true});
+  } else {
+    profileClient.flush(summary.playerId, {timeoutMs: 0});
   }
   summaryStickerIds = [...summary.stickers];
   renderPlayerBadge("summary-player", summary.playerId);
@@ -2739,7 +2822,10 @@ function endSession() {
 }
 
 function returnToTitle() {
-  if (game) practice.finish(game.question.practice, "ended");
+  if (game) {
+    practice.finish(game.question.practice, "ended");
+    profileClient.flush(game.playerId, {timeoutMs: 0});
+  }
   closeDialog(false);
   cancelBroadcast();
   cancelVoice();
@@ -2800,22 +2886,44 @@ function openDialog(kind, {listenForCommands = false, trigger = document.activeE
     if (voice) clearTestResult();
     cancelVoice();
   }
+  if (kind === "pause" && game) {
+    profileClient.flush(game.playerId, {timeoutMs: 0});
+  }
   if (kind === "book") {
-    if (syncSeasonalProgress(rewards)) saveRewards();
+    if (syncSeasonalProgress(rewards)) saveRewards(activePlayerId, {delayMs: 350, defer: false});
     renderPlayerBadge("book-player");
     activeAlbumId = defaultAlbumForLanguage(settings.language, rewards);
     const firstReady = albumStickers(activeAlbumId).find(item => stickerState(item, rewards) === "ready");
     activeAlbumPage = firstReady ? firstReady.page : albumPages(activeAlbumId)[0].id;
     $("album-more").open = false;
     renderStickerBook();
+    if (!profileClient.hasUnsaved(activePlayerId)) {
+      loadProfileFromServer(activePlayerId).then(() => {
+        if (modal?.dialog === $("book-dialog")) renderStickerBook();
+        renderBookBadges();
+      }).catch(() => {});
+    }
   }
   if (kind === "review") {
     $("review-input").value = "all";
     $("review-confirm").hidden = true;
     setText("review-error", "");
     renderPracticeReview();
+    if (!profileClient.hasUnsaved(activePlayerId)) {
+      loadProfileFromServer(activePlayerId).then(() => {
+        if (modal?.dialog === $("review-dialog")) renderPracticeReview();
+      }).catch(() => {});
+    }
   }
-  if (kind === "player") showPlayerRoster();
+  if (kind === "player") {
+    showPlayerRoster();
+    refreshRoster().then(() => {
+      if (modal?.dialog === $("player-dialog") && !$("player-roster-view").hidden) {
+        renderPlayerRoster();
+      }
+      renderActivePlayer();
+    });
+  }
   if (kind === "settings") {
     selectSettingsTab($("settings-round-tab"));
     $("setup-settings").scrollTop = 0;
@@ -2832,6 +2940,9 @@ function closeDialog(resume = true) {
   if (dialog === $("settings-dialog")) {
     cancelBroadcast();
     cancelVoice();
+  }
+  if (dialog === $("book-dialog")) {
+    profileClient.flush(activePlayerId, {timeoutMs: 0});
   }
   modal = null;
   dialog.close();
@@ -2898,27 +3009,33 @@ function renderPracticeReview() {
     message = localText("No questions to review here yet.", "这里还没有需要复习的题目。");
   }
   setText("review-status", message);
-  if (practice.unsaved.has(activePlayerId)) {
-    setText("review-error", localText("Some practice changes could only be kept in this tab.", "部分练习记录只能暂存在当前标签页。"));
-  }
+  renderSyncStatus();
 }
 
-function switchPlayer(playerId) {
+let switchRequest = 0;
+
+async function switchPlayer(playerId, {forceFallback = false} = {}) {
   if (screen !== "setup" || (modal && modal.dialog !== $("player-dialog")) || playerId === activePlayerId) return;
-  const latest = readPlayers();
-  if (playerId !== DEFAULT_PLAYER && !latest.named.some(player => player.id === playerId)) return;
-  players = latest;
+  if (playerId !== DEFAULT_PLAYER && !getPlayer(roster, playerId)) return;
+  const request = ++switchRequest;
+  const previousPlayerId = activePlayerId;
+  await profileClient.flush(previousPlayerId, {timeoutMs: 1500});
+  try {
+    await loadProfileFromServer(playerId);
+  } catch {
+    if (!forceFallback && !profileCache.has(playerId)) return;
+  }
+  if (request !== switchRequest) return;
   cancelBroadcast();
   cancelVoice();
   clearTestResult();
   stopBroadcastStatusCheck();
   activePlayerId = playerId;
-  if (players.active !== playerId) {
-    players.active = playerId;
-    writeStorage(PLAYERS_KEY, players);
-  }
-  Object.assign(settings, loadSettings(playerId));
-  rewards = loadRewards(playerId);
+  optionsStore.setActivePlayerId(playerId);
+  Object.assign(settings, optionsStore.getEffectiveOptions(playerId));
+  const cached = profileCache.get(playerId)?.doc;
+  rewards = normalizeRewards(cached?.rewards);
+  practice.setData(playerId, cached?.practice);
   micProblem = null;
   ttsState = "loading";
   renderLanguage();
@@ -3979,7 +4096,7 @@ function pressMic(owner) {
 }
 
 function saveSettings() {
-  writeStorage(profileKey(activePlayerId, "settings"), settings);
+  optionsStore.saveEffectiveOptions(activePlayerId, settings);
   syncSettings();
   audio.update();
 }
@@ -4130,7 +4247,7 @@ $("player-form-back").addEventListener("click", () => {
   showPlayerRoster(editingPlayerId !== null ? `edit-avatar-${editingPlayerId}` : "add-player");
 });
 $("player-delete").addEventListener("click", () => {
-  if (!players.named.some(player => player.id === editingPlayerId)) return;
+  if (!editingPlayerId || editingPlayerId === DEFAULT_PLAYER || !getPlayer(roster, editingPlayerId)) return;
   const name = playerName(editingPlayerId);
   setText("players-title", localText(`Delete ${name}?`, `删除「${name}」？`));
   setText("player-delete-error", "");
@@ -4144,64 +4261,106 @@ $("player-delete-cancel").addEventListener("click", () => {
   $("player-form").hidden = false;
   $("player-delete").focus();
 });
-$("player-delete-confirm").addEventListener("click", () => {
+$("player-delete-confirm").addEventListener("click", async () => {
   const id = editingPlayerId;
   if (!id || id === DEFAULT_PLAYER) return;
-  const latest = readPlayers();
-  const updated = removePlayer(latest, id);
-  if (updated && !writeStorage(PLAYERS_KEY, updated)) {
-    setText("player-delete-error", localText("Could not delete this player. Please try again.", "无法删除该玩家，请重试。"));
-    return;
+  $("player-delete-confirm").disabled = true;
+  try {
+    await profileClient.deleteProfile(id);
+  } catch (error) {
+    if (!(error instanceof ApiError && error.status === 404)) {
+      setText("player-delete-error", localText("Could not delete this player. Please try again.", "无法删除该玩家，请重试。"));
+      return;
+    }
+  } finally {
+    $("player-delete-confirm").disabled = false;
   }
-  // Record the removal first so an interrupted cleanup can resume on the next load.
-  players = finishPlayerDeletions();
-  practice.unsaved.delete(id);
-  if (activePlayerId === id) switchPlayer(DEFAULT_PLAYER);
-  showPlayerRoster(canAddPlayer(players) ? "add-player" : "edit-avatar-default");
+  profileCache.delete(id);
+  practice.deletePlayer(id);
+  optionsStore.removePlayerOptions(id);
+  roster = removeRosterProfile(roster, id) ?? roster;
+  if (activePlayerId === id) await switchPlayer(DEFAULT_PLAYER, {forceFallback: true});
+  showPlayerRoster(canAddPlayer(roster) ? "add-player" : "edit-avatar-default");
 });
-$("player-form").addEventListener("submit", event => {
+$("player-form").addEventListener("submit", async event => {
   event.preventDefault();
   const avatar = new FormData(event.currentTarget).get("avatar");
-  const latest = readPlayers();
   const editedId = editingPlayerId;
   const editingDefault = editedId === DEFAULT_PLAYER;
   const name = $("player-name").value.trim();
-  if (editedId === null && !name) {
+  if (!editingDefault && !name) {
     setText("player-error", localText("Enter a player name.", "请输入玩家名称。"));
     return;
   }
-  if (editedId === null || editingDefault) {
-    const names = latest.named.map(player => player.name);
-    if (!editingDefault) names.push(...DEFAULT_PLAYER_LABEL, latest.defaultName);
-    if (name && names.some(used => used.toLowerCase() === name.toLowerCase())) {
-      setText("player-error", localText("That player name is already in use.", "这个玩家名称已被使用。"));
+  if (isNameTaken(roster, name, {excludeId: editedId, editingDefault})) {
+    setText("player-error", localText("That player name is already in use.", "这个玩家名称已被使用。"));
+    return;
+  }
+  $("player-save").disabled = true;
+  try {
+    if (editedId !== null) {
+      const result = await profileClient.patchNow(editedId, {profile: {name, avatar}});
+      const existing = getPlayer(roster, editedId);
+      const displayName = typeof result?.profile?.name === "string"
+        ? result.profile.name
+        : editingDefault
+          ? (DEFAULT_PLAYER_LABEL.some(label => label.toLowerCase() === name.toLowerCase()) ? "" : name)
+          : name;
+      const savedAvatarId = result?.profile?.avatar ?? avatar;
+      roster = upsertRosterProfile(roster, {
+        id: editedId,
+        name: displayName,
+        avatar: savedAvatarId,
+        isDefault: editingDefault,
+        revision: Number.isSafeInteger(result?.revision) ? result.revision : (existing?.revision ?? 0),
+        existsOnDisk: true,
+        fileName: typeof result?.fileName === "string" ? result.fileName : existing?.fileName,
+        updatedAt: typeof result?.updatedAt === "string" ? result.updatedAt : (existing?.updatedAt ?? ""),
+      });
+      const cached = profileCache.get(editedId);
+      if (cached?.doc) {
+        if (cached.doc.profile) {
+          cached.doc.profile.avatar = savedAvatarId;
+          cached.doc.profile.name = displayName;
+        }
+        if (cached.doc.meta) {
+          if (Number.isSafeInteger(result?.revision)) cached.doc.meta.revision = result.revision;
+          if (typeof result?.updatedAt === "string") cached.doc.meta.updatedAt = result.updatedAt;
+        }
+        if (Number.isSafeInteger(result?.revision)) cached.etag = `"${result.revision}"`;
+      }
+      renderActivePlayer();
+      showPlayerRoster(`edit-avatar-${editedId}`);
       return;
     }
-  }
-  if (editedId !== null) {
-    const updated = editingDefault ? editDefaultPlayer(latest, {name, avatar}) : setPlayerAvatar(latest, editedId, avatar);
-    if (!updated || !writeStorage(PLAYERS_KEY, updated)) {
-      setText("player-error", localText("Could not save your changes.", "无法保存修改。"));
-      return;
+    const created = await profileClient.createProfile({name, avatar});
+    applyProfileDocument(created, `"${created.meta?.revision ?? 1}"`);
+    closeDialog();
+    await switchPlayer(created.id);
+  } catch (error) {
+    if (error instanceof ApiError && error.status === 409) {
+      refreshRoster();
+      const msg = String(error.message || "");
+      if (msg.toLowerCase().includes("limit")) {
+        setText("player-error", localText(`The ${PLAYER_LIMIT}-player limit has been reached.`, `已达到 ${PLAYER_LIMIT} 位玩家的上限。`));
+      } else {
+        setText("player-error", localText("That player name is already in use.", "这个玩家名称已被使用。"));
+      }
+    } else if (error instanceof ApiError && error.status === 404 && editedId !== null) {
+      profileCache.delete(editedId);
+      practice.deletePlayer(editedId);
+      optionsStore.removePlayerOptions(editedId);
+      await refreshRoster();
+      if (activePlayerId === editedId) await switchPlayer(DEFAULT_PLAYER, {forceFallback: true});
+      showPlayerRoster("close-player");
+    } else {
+      setText("player-error", editedId !== null
+        ? localText("Could not save your changes.", "无法保存修改。")
+        : localText("Could not save this player.", "无法保存这位玩家。"));
     }
-    players = updated;
-    renderActivePlayer();
-    showPlayerRoster(`edit-avatar-${editedId}`);
-    return;
+  } finally {
+    $("player-save").disabled = false;
   }
-  const id = newId();
-  const updated = addPlayer(latest, {id, name, avatar});
-  if (!updated) {
-    setText("player-error", localText(`The ${PLAYER_LIMIT}-player limit has been reached.`, `已达到 ${PLAYER_LIMIT} 位玩家的上限。`));
-    return;
-  }
-  if (!writeStorage(PLAYERS_KEY, updated)) {
-    setText("player-error", localText("Could not save this player.", "无法保存这位玩家。"));
-    return;
-  }
-  players = updated;
-  closeDialog();
-  switchPlayer(id);
 });
 $("test-mic").addEventListener("click", () => pressMic($("setup")));
 $("test-broadcast").addEventListener("click", previewBroadcast);
@@ -4238,15 +4397,29 @@ $("review-cancel").addEventListener("click", () => {
   $("review-confirm").hidden = true;
   $("review-clear").focus();
 });
-$("review-confirm-clear").addEventListener("click", () => {
-  if (!practice.clear(activePlayerId)) {
+$("review-confirm-clear").addEventListener("click", async () => {
+  const current = practice.load(activePlayerId);
+  if (!current) {
     setText("review-error", localText("Could not clear practice history. Please try again.", "无法清空练习记录，请重试。"));
     return;
   }
-  $("review-confirm").hidden = true;
-  setText("review-error", "");
-  renderPracticeReview();
-  $("close-review").focus();
+  $("review-confirm-clear").disabled = true;
+  try {
+    await profileClient.patchNow(activePlayerId, {
+      practice: {op: "clear", basePracticeRevision: current.revision},
+    });
+    practice.clear(activePlayerId, {emit: false});
+    const cached = profileCache.get(activePlayerId);
+    if (cached?.doc) cached.doc.practice = structuredClone(practice.getRaw(activePlayerId));
+    $("review-confirm").hidden = true;
+    setText("review-error", "");
+    renderPracticeReview();
+    $("close-review").focus();
+  } catch {
+    setText("review-error", localText("Could not clear practice history. Please try again.", "无法清空练习记录，请重试。"));
+  } finally {
+    $("review-confirm-clear").disabled = false;
+  }
 });
 $("close-review").addEventListener("click", () => closeDialog());
 $("close-player").addEventListener("click", () => closeDialog());
@@ -4336,40 +4509,39 @@ document.addEventListener("keydown", event => {
 document.addEventListener("visibilitychange", () => {
   game?.question?.practice.pause("hidden", document.hidden);
   syncWakeLock();
-  if (document.hidden) cancelBroadcast();
-  else if (game && game.phase === "open" && !broadcast && game.question) {
-    if (game.question.bonusStartedAt === null) game.question.bonusStartedAt = game.elapsed;
-    if (!game.question.hintScheduled) scheduleQuestionHint(game.question);
+  if (document.hidden) {
+    cancelBroadcast();
+    profileClient.flushKeepalive(activePlayerId);
+  } else {
+    profileClient.retryAll();
+    if (game && game.phase === "open" && !broadcast && game.question) {
+      if (game.question.bonusStartedAt === null) game.question.bonusStartedAt = game.elapsed;
+      if (!game.question.hintScheduled) scheduleQuestionHint(game.question);
+    }
   }
   if (!document.hidden || !game || !settings.handsFree) return;
   if (voice?.automatic) cancelVoice();
   releaseRoundMicrophone();
   if (game.deadline && game.phase === "open" && !modal) reveal("timedOut");
 });
+window.addEventListener("online", () => profileClient.retryAll());
 window.addEventListener("pagehide", event => {
   if (!event.persisted && game) practice.finish(game.question.practice, "ended");
+  profileClient.flushKeepalive(activePlayerId);
   cancelBroadcast();
   cancelVoice();
   releaseRoundMicrophone();
 });
 window.addEventListener("storage", event => {
-  if (event.key === PLAYERS_KEY) {
-    players = readPlayers();
-    if (activePlayerId !== DEFAULT_PLAYER && !players.named.some(player => player.id === activePlayerId)) {
-      const removedId = activePlayerId;
-      if (screen !== "setup" || modal) returnToTitle();
-      practice.unsaved.delete(removedId);
-      switchPlayer(DEFAULT_PLAYER);
-      return;
-    }
-    if (screen === "setup") renderActivePlayer();
-    if (modal?.dialog === $("player-dialog")) {
-      if (editingPlayerId && editingPlayerId !== DEFAULT_PLAYER && !players.named.some(player => player.id === editingPlayerId)) {
-        showPlayerRoster("close-player");
-      } else if (!$("player-roster-view").hidden) renderPlayerRoster();
-    }
-  }
-  if (event.key === practiceKey(activePlayerId) && modal?.dialog === $("review-dialog")) renderPracticeReview();
+  if (event.key !== CLIENT_OPTIONS_KEY) return;
+  optionsStore.load();
+  const prevLanguage = settings.language;
+  const prevScene = settings.scene;
+  Object.assign(settings, optionsStore.getEffectiveOptions(activePlayerId));
+  syncSettings();
+  audio.update();
+  if (settings.language !== prevLanguage) renderLanguage();
+  if (settings.scene !== prevScene) renderScene();
 });
 
 switchScreen("setup");
@@ -4380,6 +4552,38 @@ if (musicRequested()) unlockAudio();
 refreshVoice();
 if (settings.voiceBroadcast) refreshBroadcastStatus();
 requestAnimationFrame(frame);
+
+async function initApp() {
+  $("play").disabled = true;
+  try {
+    await refreshRoster();
+    const desiredId = optionsStore.getActivePlayerId();
+    activePlayerId = getPlayer(roster, desiredId) ? desiredId : DEFAULT_PLAYER;
+    if (activePlayerId !== desiredId) optionsStore.setActivePlayerId(activePlayerId);
+    const prevLanguage = settings.language;
+    const prevBroadcast = settings.voiceBroadcast;
+    Object.assign(settings, optionsStore.getEffectiveOptions(activePlayerId));
+    try {
+      await loadProfileFromServer(activePlayerId, {force: true});
+    } catch {
+      // Fallback to empty defaults in memory if offline.
+    }
+    renderLanguage();
+    syncSettings();
+    audio.update();
+    if (settings.language !== prevLanguage) {
+      ttsState = "loading";
+      refreshVoice();
+      if (settings.voiceBroadcast) refreshBroadcastStatus();
+    } else if (settings.voiceBroadcast && !prevBroadcast) {
+      refreshBroadcastStatus();
+    }
+  } finally {
+    $("play").disabled = false;
+  }
+}
+
+initApp();
 </script>
 </body>
 </html>

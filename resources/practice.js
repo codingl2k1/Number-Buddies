@@ -1,11 +1,9 @@
 export const RECENT_ATTEMPT_LIMIT = 300;
 export const SLOW_ANSWER_MS = {relaxed: 8000, normal: 6000, fast: 4000};
-const VERSION = 1;
+export const PRACTICE_VERSION = 1;
 
-export const practiceKey = playerId => `number-buddies.player.${playerId}.practice`;
-
-function emptyPractice(revision = 0) {
-  return {version: VERSION, revision, facts: {}, recentAttempts: []};
+export function emptyPractice(revision = 0) {
+  return {version: PRACTICE_VERSION, revision, facts: {}, recentAttempts: []};
 }
 
 function emptyTiming() {
@@ -71,19 +69,34 @@ class PracticeQuestion {
 }
 
 export class PracticeStore {
-  constructor(read, write) {
-    this.read = read;
-    this.write = write;
-    this.unsaved = new Map();
+  constructor({onChange = null} = {}) {
+    this.onChange = onChange;
+    this.records = new Map();
+  }
+
+  setData(playerId, rawData) {
+    if (!rawData || typeof rawData !== "object") {
+      this.records.set(playerId, emptyPractice());
+      return;
+    }
+    this.records.set(playerId, structuredClone(rawData));
+  }
+
+  getRaw(playerId) {
+    return this.records.get(playerId) ?? null;
+  }
+
+  deletePlayer(playerId) {
+    this.records.delete(playerId);
   }
 
   load(playerId) {
-    const saved = this.read(practiceKey(playerId)) ?? emptyPractice();
-    if (saved.version !== VERSION || !Number.isSafeInteger(saved.revision) ||
+    if (!this.records.has(playerId)) {
+      this.records.set(playerId, emptyPractice());
+    }
+    const saved = this.records.get(playerId);
+    if (saved.version !== PRACTICE_VERSION || !Number.isSafeInteger(saved.revision) ||
         !saved.facts || !Array.isArray(saved.recentAttempts)) return null;
-    const pending = this.unsaved.get(playerId);
-    if (pending?.revision === saved.revision) return pending;
-    this.unsaved.delete(playerId);
     return saved;
   }
 
@@ -98,11 +111,6 @@ export class PracticeStore {
       fact.lastSeenAt = Math.max(fact.lastSeenAt, question.context.shownAt ?? at);
     }
     return fact;
-  }
-
-  save(playerId, data) {
-    if (this.write(practiceKey(playerId), data)) this.unsaved.delete(playerId);
-    else this.unsaved.set(playerId, data);
   }
 
   answer(question, {number, correct, input, sample, at = Date.now()}) {
@@ -146,14 +154,20 @@ export class PracticeStore {
         }
       } else fact.corrected++;
     }
-    data.recentAttempts.push({
+    const attempt = {
       ...question.context, factKey: question.key, at, try: ++question.attempts,
       number, correct, input, activeMs, duringPrompt, hint, replays,
-    });
+    };
+    data.recentAttempts.push(attempt);
     if (data.recentAttempts.length > RECENT_ATTEMPT_LIMIT) {
       data.recentAttempts.splice(0, data.recentAttempts.length - RECENT_ATTEMPT_LIMIT);
     }
-    this.save(question.playerId, data);
+    this.onChange?.(question.playerId, {
+      op: "record",
+      basePracticeRevision: data.revision,
+      facts: {[question.key]: structuredClone(fact)},
+      appendAttempts: [structuredClone(attempt)],
+    });
   }
 
   finish(question, outcome, at = Date.now()) {
@@ -171,14 +185,22 @@ export class PracticeStore {
       }
       fact.cleanStreak = 0;
     }
-    this.save(question.playerId, data);
+    this.onChange?.(question.playerId, {
+      op: "record",
+      basePracticeRevision: data.revision,
+      facts: {[question.key]: structuredClone(fact)},
+      appendAttempts: [],
+    });
   }
 
-  clear(playerId) {
+  clear(playerId, {emit = true} = {}) {
     const data = this.load(playerId);
-    if (!data || !this.write(practiceKey(playerId), emptyPractice(data.revision + 1))) return false;
-    this.unsaved.delete(playerId);
-    return true;
+    if (!data) return null;
+    const previousRevision = data.revision;
+    const cleared = emptyPractice(previousRevision + 1);
+    this.records.set(playerId, cleared);
+    if (emit) this.onChange?.(playerId, {op: "clear", basePracticeRevision: previousRevision});
+    return {previousRevision, revision: cleared.revision};
   }
 }
 

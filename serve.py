@@ -17,6 +17,7 @@ import math
 import os
 from pathlib import Path
 import shutil
+import signal
 import socket
 import socketserver
 import sys
@@ -24,7 +25,7 @@ import tarfile
 import tempfile
 import threading
 import time
-from urllib.parse import parse_qs, unquote, urlsplit
+from urllib.parse import parse_qs, quote, unquote, urlsplit
 from urllib.request import ProxyHandler, build_opener
 import wave
 
@@ -34,9 +35,12 @@ from websockets.http11 import Request
 from websockets.protocol import State
 from websockets.server import ServerProtocol
 
+from profile_store import MAX_PROFILE_BODY, ProfileStore, ProfileStoreError, ValidationError
+
 
 ROOT = Path(__file__).resolve().parent
 RESOURCES = ROOT / "resources"
+DEFAULT_PROFILES_DIR = ROOT / "data" / "profiles"
 RESOURCE_TYPES = {
     ".css": "text/css; charset=utf-8",
     ".js": "text/javascript; charset=utf-8",
@@ -768,21 +772,66 @@ class Handler(BaseHTTPRequestHandler):
     speaker = Speaker()
     stream_slots = threading.BoundedSemaphore(4)
 
-    def response(self, status, body, content_type, cache_control="no-store"):
+    @property
+    def profiles(self):
+        return self.server.profiles
+
+    def response(self, status, body, content_type, cache_control="no-store", extra_headers=None):
         self.send_response(status)
         self.send_header("Content-Type", content_type)
         self.send_header("Content-Length", str(len(body)))
         self.send_header("Cache-Control", cache_control)
         self.send_header("X-Content-Type-Options", "nosniff")
+        if extra_headers:
+            for name, value in extra_headers.items():
+                self.send_header(name, value)
         self.end_headers()
         try:
             self.wfile.write(body)
         except (BrokenPipeError, ConnectionResetError):
             pass  # The browser can cancel an in-flight request.
 
-    def json(self, response_status, **fields):
+    def json(self, response_status, extra_headers=None, **fields):
         body = json.dumps(fields, ensure_ascii=False).encode()
-        self.response(response_status, body, "application/json; charset=utf-8")
+        self.response(response_status, body, "application/json; charset=utf-8", extra_headers=extra_headers)
+
+    def json_body(self, response_status, payload, extra_headers=None):
+        body = json.dumps(payload, ensure_ascii=False).encode()
+        self.response(response_status, body, "application/json; charset=utf-8", extra_headers=extra_headers)
+
+    def read_json_body(self, max_bytes=MAX_PROFILE_BODY):
+        try:
+            length = int(self.headers.get("Content-Length", "0"))
+        except ValueError as error:
+            raise ValidationError("Invalid Content-Length") from error
+        if not 0 < length <= max_bytes:
+            raise ValidationError("Invalid request body length")
+        try:
+            data = json.loads(self.rfile.read(length).decode("utf-8"))
+        except (ValueError, UnicodeDecodeError, OSError) as error:
+            raise ValidationError("Invalid JSON payload") from error
+        if not isinstance(data, dict):
+            raise ValidationError("Expected JSON object")
+        return data
+
+    def send_store_error(self, error):
+        payload = {"error": error.message}
+        if error.payload:
+            payload.update(error.payload)
+        self.json_body(error.status, payload)
+
+    def parse_profile_route(self, path):
+        if path == "/api/profiles":
+            return ("collection", None)
+        if not path.startswith("/api/profiles/"):
+            return (None, None)
+        remainder = path.removeprefix("/api/profiles/")
+        parts = [unquote(part) for part in remainder.split("/") if part]
+        if len(parts) == 1:
+            return ("item", parts[0])
+        if len(parts) == 2 and parts[1] == "export":
+            return ("export", parts[0])
+        return ("unknown", None)
 
     def language(self, query):
         languages = parse_qs(query, keep_blank_values=True).get("language", ["zh"])
@@ -809,22 +858,22 @@ class Handler(BaseHTTPRequestHandler):
         elif url.path == "/tts/speak":
             if language := self.language(url.query):
                 self.speak_text(language, url.query)
+        elif url.path == "/api/profiles" or url.path.startswith("/api/profiles/"):
+            self.handle_profile_get(url)
         else:
             self.json(HTTPStatus.NOT_FOUND, error="Page not found")
 
     def do_POST(self):
         url = urlsplit(self.path)
+        if url.path == "/api/profiles":
+            self.handle_profile_create()
+            return
         if url.path != "/asr/log":
             self.json(HTTPStatus.NOT_FOUND, error="Page not found")
             return
         try:
-            length = int(self.headers.get("Content-Length", "0"))
-            if not 0 < length <= 1024:
-                raise ValueError("Invalid log body length")
-            data = json.loads(self.rfile.read(length).decode("utf-8"))
-            if not isinstance(data, dict):
-                raise ValueError("Expected JSON object")
-        except (ValueError, UnicodeDecodeError, OSError):
+            data = self.read_json_body(max_bytes=1024)
+        except ProfileStoreError:
             self.json(HTTPStatus.BAD_REQUEST, error="Invalid log payload")
             return
 
@@ -844,6 +893,111 @@ class Handler(BaseHTTPRequestHandler):
         self.send_response(HTTPStatus.NO_CONTENT)
         self.send_header("Content-Length", "0")
         self.end_headers()
+
+    def do_PATCH(self):
+        url = urlsplit(self.path)
+        kind, profile_id = self.parse_profile_route(url.path)
+        if kind != "item":
+            self.json(HTTPStatus.NOT_FOUND, error="Page not found")
+            return
+        try:
+            patch = self.read_json_body()
+            result = self.profiles.patch_profile(profile_id, patch)
+        except ProfileStoreError as error:
+            self.send_store_error(error)
+        else:
+            etag = f'"{result["revision"]}"'
+            self.json_body(HTTPStatus.OK, result, extra_headers={"ETag": etag})
+
+    def do_PUT(self):
+        url = urlsplit(self.path)
+        kind, profile_id = self.parse_profile_route(url.path)
+        if kind != "item":
+            self.json(HTTPStatus.NOT_FOUND, error="Page not found")
+            return
+        try:
+            payload = self.read_json_body()
+            doc, created = self.profiles.upsert_profile(profile_id, payload)
+        except ProfileStoreError as error:
+            self.send_store_error(error)
+        else:
+            etag = f'"{doc["meta"]["revision"]}"'
+            status = HTTPStatus.CREATED if created else HTTPStatus.OK
+            self.json_body(status, doc, extra_headers={"ETag": etag})
+
+    def do_DELETE(self):
+        url = urlsplit(self.path)
+        kind, profile_id = self.parse_profile_route(url.path)
+        if kind != "item":
+            self.json(HTTPStatus.NOT_FOUND, error="Page not found")
+            return
+        try:
+            self.profiles.delete_profile(profile_id)
+        except ProfileStoreError as error:
+            self.send_store_error(error)
+        else:
+            self.send_response(HTTPStatus.NO_CONTENT)
+            self.send_header("Content-Length", "0")
+            self.end_headers()
+
+    def handle_profile_get(self, url):
+        kind, profile_id = self.parse_profile_route(url.path)
+        try:
+            if kind == "collection":
+                self.json_body(
+                    HTTPStatus.OK,
+                    {
+                        "profiles": self.profiles.list_profiles(),
+                        "dataDir": str(self.profiles.profiles_dir),
+                    },
+                )
+            elif kind == "item":
+                doc, exists_on_disk, file_name = self.profiles.get_profile(profile_id)
+                etag = f'"{doc["meta"]["revision"]}"'
+                if_none_match = self.headers.get("If-None-Match", "").strip()
+                if if_none_match and if_none_match in (etag, f"W/{etag}"):
+                    self.send_response(HTTPStatus.NOT_MODIFIED)
+                    self.send_header("ETag", etag)
+                    self.send_header("Cache-Control", "no-store")
+                    self.end_headers()
+                    return
+                self.json_body(
+                    HTTPStatus.OK,
+                    doc,
+                    extra_headers={
+                        "ETag": etag,
+                        "X-Profile-Exists": "1" if exists_on_disk else "0",
+                        "X-Profile-File": quote(file_name),
+                    },
+                )
+            elif kind == "export":
+                raw_bytes, file_name = self.profiles.export_profile_bytes(profile_id)
+                ascii_fallback = "".join(ch if ch.isascii() and ch not in '"\\' else "_" for ch in file_name)
+                disposition = f"attachment; filename=\"{ascii_fallback}\"; filename*=UTF-8''{quote(file_name)}"
+                self.response(
+                    HTTPStatus.OK,
+                    raw_bytes,
+                    "application/json; charset=utf-8",
+                    extra_headers={"Content-Disposition": disposition},
+                )
+            else:
+                self.json(HTTPStatus.NOT_FOUND, error="Page not found")
+        except ProfileStoreError as error:
+            self.send_store_error(error)
+
+    def handle_profile_create(self):
+        try:
+            data = self.read_json_body()
+            doc = self.profiles.create_profile(
+                name=data.get("name"),
+                avatar=data.get("avatar"),
+                profile_id=data.get("id"),
+            )
+        except ProfileStoreError as error:
+            self.send_store_error(error)
+        else:
+            etag = f'"{doc["meta"]["revision"]}"'
+            self.json_body(HTTPStatus.CREATED, doc, extra_headers={"ETag": etag})
 
     def serve_resource(self, name):
         try:
@@ -1052,9 +1206,10 @@ class Handler(BaseHTTPRequestHandler):
 
 
 class Server(ThreadingHTTPServer):
-    def __init__(self, address, handler):
+    def __init__(self, address, handler, profiles_dir=None):
         # An address with a colon is IPv6, which needs an IPv6 socket to bind.
         self.address_family = socket.AF_INET6 if ":" in address[0] else socket.AF_INET
+        self.profiles = ProfileStore(profiles_dir or DEFAULT_PROFILES_DIR)
         super().__init__(address, handler)
 
     def server_bind(self):
@@ -1062,17 +1217,34 @@ class Server(ThreadingHTTPServer):
         socketserver.TCPServer.server_bind(self)
         self.server_name, self.server_port = self.server_address[:2]
 
+    def server_close(self):
+        try:
+            self.profiles.close()
+        finally:
+            super().server_close()
+
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--host", default="127.0.0.1", help="address to listen on (default: %(default)s)")
     parser.add_argument("--port", type=int, default=8000, help="port to listen on (default: %(default)s)")
+    default_data_dir = os.environ.get("NUMBER_BUDDIES_DATA_DIR") or str(DEFAULT_PROFILES_DIR)
+    parser.add_argument(
+        "--data-dir",
+        default=default_data_dir,
+        help="directory where player profile JSON files are stored (default: %(default)s)",
+    )
     arguments = parser.parse_args()
     reset_asr_log()
-    with Server((arguments.host, arguments.port), Handler) as server:
+    with Server((arguments.host, arguments.port), Handler, profiles_dir=arguments.data_dir) as server:
+        def handle_sigterm(_signum, _frame):
+            threading.Thread(target=server.shutdown, daemon=True).start()
+
+        signal.signal(signal.SIGTERM, handle_sigterm)
         host, port = server.server_address[:2]
         url_host = f"[{host}]" if ":" in host else host
         print(f"Number Buddies is at http://{url_host}:{port}", flush=True)
+        print(f"Profiles directory: {server.profiles.profiles_dir}", flush=True)
         Handler.voice.status("zh")
         if tts_model_cached("zh"):
             Handler.speaker.status("zh")
