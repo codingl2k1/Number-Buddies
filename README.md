@@ -20,7 +20,7 @@ Number Buddies is a bilingual addition and subtraction game for kids. Practice a
 
 ### Scenes
 
-Choose a scene in Quick Setup or switch scenes from Pause. Both screenshots show hands-free voice play waiting for a spoken answer to the same equation.
+Choose a scene in Settings or switch scenes from Pause. Both screenshots show hands-free voice play waiting for a spoken answer to the same equation.
 
 | Sunny Meadow | Moonlight Lagoon |
 | :---: | :---: |
@@ -42,7 +42,7 @@ Every round ends with the Adventure Complete summary, which shows the equations 
 
 ### Sticker Album
 
-Open the Sticker Book from Quick Setup or the game’s top bar. Tap a glowing silhouette to place an earned sticker, or tap a locked silhouette to see how to earn it.
+Open the Sticker Book from the title screen or the game’s top bar. Tap a glowing silhouette to place an earned sticker, or tap a locked silhouette to see how to earn it.
 
 ![Sticker Album with the Dreamy Sky and Sweet Tales pages open, showing placed stickers, locked silhouettes, and Sleepy Moon ready to stick](docs/screenshots/sticker-album.png)
 
@@ -62,7 +62,15 @@ To listen on another address or port, add `--host` or `--port`, as in `uv run se
 
 ## Play
 
-Choose a round length, pace, operation (`+` Addition, `−` Subtraction, or `+ −` Mixed; subtraction never produces negative answers), difficulty, and scene in Quick Setup. You can also switch scenes from Pause during a round. The language setting applies to both the interface and speech recognition. In Mandarin mode, voice answers must be recognized as Chinese number words. Select **Test Mic** to grant browser microphone permission and try saying a number.
+Select the player card on the title screen to switch players, add a player, or choose an animal avatar. You can have up to four players, including Default Player.
+
+Use **Edit player** to rename Default Player. The new name appears with the same stars, stickers, and practice history.
+
+To remove a named profile, choose **Edit player → Delete player** and confirm. This frees the slot and removes that player's local progress and settings. Default Player is always available.
+
+Choose **English** or **中文** above Play to set the selected player's interface and speech recognition language. In Mandarin mode, voice answers must be recognized as Chinese number words.
+
+Open **Settings → Round** to choose a round length, pace, operation, difficulty, language, or scene. You can also switch scenes from Pause during a round. Select **Test Mic** under **Audio & Voice** to grant browser microphone permission and try saying a number.
 
 **Hands-free voice play** is on by default. Allow microphone access when the round starts. Read the equation on screen, wait for **Listening**, then say one number. With sound effects enabled, a short chime cues each turn. The microphone keeps listening while the game checks your answer, so you can pause briefly and try again on the same equation. A correct answer advances the round automatically. A wrong answer brings up counting blocks and another try. Unclear speech leaves the score alone.
 
@@ -70,7 +78,7 @@ The browser streams short PCM packets over WebSocket directly to the local strea
 
 While a round is on screen, the game keeps the screen on, because voice play can go the whole round without a tap. Like the microphone, this works only on a secure page.
 
-Older profiles switch to the new voice defaults once. Any voice settings you choose afterward are saved.
+Voice settings are saved for the selected player.
 
 | What you want | English | Mandarin |
 | --- | --- | --- |
@@ -81,13 +89,13 @@ Older profiles switch to the new voice defaults once. Any voice settings you cho
 | Continue from a spoken pause | Resume | 继续 |
 | Open the round summary | Finish round | 结束本轮 |
 
-**Voice broadcast mode** is also on by default and can be toggled in Quick Setup, Pause, or the top bar during play. When enabled, the game reads each new question aloud in Mandarin (Matcha Baker) or English (Kokoro v1.1) while keeping the background music playing, and keeps hands-free listening active overlapping the broadcast so the child can answer immediately without waiting. Select **Preview Voice** in Quick Setup to test it, tap the broadcast button next to the mic to hear a question again, or say **Repeat** / **再说一遍**.
+**Voice broadcast mode** is also on by default and can be toggled in Settings, Pause, or the top bar during play. When enabled, the game reads each new question aloud in Mandarin (Matcha Baker) or English (Kokoro v1.1) while keeping the background music playing, and keeps hands-free listening active overlapping the broadcast so the child can answer immediately without waiting. Select **Preview Voice** in Settings to test it, tap the broadcast button next to the mic to hear a question again, or say **Repeat** / **再说一遍**.
 
 **Quick Answer Bonus** rewards fast first-try spoken answers when ASR is active—with no stressful pre-answer timer bar on screen (keyboard answers earn standard stars). Answering right away triggers a golden **YEAH! / 闪电秒答 (`+2` bonus stars, `4` total)** stamp with a golden flash, starburst rays, and electric sparkle fanfare; answering quickly triggers a **SUPER! / 超快 (`+1` bonus star, `3` total)** stamp with a sparkle chime and extra bonus star. When Voice Broadcast is on, the bonus window begins after the prompt finishes—and answering early during the prompt earns an instant golden bonus.
 
-Turn off **Hands-free voice play** in Setup or Pause to record manually. In manual mode, tap the microphone or press **Space** while the equation is focused. You can type up to two digits on the equation and press **Enter** or select the check mark beside the answer in either mode. **Esc** opens Pause.
+Turn off **Hands-free voice play** in Settings or Pause to record manually. In manual mode, tap the microphone or press **Space** while the equation is focused. You can type up to two digits on the equation and press **Enter** or select the check mark beside the answer in either mode. **Esc** opens Pause.
 
-Title music starts as soon as the browser allows it. Select **Play music** on the title screen or interact with the page to start it if autoplay is blocked. The volume slider controls all background music, and the round summary plays a quiet loop after the finale chime. Edit the loops in [music.js](resources/audio/music.js) and the sound effects in [effects.js](resources/audio/effects.js).
+Title music starts as soon as the browser allows it. Use the music button under **Audio & Voice** in Settings or interact with the page to start it if autoplay is blocked. The music slider controls all background music, and the round summary plays a quiet loop after the finale chime. Edit the loops in [music.js](resources/audio/music.js) and the sound effects in [effects.js](resources/audio/effects.js).
 
 For the live voice check, try every number from 0 to 18 in both languages in Chrome and Safari on the intended Mac. Include the child's speech, short Mandarin numbers such as 一 and 八, quiet answers, silence, and game audio from the speakers. Record exact matches, false accepts, and the median and 95th-percentile delay from speech end to visible feedback before setting recognition targets.
 

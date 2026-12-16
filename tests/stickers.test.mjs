@@ -2,7 +2,6 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   ALBUMS,
-  ORIGINAL_STICKER_IDS,
   STICKER_PAGES,
   STICKERS,
   STICKER_BY_ID,
@@ -73,45 +72,31 @@ test("Catalog structure has 8 ZH pages, 4 EN pages, and 2 Christmas pages (84 st
   assert.equal(STICKER_BY_ID.get("en-gargoyle")?.country, "FR");
 });
 
-test("All 72 new stickers have high thresholds and start locked for typical existing players", () => {
+test("Current profile rewards keep earned and placed stickers distinct", () => {
   const dec2026 = new Date(2026, 11, 14);
-  // A veteran player who already finished original Pages 1-2 with 350 stars, 12 rounds, 15 streak, 150 solved, 25 lagoon.
-  const veteranV2 = {
-    version: 2,
-    stars: 350,
-    unlocked: [...ORIGINAL_STICKER_IDS, "dinosaur"],
-    placed: [...ORIGINAL_STICKER_IDS],
-    stats: {totalSolved: 150, bestStreak: 15, roundsCompleted: 12, lagoonSolved: 25},
+  const pages = new Set(albumPages("zh").slice(0, 2).map(page => page.id));
+  const starterStickers = albumStickers("zh").filter(sticker => pages.has(sticker.page)).map(sticker => sticker.id);
+  const saved = {
+    version: 4,
+    tracks: {zh: {stars: 350, stats: {totalSolved: 150, bestStreak: 15, roundsCompleted: 12, lagoonSolved: 25}}},
+    unlocked: [...starterStickers, "dinosaur"],
+    placed: [...starterStickers.slice(1), "dinosaur"],
   };
-  const migrated = normalizeRewards(veteranV2, dec2026);
-  assert.equal(migrated.version, 4);
-  assert.equal(migrated.tracks.zh.stars, 350);
-  assert.equal(migrated.tracks.en.stars, 0);
-  assert.equal(migrated.tracks.christmas.stars, 0);
+  const rewards = normalizeRewards(saved, dec2026);
+  assert.equal(rewards.version, 4);
+  assert.equal(rewards.tracks.zh.stars, 350);
+  assert.equal(rewards.tracks.en.stars, 0);
+  assert.equal(rewards.tracks.christmas.stars, 0);
+  assert.equal(starterStickers.length, 12);
+  assert.deepEqual(rewards.unlocked, starterStickers);
+  assert.deepEqual(rewards.placed, starterStickers.slice(1));
+});
 
-  // Original 12 stickers remain unlocked & placed; ALL 72 new stickers remain strictly locked!
-  assert.equal(migrated.unlocked.length, 12);
-  assert.equal(migrated.placed.length, 12);
-  assert.ok(migrated.unlocked.every(id => ORIGINAL_STICKER_IDS.has(id)));
-  assert.deepEqual(migrated.legacyUnlocked, ["dinosaur"]);
-
-  // Upgrading from early v3 save strips prematurely unlocked new stickers back to locked.
-  const earlyV3 = {
-    version: 3,
-    tracks: {
-      zh: {stars: 260, stats: {totalSolved: 80, bestStreak: 10, roundsCompleted: 8, lagoonSolved: 12}},
-      en: {stars: 15, stats: {totalSolved: 6, bestStreak: 3, roundsCompleted: 1}},
-      christmas: {year: 2026, stars: 15, stats: {totalSolved: 6, bestStreak: 3, roundsCompleted: 1}},
-    },
-    unlocked: ["rainbow", "bird", "zh-panda", "zh-fawn", "en-eiffel", "xmas-tree"],
-    placed: ["rainbow", "zh-panda", "en-eiffel", "xmas-tree"],
-  };
-  const upgraded = normalizeRewards(earlyV3, dec2026);
-  assert.equal(upgraded.version, 4);
-  assert.equal(upgraded.tracks.en.stars, 0);
-  assert.equal(upgraded.tracks.christmas.stars, 0);
-  assert.ok(upgraded.unlocked.every(id => ORIGINAL_STICKER_IDS.has(id)));
-  assert.ok(upgraded.placed.every(id => ORIGINAL_STICKER_IDS.has(id)));
+test("Earlier reward layouts are not imported into profile saves", () => {
+  const now = new Date(2026, 11, 14);
+  const fresh = normalizeRewards(null, now);
+  assert.deepEqual(normalizeRewards({version: 2, stars: 350, unlocked: ["rainbow"]}, now), fresh);
+  assert.deepEqual(normalizeRewards({version: 3, tracks: {zh: {stars: 350}}, unlocked: ["rainbow"]}, now), fresh);
 });
 
 test("Mandarin and English scoring are strictly isolated, even during December", () => {

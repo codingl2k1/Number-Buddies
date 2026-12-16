@@ -74,15 +74,17 @@
   @keyframes logo-bob { 50% { transform: translateY(-5px) rotate(-1deg); } }
   @keyframes wave { 0%, 70%, 100% { rotate: 0deg; } 15%, 45% { rotate: 19deg; } 30%, 60% { rotate: -14deg; } }
   .panel { background: var(--cream); border: 2px solid white; border-radius: 32px; box-shadow: 0 8px 0 #47785c36, 0 18px 45px #2b593429; }
-  .setup-card { padding: clamp(19px, 2.6vw, 31px); }
+  .setup-card {
+    padding: clamp(18px, 3vw, 36px); font-family: system-ui, sans-serif;
+    background: #fffcf3; box-shadow: 0 9px 0 #47785c26, 0 24px 54px #2b59341f;
+  }
   .card-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
   h1, h2, p { overflow-wrap: break-word; }
   h2 { font-size: clamp(1.35rem, 2.5vw, 1.8rem); letter-spacing: -.035em; margin: 0; line-height: 1.13; font-weight: 850; }
   .soft, .close-button, .round, .choice > span { border: 1px solid #d4e0cf; background: #f3f7e9; border-radius: 13px; font-weight: 800; }
   .soft, .close-button { min-height: 40px; padding: 6px 12px; box-shadow: 0 2px #d5e3d0; }
   .soft:hover, .close-button:hover, .round:hover { background: #e9f4d9; }
-  .title-music { display: inline-flex; align-items: center; justify-content: center; gap: 7px; margin-top: 12px; min-width: 130px; font-size: .85rem; }
-  .book-link { display: flex; align-items: center; gap: 7px; text-align: left; font-size: .78rem; white-space: nowrap; }
+  .intro-links { display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
   .icon { width: 21px; height: 21px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
   .settings { display: grid; gap: 10px; }
   .settings fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
@@ -95,7 +97,67 @@
   .choice input:checked + span { background: #ddefc8; border-color: #78a767; box-shadow: inset 0 0 0 1px #78a767; color: #254d36; }
   .choice input:focus-visible + span { outline: 3px solid #1764a0; outline-offset: 2px; }
   .choice:hover > span { border-color: #78a767; }
-  .setting-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .settings-dialog {
+    width: min(94vw, 600px); max-height: min(92svh, 750px); padding: 0; overflow: hidden;
+    border-radius: 28px; background: #fffcf3; font-family: system-ui, sans-serif;
+  }
+  .settings-dialog[open] { display: flex; flex-direction: column; }
+  .settings-header, .settings-pane, .settings-footer { padding-inline: clamp(13px, 4vw, 26px); }
+  .settings-header { flex: none; padding-block: 16px 11px; border-bottom: 1px solid var(--line); background: #eff3e6; }
+  .settings-header h2 { margin-bottom: 11px; }
+  .settings-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; border-radius: 14px; background: #e0e9d5; }
+  .settings-tab {
+    display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 39px; padding: 4px;
+    border: 1px solid transparent; border-radius: 11px; background: transparent; color: #395747; font-size: .86rem; font-weight: 750;
+  }
+  .settings-tab[aria-selected="true"] { background: #fffdf4; border-color: #d3dfc7; box-shadow: 0 2px 3px #34583d18; color: var(--ink); }
+  .settings-tab:hover { border-color: #afc3a3; }
+  .settings-tab .icon { width: 17px; height: 17px; }
+  .settings-tab [href="#i-play"] { fill: currentColor; }
+  .settings-pane { display: grid; align-content: start; gap: 13px; min-height: 0; overflow-y: auto; padding-block: 13px 16px; }
+  .settings-pane h3, .settings-pane legend { margin: 0 0 6px; padding: 0; font-size: .86rem; font-weight: 800; }
+  .settings-card { padding: 9px 11px; border: 1px solid #e1e7d5; border-radius: 15px; background: #f6f7ed; }
+  .settings-choices { gap: 6px; }
+  .settings-choices .choice > span {
+    gap: 2px; min-height: 43px; padding: 5px 3px; border-color: #d9e3cf; background: #fffdf4;
+    font-size: .8rem; line-height: 1.25; text-align: center;
+  }
+  .settings-choices .choice input:checked + span { background: #e4efda; border-color: #6f9a67; box-shadow: inset 0 0 0 1px #6f9a67; }
+  .settings-choices .choice small { margin: 0; }
+  .settings-choices .setting-symbol { color: #37754a; font-size: 1.2rem; line-height: 1; }
+  .settings-selects { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; }
+  .setup-option { display: grid; gap: 3px; min-width: 0; }
+  .settings-choices .scene-option > span { overflow: hidden; place-content: stretch; justify-items: stretch; gap: 0; padding: 0; }
+  .scene-option img { display: block; width: 100%; height: auto; aspect-ratio: 3.6; object-fit: cover; }
+  .scene-option .scene-option-name { min-height: 29px; padding: 4px 5px; }
+  .settings-footer {
+    display: flex; justify-content: end; flex: none; padding-block: 9px 13px;
+    border-top: 1px solid var(--line); background: #fffcf3;
+  }
+  .settings-footer .primary { min-width: 126px; min-height: 42px; border-radius: 13px; padding-block: 6px; font-size: .9rem; }
+  .settings-audio .sound-settings { padding: 0; border: 0; background: transparent; }
+  .settings-audio .sound-row { grid-template-columns: 38px minmax(0, .8fr) minmax(0, 1.2fr); gap: 7px; min-height: 46px; font-size: .84rem; }
+  .settings-audio .sound-row label { grid-column: 2; }
+  .settings-audio .sound-row + .sound-row { border-top: 1px solid var(--line); }
+  .settings-audio .sound-toggle { width: 36px; height: 36px; border-radius: 10px; }
+  .settings-switch { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 44px; font-size: .9rem; font-weight: 800; cursor: pointer; }
+  .settings-switch input {
+    appearance: none; position: relative; flex: none; width: 42px; height: 24px; margin: 0;
+    border: 1px solid #85927f; border-radius: 16px; background: #dbe0d4; cursor: pointer;
+  }
+  .settings-switch input::before {
+    content: ""; position: absolute; inset-block-start: 3px; inset-inline-start: 3px; width: 16px; height: 16px;
+    border-radius: 50%; background: #fffdf4; box-shadow: 0 1px 2px #314c3640;
+  }
+  .settings-switch input:checked { background: #418453; border-color: #367649; }
+  .settings-switch input:checked::before { inset-inline-start: 21px; }
+  .settings-voice-check { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 5px; }
+  .settings-voice-check .test-button { min-height: 36px; }
+  @media (max-width: 405px) {
+    .settings-selects { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .settings-selects .setup-option:last-child { grid-column: 1 / -1; }
+    .settings-footer .primary { width: 100%; }
+  }
   .sound-settings { padding: 9px 11px; border: 1px solid #efead6; border-radius: 15px; background: #faf6e6; }
   .sound-row { display: grid; grid-template-columns: 29px minmax(84px, 1fr) 1.15fr; align-items: center; gap: 6px; font-size: .74rem; font-weight: 800; min-height: 29px; }
   .sound-row > label:first-child { grid-column: span 2; }
@@ -105,8 +167,6 @@
   input[type="range"] { width: 100%; min-width: 25px; margin: 0; accent-color: #367950; cursor: pointer; }
   .hands-free-toggle { display: flex; align-items: center; justify-content: space-between; gap: 6px; font-weight: 800; font-size: .74rem; padding-top: 3px; cursor: pointer; }
   .hands-free-toggle input { accent-color: #367950; width: 18px; height: 18px; margin: 2px; }
-  .voice-check { display: flex; align-items: center; gap: 8px; justify-content: space-between; margin-top: 11px; }
-  .broadcast-check { display: flex; align-items: center; gap: 8px; justify-content: space-between; margin-top: 6px; }
   .state-pill { display: flex; align-items: center; gap: 7px; border-radius: 20px; padding: 6px 9px; background: #faf1d9; color: #66512d; font-size: .72rem; font-weight: 850; }
   .state-pill::before { content: ""; width: 8px; height: 8px; flex: none; border-radius: 50%; background: #c79335; }
   .state-pill[data-state="ready"] { background: #e5f3d9; color: #315d43; }
@@ -116,7 +176,8 @@
   @keyframes broadcast-dot { 50% { scale: 1.35; opacity: .55; } }
   .test-button { font-size: .73rem; min-height: 33px; box-shadow: none; }
   .test-button[aria-disabled="true"] { opacity: .52; }
-  .test-readout { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 4px; min-height: 24px; }
+  .test-readout { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .test-readout:has(.test-result:not(:empty), .test-transcript:not([hidden]), .voice-meter:not([hidden])) { margin-top: 4px; min-height: 24px; }
   .test-readout-status { flex: 1; min-width: 0; }
   .test-result { margin: 0; color: var(--muted); font-size: .72rem; font-weight: 650; }
   .test-transcript { margin-top: 6px; padding: 7px 10px; border: 1px solid #cdddc8; border-radius: 11px; background: #f1f7e8; }
@@ -125,9 +186,9 @@
   .primary { border: 2px solid #d98c21; border-radius: 17px; padding: 9px 18px; background: linear-gradient(#ffe78c, #ffca56); box-shadow: 0 5px #c47a22, inset 0 1px #fff2c6; color: #51341b; font-weight: 950; }
   .primary:hover { background: linear-gradient(#ffedaa, #ffd370); }
   .primary:active, .soft:active { transform: translateY(2px); }
-  .start { margin-top: 7px; width: 100%; min-height: 54px; display: flex; justify-content: center; align-items: center; gap: 12px; font-size: 1.38rem; letter-spacing: .03em; }
+  .start { margin-top: 12px; width: 100%; min-height: 62px; display: flex; justify-content: center; align-items: center; gap: 9px; font-size: 1.35rem; }
   .start .icon { width: 19px; height: 19px; fill: currentColor; }
-  .repo-star { display: flex; width: fit-content; max-width: 100%; min-height: 38px; align-items: center; justify-content: center; gap: 6px; margin: 12px auto 0; padding: 4px 10px; border-radius: 12px; color: #315d43; font-size: .78rem; font-weight: 800; text-decoration: none; }
+  .repo-star { display: flex; width: fit-content; max-width: 100%; min-height: 38px; align-items: center; justify-content: center; gap: 6px; padding: 4px 10px; border-radius: 12px; color: #315d43; font-size: .78rem; font-weight: 800; text-decoration: none; }
   .repo-star:hover { background: #edf4dc; text-decoration: underline; }
   .repo-star svg { flex: none; width: 16px; height: 16px; }
   .repo-star .icon { width: 13px; height: 13px; }
@@ -413,6 +474,81 @@
   dialog::backdrop { background: #203b36a3; }
   .close-button { min-width: 40px; display: grid; place-items: center; padding: 4px; font-size: 1.18rem; }
   .dialog-actions { display: grid; gap: 9px; margin-top: 16px; }
+  .setup-option, .review-controls label, .player-form > label { font-weight: 850; font-size: .82rem; }
+  .setup-option select, .review-controls select, .player-form input[type="text"] {
+    box-sizing: border-box; width: 100%; min-width: 0; min-height: 40px; padding: 5px 9px;
+    border: 1px solid #c9ddc1; border-radius: 11px; background: #fffdf3; color: var(--ink); font: inherit;
+  }
+  .avatar { display: block; flex: none; width: var(--avatar-size, 30px); height: var(--avatar-size, 30px); border-radius: 50%; object-fit: cover; }
+  .active-player { display: flex; width: 100%; min-width: 0; align-items: center; gap: 11px; padding: 8px; text-align: start; border: 1px solid transparent; border-radius: 20px; background: #eef2e4; }
+  .active-player:hover { border-color: #b4c7aa; background: #e8efdc; }
+  .active-player .avatar { --avatar-size: clamp(52px, 9vw, 68px); }
+  .active-player-copy { flex: 1; min-width: 0; }
+  .active-player-copy span { display: block; margin-bottom: 2px; color: var(--muted); font-size: .79rem; font-weight: 650; }
+  .active-player-copy strong { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: clamp(1.02rem, 3.3vw, 1.28rem); }
+  .active-player .icon { width: 19px; margin-inline-end: 5px; color: var(--green); }
+  .title-language { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; min-width: 0; margin: 10px 0 0; padding: 3px; border: 1px solid #dce6d3; border-radius: 12px; background: #eff3e6; }
+  .title-language label { position: relative; cursor: pointer; }
+  .title-language label > span { display: grid; place-items: center; min-height: 36px; padding: 3px 6px; border: 1px solid transparent; border-radius: 9px; color: #395747; font-size: .86rem; font-weight: 700; }
+  .title-language label:hover > span { border-color: #adc59f; }
+  .title-language input:checked + span { border-color: #aac19c; background: #fffdf4; color: var(--ink); }
+  .title-language input:focus-visible + span { outline: 3px solid #1764a0; outline-offset: 1px; }
+  .setup-links { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; margin-top: 17px; padding-top: 8px; border-top: 1px solid var(--line); }
+  .setup-link { position: relative; display: flex; min-height: 54px; flex-direction: column; align-items: center; justify-content: center; gap: 4px; border: 0; border-radius: 11px; padding: 4px 2px; background: transparent; font-size: .75rem; font-weight: 700; line-height: 1.2; text-align: center; }
+  .setup-link:hover { background: #eef2e4; }
+  .setup-link .icon { width: 19px; height: 19px; color: var(--green); }
+  .setup-link .book-badge { inset-block-start: 1px; inset-inline-end: calc(50% - 25px); }
+  .profile-chip { display: flex; align-items: center; gap: 6px; margin: 3px 0 0; color: var(--muted); font-size: .78rem; font-weight: 850; }
+  .profile-chip span { overflow-wrap: anywhere; }
+  .profile-chip .avatar { --avatar-size: 24px; }
+  .summary .profile-chip { justify-content: center; }
+  .game .profile-chip { max-inline-size: 16ch; color: var(--scene-ink); font-size: .68rem; text-shadow: 0 1px #fff9; }
+  .game .profile-chip .avatar { --avatar-size: 19px; }
+  .game .profile-chip span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .player-roster { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
+  .player-roster li { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 5px; padding: 4px; border-radius: 14px; background: #f3f5e9; }
+  .player-roster li[data-active="true"] { background: #e5eed8; }
+  .roster-player { display: flex; align-items: center; gap: 8px; min-height: 48px; min-width: 0; border: 0; border-radius: 10px; padding: 4px; background: transparent; text-align: start; }
+  .roster-player:hover { background: #e9f1dd; }
+  .roster-player strong { display: block; overflow-wrap: anywhere; }
+  .roster-player small { display: block; margin-top: 2px; color: var(--muted); }
+  .roster-player .avatar { --avatar-size: 40px; }
+  .roster-edit { padding-inline: 7px; font-size: .76rem; }
+  .player-roster-note { margin: 8px 0 0; color: var(--muted); font-size: .8rem; }
+  .player-form { display: grid; gap: 8px; }
+  .player-form .dialog-actions, .player-delete-view .dialog-actions { grid-template-columns: 1fr 1fr; margin-top: 0; }
+  .player-delete-link { justify-self: center; min-height: 40px; padding: 4px 8px; border: 0; border-radius: 10px; background: transparent; color: #74342b; font-size: .8rem; font-weight: 800; }
+  .player-delete-link:hover { background: #fbe9dc; }
+  .player-delete-view > p { margin: 0 0 14px; font-size: .9rem; line-height: 1.5; }
+  .player-delete-view > p:empty { display: none; }
+  .avatar-field { min-width: 0; margin: 4px 0; padding: 0; border: 0; }
+  .avatar-field legend { margin-bottom: 7px; font-size: .82rem; font-weight: 850; }
+  .avatar-options { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+  .avatar-option { position: relative; cursor: pointer; }
+  .avatar-tile { display: grid; justify-items: center; gap: 4px; padding: 6px 1px; border: 2px solid #e3e8d9; border-radius: 13px; background: #f8f8ed; font-size: .8rem; font-weight: 750; }
+  .avatar-tile .avatar { --avatar-size: clamp(38px, 13vw, 62px); }
+  .avatar-option:hover .avatar-tile { border-color: #8da982; }
+  .avatar-option input:checked + .avatar-tile { border-color: #55845c; background: #e4f0d8; }
+  .avatar-option input:focus-visible + .avatar-tile { outline: 3px solid #1764a0; outline-offset: 2px; }
+  .review-dialog { width: min(94vw, 560px); padding: clamp(13px, 4vw, 23px); }
+  .review-controls { display: flex; justify-content: end; margin: 0 0 9px; }
+  .review-controls label { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+  .review-controls select { width: auto; min-height: 36px; }
+  .review-table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+  .review-table th, .review-table td { padding: 8px clamp(5px, 2vw, 11px); text-align: end; }
+  .review-table tr > :first-child { text-align: start; }
+  .review-table thead { background: #e7eed9; color: var(--green); font-size: .8rem; }
+  .review-table tbody tr { border-bottom: 1px solid var(--line); }
+  .review-table tbody th { font-size: clamp(.9rem, 3.5vw, 1.08rem); white-space: nowrap; }
+  .review-table td { font-size: .9rem; font-weight: 750; overflow-wrap: anywhere; }
+  .review-table small { display: block; color: var(--muted); font-size: .72rem; font-weight: 650; }
+  .review-message { color: var(--muted); font-size: .83rem; line-height: 1.4; }
+  .review-message:empty { display: none; }
+  .review-dialog footer { margin-top: 13px; }
+  .review-confirm { margin-top: 8px; padding: 9px 12px; border-radius: 13px; background: #faefdd; }
+  .review-confirm p { margin: 0 0 8px; }
+  .danger-action { color: #74342b; background: #fbe9dc; border-color: #e8bfaa; }
+  .danger-action:hover { background: #f6dfd1; }
   .dialog-actions .primary { min-height: 43px; }
   .dialog-actions .soft { text-align: center; }
   .book-total { font-weight: 850; font-size: .84rem; color: var(--muted); }
@@ -473,7 +609,7 @@
   @media (orientation: portrait) and (max-width: 480px) {
     .hud { display: grid; grid-template-columns: auto minmax(0, 1fr); }
     .tools { grid-area: 1 / 2; justify-self: end; }
-    #question-label { grid-area: 2 / 1; }
+    .question-meta { grid-area: 2 / 1; }
     .session-hud { grid-area: 2 / 2; }
   }
   @media (orientation: portrait), (orientation: landscape) and (max-height: 500px) {
@@ -521,9 +657,12 @@
     .keyboard-copy, .mic-label:has(kbd) span + span, .hints:has(.voice-help[hidden]) { display: none; }
   }
   @media (max-width: 370px) {
-    .setting-pair { gap: 6px; }
+    .setup { padding-block: 16px 24px; }
     .setup-card { padding: 14px; }
-    .intro-title :last-child { display: block; }
+    .intro-title { font-size: clamp(2rem, 10.3vw, 2.4rem); }
+    .intro-copy, .intro-links { margin-top: 8px; }
+    .intro-links { gap: 5px; }
+    .repo-star { padding-inline: 5px; }
     .score { gap: 3px; }
     .round { width: 33px; }
   }
@@ -563,6 +702,9 @@
       </feMerge>
     </filter>
     <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 4.5 20 12 8 19.5z"/></symbol>
+    <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+    <symbol id="i-settings" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/><circle cx="8" cy="6" r="2" fill="#fffcf3"/><circle cx="16" cy="12" r="2" fill="#fffcf3"/><circle cx="10" cy="18" r="2" fill="#fffcf3"/></symbol>
+    <symbol id="i-review" viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="16" rx="3"/><path d="M9 9h6M9 13h6m-6 4h3"/></symbol>
     <symbol id="i-book" viewBox="0 0 24 24"><path d="M12 5c-3-2-7-2-9-.5v14C6 17 9 17 12 19c3-2 6-2 9-.5v-14C19 3 15 3 12 5Zm0 0v14M6 8h3m6 3h3m-3-3h3"/></symbol>
     <symbol id="i-music" viewBox="0 0 24 24"><path d="M9 18V5l11-2v13M9 8l11-2"/><ellipse cx="6" cy="18" rx="3" ry="2.3"/><ellipse cx="17" cy="16" rx="3" ry="2.3"/><path class="mute-mark" d="m3 3 18 18" stroke-width="2.5"/></symbol>
     <symbol id="i-sound" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3zm13 0a4 4 0 0 1 0 6m3-9a8 8 0 0 1 0 12"/><path class="mute-mark" d="m3 3 18 18" stroke-width="2.5"/></symbol>
@@ -597,39 +739,35 @@
       <p class="intro-copy" data-en="A little addition &amp; subtraction adventure." data-zh="一起来玩加减法吧！"></p>
       <noscript><p class="intro-copy">Number Buddies 数字好朋友 is a bilingual addition and subtraction game for kids. It needs JavaScript to run. 请启用 JavaScript 来运行这个游戏。</p></noscript>
       <div id="parade" class="parade" aria-hidden="true"></div>
-      <button id="title-music" class="soft title-music" type="button" hidden><svg class="icon" aria-hidden="true"><use href="#i-music"/></svg><span id="title-music-label"></span></button>
+      <div class="intro-links">
+        <a id="repo-star" class="repo-star" href="https://github.com/codingl2k1/Number-Buddies" target="_blank" rel="noopener noreferrer"
+          data-en-label="Star Number Buddies on GitHub (opens in a new tab)" data-zh-label="在 GitHub 上给数字好朋友点颗星（在新标签页打开）">
+          <svg viewBox="0 0 30 30" aria-hidden="true"><use href="#i-star" width="30" height="30"/></svg>
+          <span data-en="Star on GitHub" data-zh="在 GitHub 上点颗星"></span>
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 5h6v6m0-6-9 9m0-8H6a1 1 0 0 0-1 1v11a1 1 0 0 0 1 1h11a1 1 0 0 0 1-1v-4"/></svg>
+        </a>
+      </div>
     </div>
     <div class="panel setup-card">
-      <div class="card-head">
-        <h2 data-en="Quick Setup" data-zh="游戏设置"></h2>
-        <button id="setup-book" class="soft book-link" type="button"><svg class="icon" aria-hidden="true"><use href="#i-book"/></svg><span data-en="Sticker Book" data-zh="贴纸册"></span><span id="setup-book-badge" class="book-badge" hidden></span></button>
+      <button id="open-players" class="active-player" type="button" aria-haspopup="dialog">
+        <img id="active-player-avatar" class="avatar" alt="">
+        <span class="active-player-copy">
+          <span data-en="Playing as" data-zh="当前玩家"></span>
+          <strong id="active-player-name"></strong>
+        </span>
+        <svg class="icon" aria-hidden="true"><use href="#i-chevron"/></svg>
+      </button>
+      <fieldset class="title-language">
+        <legend class="sr-only"><span lang="en">Language</span> / <span lang="zh-Hans">语言</span></legend>
+        <label><input class="sr-only" type="radio" name="title-language" data-setting="language" value="en"><span lang="en">English</span></label>
+        <label><input class="sr-only" type="radio" name="title-language" data-setting="language" value="zh"><span lang="zh-Hans">中文</span></label>
+      </fieldset>
+      <button id="play" class="primary start" type="button"><svg class="icon" aria-hidden="true"><use href="#i-play"/></svg><span data-en="Play" data-zh="开始游戏"></span></button>
+      <div class="setup-links">
+        <button id="setup-book" class="setup-link" type="button" aria-haspopup="dialog"><svg class="icon" aria-hidden="true"><use href="#i-book"/></svg><span data-en="Sticker Book" data-zh="贴纸册"></span><span id="setup-book-badge" class="book-badge" hidden></span></button>
+        <button id="setup-review" class="setup-link" type="button" aria-haspopup="dialog"><svg class="icon" aria-hidden="true"><use href="#i-review"/></svg><span data-en="Practice Review" data-zh="练习回顾"></span></button>
+        <button id="open-settings" class="setup-link" type="button" aria-haspopup="dialog"><svg class="icon" aria-hidden="true"><use href="#i-settings"/></svg><span data-en="Settings" data-zh="游戏设置"></span></button>
       </div>
-      <div id="setup-settings" class="settings"></div>
-      <div class="voice-check">
-        <span id="voice-status" class="state-pill" role="status"></span>
-        <button id="test-mic" class="soft test-button" type="button"></button>
-      </div>
-      <div id="broadcast-check" class="broadcast-check" hidden>
-        <span id="broadcast-status" class="state-pill" role="status"></span>
-        <button id="test-broadcast" class="soft test-button" type="button"></button>
-      </div>
-      <div class="test-readout">
-        <div class="test-readout-status" role="status">
-          <p id="test-result" class="test-result"></p>
-          <div id="test-transcript" class="test-transcript" hidden>
-            <p class="test-transcript-label" data-en="Recognized speech" data-zh="语音识别结果"></p>
-            <p id="test-transcript-text" class="test-transcript-text" dir="auto"></p>
-          </div>
-        </div>
-        <div id="setup-meter" class="voice-meter" role="meter" data-en-label="Microphone level" data-zh-label="麦克风音量" aria-valuemin="0" aria-valuemax="10" aria-valuenow="0" hidden></div>
-      </div>
-      <button id="play" class="primary start" type="button"><svg class="icon" aria-hidden="true"><use href="#i-play"/></svg><span data-en="PLAY!" data-zh="开始游戏"></span></button>
-      <a id="repo-star" class="repo-star" href="https://github.com/codingl2k1/Number-Buddies" target="_blank" rel="noopener noreferrer"
-        data-en-label="Star Number Buddies on GitHub (opens in a new tab)" data-zh-label="在 GitHub 上给数字好朋友点颗星（在新标签页打开）">
-        <svg viewBox="0 0 30 30" aria-hidden="true"><use href="#i-star" width="30" height="30"/></svg>
-        <span data-en="Star on GitHub" data-zh="在 GitHub 上点颗星"></span>
-        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 5h6v6m0-6-9 9m0-8H6a1 1 0 0 0-1 1v11a1 1 0 0 0 1 1h11a1 1 0 0 0 1-1v-4"/></svg>
-      </a>
     </div>
   </section>
   <section id="game" class="screen game" hidden>
@@ -638,7 +776,7 @@
         <div id="jar" class="hud-pill"><svg id="jar-icon" aria-hidden="true"><use href="#i-jar"/></svg><span class="tally"><strong id="stars">0</strong><span data-en="Stars" data-zh="星星"></span></span></div>
       </div>
       <p id="scene-name" class="scene-name hud-text"></p>
-      <p id="question-label" class="hud-text"></p>
+      <div class="question-meta"><p id="question-label" class="hud-text"></p><p class="profile-chip"><img id="game-player-avatar" class="avatar" alt=""><span id="game-player"></span></p></div>
       <div class="session-hud">
         <div id="streak" class="hud-pill streak"><svg class="streak-star" aria-hidden="true"><use href="#i-rainbow"/></svg><span class="tally"><strong id="streak-count">0</strong><span data-en="Streak" data-zh="连对"></span></span></div>
         <div class="hud-pill timer" role="timer" data-en-label="Round time" data-zh-label="游戏时间"><div id="timer-track" class="timer-track" aria-hidden="true"><span id="timer-fill" class="timer-fill"></span><span id="timer-sun" class="timer-sun"></span></div><span id="timer-value" class="timer-value">10:00</span></div>
@@ -717,6 +855,7 @@
     <div class="panel summary">
       <svg class="summary-emblem" aria-hidden="true" viewBox="0 0 65 65"><circle cx="32.5" cy="32.5" r="30" fill="#fff0b1"/><use href="#i-star" x="11" y="10" width="44" height="44"/></svg>
       <h2 id="summary-title" tabindex="-1" data-en="Adventure Complete!" data-zh="今日大冒险完成！"></h2>
+      <p class="profile-chip"><img id="summary-player-avatar" class="avatar" alt=""><span id="summary-player"></span></p>
       <dl class="stats">
         <div><dt data-en="Solved" data-zh="答对"></dt><dd id="summary-solved">0</dd></div>
         <div><dt data-en="Revealed" data-zh="看答案"></dt><dd id="summary-revealed">0</dd></div>
@@ -728,10 +867,55 @@
       <div id="summary-stickers" class="summary-stickers" hidden></div>
       <button id="summary-book" class="soft summary-open-book" type="button" hidden><svg class="icon" aria-hidden="true"><use href="#i-book"/></svg><span id="summary-book-label"></span></button>
       <p class="summary-copy" data-en="Great job! Time to rest your eyes!" data-zh="做得真棒！休息一下眼睛吧！"></p>
-      <div class="dialog-actions"><button id="again" class="primary" type="button" data-en="Play Another Round" data-zh="再玩一轮"></button><button id="summary-title-button" class="soft" type="button" data-en="Back to Title" data-zh="返回首页"></button></div>
+      <div class="dialog-actions"><button id="again" class="primary" type="button" data-en="Play Another Round" data-zh="再玩一轮"></button><button id="summary-review" class="soft" type="button" data-en="Practice Review" data-zh="练习回顾"></button><button id="summary-title-button" class="soft" type="button" data-en="Back to Title" data-zh="返回首页"></button></div>
     </div>
   </section>
 </main>
+<dialog id="settings-dialog" class="panel settings-dialog" aria-labelledby="settings-title">
+  <header class="settings-header">
+    <h2 id="settings-title" data-en="Game Settings" data-zh="游戏设置"></h2>
+    <div class="settings-tabs" role="tablist" data-en-label="Settings sections" data-zh-label="设置分类">
+      <button id="settings-round-tab" class="settings-tab" type="button" role="tab" aria-selected="true" aria-controls="setup-settings">
+        <svg class="icon" aria-hidden="true"><use href="#i-play"/></svg><span data-en="Round" data-zh="练习设置"></span>
+      </button>
+      <button id="settings-audio-tab" class="settings-tab" type="button" role="tab" aria-selected="false" aria-controls="setup-audio" tabindex="-1">
+        <svg class="icon" aria-hidden="true"><use href="#i-sound"/></svg><span data-en="Audio &amp; Voice" data-zh="音效与语音"></span>
+      </button>
+    </div>
+  </header>
+  <section id="setup-settings" class="settings settings-pane" role="tabpanel" aria-labelledby="settings-round-tab"></section>
+  <section id="setup-audio" class="settings-pane settings-audio" role="tabpanel" aria-labelledby="settings-audio-tab" hidden>
+    <div class="settings-card">
+      <h3 data-en="Volume" data-zh="音量"></h3>
+      <div id="setup-sound-settings"></div>
+    </div>
+    <div class="settings-card">
+      <label class="settings-switch"><span data-en="Hands-free voice play" data-zh="免按键语音游戏"></span><input type="checkbox" role="switch" data-setting="handsFree"></label>
+      <div class="settings-voice-check">
+        <span id="voice-status" class="state-pill" role="status"></span>
+        <button id="test-mic" class="soft test-button" type="button"></button>
+      </div>
+      <div class="test-readout">
+        <div class="test-readout-status" role="status">
+          <p id="test-result" class="test-result"></p>
+          <div id="test-transcript" class="test-transcript" hidden>
+            <p class="test-transcript-label" data-en="Recognized speech" data-zh="语音识别结果"></p>
+            <p id="test-transcript-text" class="test-transcript-text" dir="auto"></p>
+          </div>
+        </div>
+        <div id="setup-meter" class="voice-meter" role="meter" data-en-label="Microphone level" data-zh-label="麦克风音量" aria-valuemin="0" aria-valuemax="10" aria-valuenow="0" hidden></div>
+      </div>
+    </div>
+    <div class="settings-card">
+      <label class="settings-switch"><span data-en="Voice broadcast mode" data-zh="语音播报模式"></span><input type="checkbox" role="switch" data-setting="voiceBroadcast"></label>
+      <div id="broadcast-check" class="settings-voice-check" hidden>
+        <span id="broadcast-status" class="state-pill" role="status"></span>
+        <button id="test-broadcast" class="soft test-button" type="button"></button>
+      </div>
+    </div>
+  </section>
+  <footer class="settings-footer"><button id="close-settings" class="primary" type="button" data-en="Done" data-zh="完成"></button></footer>
+</dialog>
 <dialog id="pause-dialog" class="panel" aria-labelledby="pause-title">
   <div class="card-head"><h2 id="pause-title" data-en="Pause" data-zh="暂停"></h2><button id="close-pause" class="close-button" type="button" data-en-label="Resume" data-zh-label="继续">×</button></div>
   <div id="pause-settings" class="settings"></div>
@@ -751,6 +935,7 @@
     <div class="album-title-group">
       <h2 id="book-title"><span id="album-title-mark" class="album-title-mark" aria-hidden="true">🎀</span><span data-en="Sticker Album" data-zh="贴纸手册"></span></h2>
       <div class="album-pills">
+        <span class="album-pill profile-chip"><img id="book-player-avatar" class="avatar" alt=""><span id="book-player"></span></span>
         <span id="book-count" class="album-pill"></span>
         <span id="book-total" class="album-pill"></span>
         <span id="book-ready-pill" class="album-pill ready-pill" hidden></span>
@@ -770,6 +955,77 @@
     <div id="album-more-body" class="album-more-body"></div>
   </details>
 </dialog>
+<dialog id="review-dialog" class="panel review-dialog" aria-labelledby="review-title" aria-describedby="review-player">
+  <div class="card-head">
+    <div><h2 id="review-title" data-en="Practice Review" data-zh="练习回顾"></h2><p class="profile-chip"><img id="review-player-avatar" class="avatar" alt=""><span id="review-player"></span></p></div>
+    <button id="close-review" class="close-button" type="button" data-en-label="Close Practice Review" data-zh-label="关闭练习回顾">×</button>
+  </div>
+  <div id="review-filter" class="review-controls" hidden>
+    <label>
+      <span data-en="Slow answers from" data-zh="用时较长的作答方式"></span>
+      <select id="review-input">
+        <option value="all" data-en="All inputs" data-zh="全部"></option>
+        <option value="voice" data-en="Voice" data-zh="语音"></option>
+        <option value="keyboard" data-en="Keyboard" data-zh="键盘"></option>
+      </select>
+    </label>
+  </div>
+  <p id="review-status" class="review-message" role="status"></p>
+  <table id="review-table" class="review-table" hidden>
+    <caption class="sr-only" data-en="Questions ranked by missed answers, then slow answers" data-zh="题目先按未一次答对次数排序，再按用时较长次数排序"></caption>
+    <thead>
+      <tr>
+        <th scope="col" data-en="Question" data-zh="题目"></th>
+        <th scope="col" data-en="Missed" data-zh="未一次答对"></th>
+        <th scope="col" data-en="Slow" data-zh="用时较长"></th>
+      </tr>
+    </thead>
+    <tbody id="review-results"></tbody>
+  </table>
+  <footer>
+    <button id="review-clear" class="soft danger-action" type="button" data-en="Clear practice history…" data-zh="清空练习记录…"></button>
+    <section id="review-confirm" class="review-confirm" aria-labelledby="review-confirm-text" hidden>
+      <p id="review-confirm-text"></p>
+      <button id="review-cancel" class="soft" type="button" data-en="Cancel" data-zh="取消"></button>
+      <button id="review-confirm-clear" class="soft danger-action" type="button" data-en="Clear history" data-zh="清空记录"></button>
+    </section>
+    <p id="review-error" class="review-message" role="status"></p>
+  </footer>
+</dialog>
+<dialog id="player-dialog" class="panel" aria-labelledby="players-title">
+  <div class="card-head">
+    <h2 id="players-title"></h2>
+    <button id="close-player" class="close-button" type="button" data-en-label="Close players" data-zh-label="关闭玩家列表">×</button>
+  </div>
+  <div id="player-roster-view">
+    <ul id="player-roster" class="player-roster" role="list"></ul>
+    <p id="player-limit" class="player-roster-note"></p>
+    <p id="player-roster-status" class="review-message" role="status"></p>
+    <div class="dialog-actions"><button id="add-player" class="soft" type="button" data-en="Add player" data-zh="添加玩家"></button></div>
+  </div>
+  <form id="player-form" class="player-form" hidden>
+    <label id="new-player-name-label" for="player-name" data-en="Player name" data-zh="玩家名称"></label>
+    <input id="player-name" type="text" maxlength="32" autocomplete="off">
+    <fieldset class="avatar-field">
+      <legend data-en="Choose an animal" data-zh="选择动物头像"></legend>
+      <div id="avatar-options" class="avatar-options"></div>
+    </fieldset>
+    <p id="player-error" class="review-message" role="status"></p>
+    <div class="dialog-actions">
+      <button id="player-form-back" class="soft" type="button" data-en="Back" data-zh="返回"></button>
+      <button id="player-save" class="primary" type="submit"></button>
+    </div>
+    <button id="player-delete" class="player-delete-link" type="button" data-en="Delete player…" data-zh="删除玩家…" hidden></button>
+  </form>
+  <section id="player-delete-view" class="player-delete-view" aria-labelledby="players-title" hidden>
+    <p id="player-delete-note" data-en="This permanently deletes the player's stars, stickers, practice history, and settings from this browser." data-zh="此操作会永久删除该玩家在此浏览器中保存的星星、贴纸、练习记录和设置。"></p>
+    <p id="player-delete-error" class="review-message" role="status"></p>
+    <div class="dialog-actions">
+      <button id="player-delete-cancel" class="soft" type="button" data-en="Cancel" data-zh="取消"></button>
+      <button id="player-delete-confirm" class="soft danger-action" type="button" aria-describedby="player-delete-note" data-en="Delete player" data-zh="删除玩家"></button>
+    </div>
+  </section>
+</dialog>
 <script type="module">
 import {GameAudio} from "./resources/audio/index.js";
 import {QuestionBroadcaster, formatQuestionSpeech, sampleBroadcastQuestion} from "./resources/audio/broadcast.js";
@@ -783,6 +1039,11 @@ import {
 } from "./resources/audio/recognition.js";
 import {loadSpeechParser} from "./resources/audio/transcripts.js";
 import {evaluateQuickBonus, formatResponseSeconds} from "./resources/bonus.js";
+import {PracticeStore, practiceKey, practiceRanks} from "./resources/practice.js";
+import {
+  AVATARS, DEFAULT_PLAYER, DEFAULT_PLAYER_LABEL, PLAYER_LIMIT, addPlayer, canAddPlayer,
+  editDefaultPlayer, getPlayerAvatar, normalizePlayers, removePlayer, setPlayerAvatar,
+} from "./resources/players.js";
 import {buddy, tokens} from "./resources/numbers.js";
 import {scenes, defaultScene} from "./resources/scenes/index.js";
 import {
@@ -1031,7 +1292,7 @@ function renderAlbumBanner(albumId, now) {
 
 function renderStickerBook({stuckId = null, note = null} = {}) {
   const now = new Date();
-  if (syncSeasonalProgress(rewards, now)) writeStorage(REWARDS_KEY, rewards);
+  if (syncSeasonalProgress(rewards, now)) saveRewards();
   const album = ALBUM_BY_ID.get(activeAlbumId) ?? ALBUMS[0];
   activeAlbumId = album.id;
   const pages = ensureValidAlbumPage();
@@ -1164,7 +1425,7 @@ function handleStickerSlotClick(button) {
 
   if (state === "ready") {
     rewards.placed.push(id);
-    writeStorage(REWARDS_KEY, rewards);
+    saveRewards();
     playAlbumSound("sticker");
     renderBookBadges();
     renderStickerBook({
@@ -1206,8 +1467,8 @@ function handleStickerSlotClick(button) {
   }), "");
 }
 
-const SETTINGS_KEY = "number-buddies.settings";
-const REWARDS_KEY = "number-buddies.rewards";
+const PLAYERS_KEY = "number-buddies.players";
+const profileKey = (playerId, section) => `number-buddies.player.${playerId}.${section}`;
 const defaults = {
   duration: "5", pace: "normal", operation: "add", difficulty: "seedling", language: "zh", scene: defaultScene.id,
   music: .18, sfx: .55, musicEnabled: true, sfxEnabled: true, handsFree: true, voiceBroadcast: true,
@@ -1221,9 +1482,9 @@ const options = {
   duration: ["Round Time", "游戏时长", [["3", "3 min", "3 分钟"], ["5", "5 min", "5 分钟"], ["10", "10 min", "10 分钟"], ["unlimited", "∞ Unlimited", "∞ 不限时"]]],
   pace: ["Game Speed", "游戏节奏", [["relaxed", "🐢 Relaxed", "🐢 慢慢来"], ["normal", "🐇 Normal", "🐇 刚刚好"], ["fast", "🚀 Fast", "🚀 加速"]]],
   operation: ["Operation", "运算", [
-    ["add", "+ Addition", "+ 加法"],
-    ["sub", "− Subtraction", "− 减法"],
-    ["mixed", "+ − Mixed", "+ − 混合"],
+    ["add", "Add", "加法"],
+    ["sub", "Subtract", "减法"],
+    ["mixed", "Mixed", "混合"],
   ]],
   difficulty: ["Difficulty", "难度", [
     ["seedling", "🌱 Seedling", "🌱 新手", ["0–10", "10 以内"]],
@@ -1234,62 +1495,230 @@ const options = {
 };
 
 function readStorage(key) {
-  try { return JSON.parse(localStorage.getItem(key)) || {}; }
-  catch { return {}; }
+  try { return JSON.parse(localStorage.getItem(key)); }
+  catch { return null; }
 }
 
 function writeStorage(key, value) {
-  try { localStorage.setItem(key, JSON.stringify(value)); }
-  catch { /* Keep playing with in-memory settings and rewards. */ }
+  try {
+    const profile = /^number-buddies\.player\.([a-f0-9]{32})\./.exec(key);
+    if (profile && !readPlayers().named.some(player => player.id === profile[1])) return false;
+    localStorage.setItem(key, JSON.stringify(value));
+    return true;
+  } catch {
+    return false;
+  }
 }
 
-const savedSettings = readStorage(SETTINGS_KEY);
-const settings = {...defaults, voiceSettingsVersion: 1};
-const updateVoiceDefaults = savedSettings.voiceSettingsVersion !== settings.voiceSettingsVersion;
-for (const key of Object.keys(defaults)) {
-  if (updateVoiceDefaults && key === "handsFree") continue;
-  const value = savedSettings[key];
-  if (key in options && options[key][2].some(choice => choice[0] === value)) settings[key] = value;
-  if (typeof defaults[key] === "boolean" && typeof value === "boolean") settings[key] = value;
-  if (typeof defaults[key] === "number" && Number.isFinite(value)) settings[key] = clamp(value, 0, 1);
+function newId() {
+  return Array.from(crypto.getRandomValues(new Uint32Array(4)), value => value.toString(16).padStart(8, "0")).join("");
 }
-if (updateVoiceDefaults) writeStorage(SETTINGS_KEY, settings);
-const savedRewards = readStorage(REWARDS_KEY);
-const rewards = normalizeRewards(savedRewards);
-if (savedRewards.version !== rewards.version) writeStorage(REWARDS_KEY, rewards);
+
+function readPlayers() {
+  return normalizePlayers(readStorage(PLAYERS_KEY));
+}
+
+function finishPlayerDeletions() {
+  const players = readPlayers();
+  if (!players.pendingDeletes.length) return players;
+  const erased = players.pendingDeletes.filter(id => {
+    try {
+      localStorage.removeItem(profileKey(id, "settings"));
+      localStorage.removeItem(profileKey(id, "rewards"));
+      localStorage.removeItem(practiceKey(id));
+      return true;
+    } catch {
+      return false;
+    }
+  });
+  const latest = readPlayers();
+  if (!erased.length) return latest;
+  const updated = {...latest, pendingDeletes: latest.pendingDeletes.filter(id => !erased.includes(id))};
+  return writeStorage(PLAYERS_KEY, updated) ? updated : latest;
+}
+
+function loadSettings(playerId) {
+  const saved = readStorage(profileKey(playerId, "settings")) ?? {};
+  const loaded = {...defaults};
+  for (const key of Object.keys(defaults)) {
+    const value = saved[key];
+    if (key in options && options[key][2].some(choice => choice[0] === value)) loaded[key] = value;
+    if (typeof defaults[key] === "boolean" && typeof value === "boolean") loaded[key] = value;
+    if (typeof defaults[key] === "number" && Number.isFinite(value)) loaded[key] = clamp(value, 0, 1);
+  }
+  return loaded;
+}
+
+function loadRewards(playerId) {
+  const key = profileKey(playerId, "rewards");
+  const saved = readStorage(key);
+  const loaded = normalizeRewards(saved);
+  if (saved === null) writeStorage(key, loaded);
+  return loaded;
+}
+
+function saveRewards(playerId = activePlayerId) {
+  writeStorage(profileKey(playerId, "rewards"), rewards);
+}
+
+let players = finishPlayerDeletions();
+let activePlayerId = players.active;
+const settings = loadSettings(activePlayerId);
+let rewards = loadRewards(activePlayerId);
+const practice = new PracticeStore(readStorage, writeStorage);
+let editingPlayerId = null;
+
+function playerName(playerId = activePlayerId) {
+  if (playerId === DEFAULT_PLAYER) return players.defaultName || localText(...DEFAULT_PLAYER_LABEL);
+  return players.named.find(player => player.id === playerId)?.name ?? localText("Player", "玩家");
+}
+
+const avatarPath = id => `./resources/avatars/${id}.svg`;
+
+function renderActivePlayer() {
+  const name = playerName();
+  setText("active-player-name", name);
+  $("active-player-avatar").src = avatarPath(getPlayerAvatar(players, activePlayerId));
+  $("open-players").setAttribute("aria-label", localText(`Players, playing as ${name}`, `玩家，当前玩家为${name}`));
+}
+
+function renderPlayerBadge(target, playerId = activePlayerId) {
+  setText(target, playerName(playerId));
+  $(`${target}-avatar`).src = avatarPath(getPlayerAvatar(players, playerId));
+}
+
+function renderPlayerRoster() {
+  const profileIds = [DEFAULT_PLAYER, ...players.named.map(player => player.id)];
+  const focusId = document.activeElement?.id;
+  const items = profileIds.map(id => {
+    const item = document.createElement("li");
+    const isActive = id === activePlayerId;
+    item.dataset.active = String(isActive);
+    item.innerHTML = `
+      <button class="roster-player" type="button" data-pick-player="${id}">
+        <img class="avatar" alt="" src="${avatarPath(getPlayerAvatar(players, id))}">
+        <span><strong></strong><small></small></span>
+      </button>
+      <button id="edit-avatar-${id}" class="soft roster-edit" type="button" data-edit-player="${id}"></button>`;
+    const name = playerName(id);
+    item.querySelector("strong").textContent = name;
+    const status = item.querySelector("small");
+    status.textContent = isActive ? localText("Playing", "当前玩家") : "";
+    status.hidden = !isActive;
+    const edit = item.querySelector("[data-edit-player]");
+    edit.textContent = localText("Edit player", "编辑玩家");
+    edit.setAttribute("aria-label", localText(`Edit player ${name}`, `编辑玩家${name}`));
+    return item;
+  });
+  $("player-roster").replaceChildren(...items);
+  const canAdd = canAddPlayer(players);
+  $("add-player").disabled = !canAdd;
+  setText("player-limit", canAdd ? "" : localText(`Up to ${PLAYER_LIMIT} players.`, `最多 ${PLAYER_LIMIT} 位玩家。`));
+  setText("player-roster-status", players.pendingDeletes.length
+    ? localText("Some deleted player data is still on this device. The game will retry cleanup when it opens.", "部分已删除玩家的数据仍保存在此设备上。游戏下次打开时会重试清理。")
+    : "");
+  if (focusId?.startsWith("edit-avatar-")) $(focusId)?.focus();
+}
+
+function showPlayerRoster(focusId) {
+  editingPlayerId = null;
+  setText("players-title", localText("Players", "玩家"));
+  $("player-form").hidden = true;
+  $("player-delete-view").hidden = true;
+  $("player-roster-view").hidden = false;
+  renderPlayerRoster();
+  if (focusId) $(focusId)?.focus();
+}
+
+function playerEditorTitle(playerId) {
+  if (playerId === null) return localText("Add player", "添加玩家");
+  const name = playerName(playerId);
+  return localText(`Edit ${name}`, `编辑「${name}」`);
+}
+
+function showPlayerEditor(playerId) {
+  const editing = playerId !== null;
+  const editingDefault = playerId === DEFAULT_PLAYER;
+  const showName = !editing || editingDefault;
+  if (!editing && !canAddPlayer(players)) return;
+  editingPlayerId = playerId;
+  const used = new Set([players.defaultAvatar, ...players.named.map(player => player.avatar)]);
+  const selected = editing ? getPlayerAvatar(players, playerId) : AVATARS.find(avatar => !used.has(avatar.id)).id;
+  const nameInput = $("player-name");
+  nameInput.value = editingDefault ? playerName(playerId) : "";
+  nameInput.placeholder = editingDefault ? localText(...DEFAULT_PLAYER_LABEL) : "";
+  nameInput.hidden = !showName;
+  nameInput.required = !editing;
+  $("new-player-name-label").hidden = !showName;
+  setText("players-title", playerEditorTitle(playerId));
+  setText("player-save", editingDefault ? localText("Save changes", "保存修改")
+    : editing ? localText("Save avatar", "保存头像") : localText("Add player", "添加玩家"));
+  setText("player-error", "");
+  $("avatar-options").innerHTML = AVATARS.map(({id, name}) => `
+    <label class="avatar-option">
+      <input class="sr-only" type="radio" name="avatar" value="${id}" ${id === selected ? "checked" : ""}>
+      <span class="avatar-tile"><img class="avatar" alt="" src="${avatarPath(id)}"><span>${localText(...name)}</span></span>
+    </label>`).join("");
+  $("player-roster-view").hidden = true;
+  $("player-form").hidden = false;
+  $("player-delete-view").hidden = true;
+  $("player-delete").hidden = !editing || playerId === DEFAULT_PLAYER;
+  if (showName) nameInput.focus();
+  else $("avatar-options").querySelector(":checked").focus();
+}
 
 function choices(key, location) {
   const [english, chinese, entries] = options[key];
-  const layout = key === "scene" ? "choices scene-choices" : "choices";
+  const scenePreview = location === "setup" && key === "scene";
+  const layout = location === "setup" ? "choices settings-choices" : key === "scene" ? "choices scene-choices" : "choices";
+  const symbols = {add: "+", sub: "−", mixed: "+ −"};
   return `<fieldset><legend data-en="${english}" data-zh="${chinese}"></legend><div class="${layout}">
-    ${entries.map(([value, label, translation, detail]) => `<label class="choice"><input class="sr-only" type="radio" name="${location}-${key}" data-setting="${key}" value="${value}"><span>
-      <span data-en="${label}" data-zh="${translation}"></span>
-      ${detail ? `<small data-en="${detail[0]}" data-zh="${detail[1]}"></small>` : ""}
-    </span></label>`).join("")}
+    ${entries.map(([value, label, translation, detail]) => {
+      const preview = scenePreview ? scenes.find(scene => scene.id === value)?.preview : null;
+      return `<label class="choice${preview ? " scene-option" : ""}"><input class="sr-only" type="radio" name="${location}-${key}" data-setting="${key}" value="${value}"><span>
+        ${key === "operation" ? `<strong class="setting-symbol" aria-hidden="true">${symbols[value]}</strong>` : ""}
+        ${preview ? `<img src="${preview}" alt="">` : ""}
+        <span${preview ? ' class="scene-option-name"' : ""} data-en="${label}" data-zh="${translation}"></span>
+        ${detail ? `<small data-en="${detail[0]}" data-zh="${detail[1]}"></small>` : ""}
+      </span></label>`;
+    }).join("")}
   </div></fieldset>`;
+}
+
+function setupOption(key) {
+  const [english, chinese, entries] = options[key];
+  const items = entries.map(([value, label, translation]) =>
+    `<option value="${value}" data-en="${label}" data-zh="${translation}"></option>`).join("");
+  return `<label class="setup-option"><span data-en="${english}" data-zh="${chinese}"></span><select data-setting="${key}">${items}</select></label>`;
 }
 
 function soundSettings(location) {
   const rows = [["music", "Music", "音乐", "music"], ["sfx", "Effects", "音效", "sound"]];
+  const isSetup = location === "setup";
   return `<div class="sound-settings">
     ${rows.map(([key, label, translation, symbol]) => `<div class="sound-row">
-      ${location === "setup" && key === "music" ? "" : `<button type="button" class="sound-toggle" data-audio="${key}Enabled" aria-pressed="true" data-en-label="${label}" data-zh-label="${translation}">${icon(symbol)}</button>`}
+      ${isSetup && key === "music"
+        ? `<button id="title-music" type="button" class="sound-toggle" data-en-label="Music" data-zh-label="音乐" hidden>${icon(symbol)}</button>`
+        : `<button type="button" class="sound-toggle" data-audio="${key}Enabled" aria-pressed="true" data-en-label="${label}" data-zh-label="${translation}">${icon(symbol)}</button>`}
       <label for="${location}-${key}"><span data-en="${label}" data-zh="${translation}"></span><span class="sr-only" data-en=" volume" data-zh="音量"></span></label>
       <input id="${location}-${key}" type="range" min="0" max="100" data-setting="${key}">
     </div>`).join("")}
+    ${isSetup ? "" : `
     <label class="hands-free-toggle"><span data-en="Hands-free voice play" data-zh="免按键语音游戏"></span><input type="checkbox" data-setting="handsFree"></label>
-    <label class="hands-free-toggle"><span data-en="Voice broadcast mode" data-zh="语音播报模式"></span><input type="checkbox" data-setting="voiceBroadcast"></label>
+    <label class="hands-free-toggle"><span data-en="Voice broadcast mode" data-zh="语音播报模式"></span><input type="checkbox" data-setting="voiceBroadcast"></label>`}
   </div>`;
 }
 
-$("setup-settings").innerHTML = choices("duration", "setup") + choices("pace", "setup")
-  + choices("operation", "setup")
-  + `<div class="setting-pair">${choices("difficulty", "setup")}${choices("language", "setup")}</div>`
-  + choices("scene", "setup") + soundSettings("setup");
+$("setup-settings").innerHTML = `
+  <div class="settings-card settings">${choices("operation", "setup")}${choices("difficulty", "setup")}</div>
+  <div class="settings-card settings-selects">${["duration", "pace", "language"].map(setupOption).join("")}</div>
+  ${choices("scene", "setup")}`;
+$("setup-sound-settings").innerHTML = soundSettings("setup");
 $("pause-settings").innerHTML = choices("pace", "pause") + choices("scene", "pause") + soundSettings("pause");
 $("parade").innerHTML = [1, 3, 4].map(digit => buddy(digit)).join("");
-const settingInputs = [...document.querySelectorAll("input[data-setting]")];
+const settingInputs = [...document.querySelectorAll("input[data-setting], select[data-setting]")];
 const soundButtons = [...document.querySelectorAll("button[data-audio]")];
+const settingsTabs = [...document.querySelectorAll(".settings-tab")];
 const translatedCopy = document.querySelectorAll("[data-en]");
 const translatedLabels = document.querySelectorAll("[data-en-label]");
 
@@ -1316,6 +1745,7 @@ function renderLanguage() {
   for (const element of translatedLabels) {
     element.setAttribute("aria-label", localText(element.dataset.enLabel, element.dataset.zhLabel));
   }
+  renderActivePlayer();
   renderScene();
   renderBookBadges();
   renderBroadcastStatus();
@@ -1324,6 +1754,7 @@ function renderLanguage() {
 function syncSettings() {
   for (const input of settingInputs) {
     const value = settings[input.dataset.setting];
+    if (input.type === "select-one") input.value = value;
     if (input.type === "radio") input.checked = input.value === value;
     if (input.type === "checkbox") input.checked = value;
     if (input.type === "range") input.value = Math.round(value * 100);
@@ -1421,7 +1852,7 @@ class Deck {
       [pair] = pool.splice(index, 1);
     }
     this.last = pair.key;
-    return pair;
+    return {...pair, source: review ? "retry" : "deck"};
   }
 }
 
@@ -1440,7 +1871,9 @@ function titleMusicPlaying() {
 }
 
 function renderTitleMusic() {
-  setText("title-music-label", titleMusicPlaying() ? localText("Mute music", "关闭音乐") : localText("Play music", "播放音乐"));
+  const playing = titleMusicPlaying();
+  titleMusic.setAttribute("aria-pressed", playing);
+  titleMusic.title = localText(...(playing ? ["Mute music", "关闭音乐"] : ["Play music", "播放音乐"]));
 }
 
 function unlockAudio() {
@@ -1605,7 +2038,7 @@ function expireGrace() {
   const active = voice?.owner === game.question && hasVoiceWork(voice);
   if (!active) {
     cancelVoice();
-    if (game.phase === "open") reveal();
+    if (game.phase === "open") reveal("timedOut");
   }
   renderControls();
 }
@@ -1618,6 +2051,7 @@ function startSession() {
   closeDialog(false);
   audio.cutEffects();
   const session = {
+    id: newId(), playerId: activePlayerId,
     duration: settings.duration === "unlimited" ? Infinity : Number(settings.duration) * 60000,
     deck: new Deck(settings.difficulty === "seedling" ? 10 : 18, settings.operation),
     elapsed: 0, anchor: performance.now(), number: 0, stars: 0, displayedStars: 0, streak: 0, best: 0,
@@ -1626,6 +2060,7 @@ function startSession() {
     microphone: null, micRetryAt: 0,
   };
   game = session;
+  renderPlayerBadge("game-player", session.playerId);
   $("reward-area").replaceChildren();
   $("sky-rainbow").classList.remove("bloom");
   switchScreen("game");
@@ -1697,7 +2132,12 @@ function newQuestion({waitForAudio = null} = {}) {
     paceKey: settings.pace,
     hintScheduled: false,
     bonusStartedAt: settings.voiceBroadcast ? null : game.elapsed,
+    practice: practice.begin(game.playerId, pair.key, {
+      roundId: game.id, question: game.number, shownAt: Date.now(), source: pair.source, pace: settings.pace,
+      difficulty: settings.difficulty, language: settings.language, broadcast: settings.voiceBroadcast,
+    }),
   };
+  question.practice.pause("hidden", document.hidden);
   game.question = question;
   game.phase = "open";
   game.typed = "";
@@ -1734,7 +2174,7 @@ function newQuestion({waitForAudio = null} = {}) {
   animateQuestionArrival();
   if (game.number === 1) game.anchor = performance.now();
   if (settings.voiceBroadcast) {
-    broadcastCurrentQuestion({immediate: true, waitForAudio});
+    broadcastCurrentQuestion({immediate: true, waitForAudio, initial: true});
   } else {
     delayHandsFreeForCue("arrival", question.pace.scale);
     if (game.number > 1) audio.cue("arrival", question.pace.scale);
@@ -1819,8 +2259,9 @@ function stopCounting() {
   audio.cutEffects();
 }
 
-function startCounting({revealAll = false} = {}) {
+function startCounting({revealAll = false, hint = "automatic"} = {}) {
   stopCounting();
+  if (!revealAll) game.question.practice.hint = hint;
   game.counting = true;
   $("equation").dataset.hint = "";
   renderEquationText();
@@ -1941,7 +2382,7 @@ function addStars(earned, bonusTier = "none") {
   for (const id of newlyEarned) {
     if (!game.stickers.includes(id)) game.stickers.push(id);
   }
-  writeStorage(REWARDS_KEY, rewards);
+  saveRewards(game.playerId);
   renderBookBadges();
   return {milestones, unlocked: newlyEarned.length};
 }
@@ -2069,8 +2510,9 @@ function nextOrSummary() {
   else newQuestion();
 }
 
-function reveal() {
+function reveal(outcome = "revealed") {
   if (!game || modal || !["open", "wrong"].includes(game.phase)) return;
+  practice.finish(game.question.practice, outcome);
   cancelBroadcast();
   cancelVoice();
   stopCounting();
@@ -2106,6 +2548,12 @@ function submit(number, attempt = null, decoder = null) {
   const correct = number === question.answer;
   // Lock the question before side effects so only one submission can commit.
   game.phase = correct ? "correct" : "wrong";
+  const input = attempt ? "voice" : "keyboard";
+  const sample = attempt
+    ? (decoder?.practiceSample ?? {...question.practice.sample("voice"), activeMs: null})
+    : question.practice.sample("keyboard");
+  practice.answer(question.practice, {number, correct, input, sample});
+  if (!correct) question.practice.pause("feedback", true);
   cancelBroadcast();
   if (correct || !attempt?.automatic) cancelVoice();
   stopCounting();
@@ -2135,10 +2583,11 @@ function submit(number, attempt = null, decoder = null) {
     schedule("feedback", 600, () => {
       $("voice-echo").hidden = true;
       game.phase = "open";
+      question.practice.pause("feedback", false);
       game.result = null;
       const listening = voice?.owner === question && voice.automatic ? voice : null;
       if (game.deadline && !(listening && hasVoiceWork(listening))) {
-        reveal();
+        reveal("timedOut");
         return;
       }
       renderAnswer();
@@ -2146,7 +2595,7 @@ function submit(number, attempt = null, decoder = null) {
       showFeedback(localText(...messages.almost), "try");
       delayHandsFreeForCue("poof");
       audio.cue("poof");
-      startCounting();
+      startCounting({hint: "afterWrong"});
       if (listening) recognizeNextVoiceClip(listening);
     });
     return;
@@ -2249,6 +2698,7 @@ function submit(number, attempt = null, decoder = null) {
 function endSession() {
   if (!game) return;
   const summary = game;
+  practice.finish(summary.question.practice, "ended");
   closeDialog(false);
   cancelBroadcast();
   cancelVoice();
@@ -2262,9 +2712,10 @@ function endSession() {
     for (const id of roundUnlocked) {
       if (!summary.stickers.includes(id)) summary.stickers.push(id);
     }
-    writeStorage(REWARDS_KEY, rewards);
+    saveRewards(summary.playerId);
   }
   summaryStickerIds = [...summary.stickers];
+  renderPlayerBadge("summary-player", summary.playerId);
   setText("summary-solved", String(summary.solved));
   setText("summary-revealed", String(summary.revealed));
   setText("summary-stars", String(summary.stars));
@@ -2284,6 +2735,7 @@ function endSession() {
 }
 
 function returnToTitle() {
+  if (game) practice.finish(game.question.practice, "ended");
   closeDialog(false);
   cancelBroadcast();
   cancelVoice();
@@ -2299,15 +2751,40 @@ function returnToTitle() {
   playUiTap();
 }
 
-function openDialog(kind, {listenForCommands = false} = {}) {
+const dialogIds = {
+  pause: ["pause-dialog", "resume"], book: ["book-dialog", "close-book"],
+  review: ["review-dialog", "close-review"], player: ["player-dialog", "close-player"],
+  settings: ["settings-dialog", "settings-round-tab"],
+};
+
+function selectSettingsTab(selected) {
+  if (selected.getAttribute("aria-selected") === "true") return;
+  if (selected.id === "settings-round-tab") {
+    if (voice?.owner === $("setup")) clearTestResult();
+    cancelVoice();
+    cancelBroadcast();
+  }
+  for (const tab of settingsTabs) {
+    const active = tab === selected;
+    tab.setAttribute("aria-selected", active);
+    tab.tabIndex = active ? 0 : -1;
+    const panel = $(tab.getAttribute("aria-controls"));
+    panel.hidden = !active;
+    if (active) panel.scrollTop = 0;
+  }
+}
+
+function openDialog(kind, {listenForCommands = false, trigger = document.activeElement} = {}) {
   if (modal) return;
   if (game) {
     tick();
     if (!game) return;
   }
-  const dialog = $(kind === "pause" ? "pause-dialog" : "book-dialog");
-  modal = {dialog, focus: document.activeElement, listenForCommands};
+  const [dialogId, focusId] = dialogIds[kind];
+  const dialog = $(dialogId);
+  modal = {dialog, focus: trigger, listenForCommands};
   if (game) {
+    game.question.practice.pause("dialog", true);
     document.body.classList.add("paused");
     cancelBroadcast();
     cancelVoice();
@@ -2320,15 +2797,27 @@ function openDialog(kind, {listenForCommands = false} = {}) {
     cancelVoice();
   }
   if (kind === "book") {
-    if (syncSeasonalProgress(rewards)) writeStorage(REWARDS_KEY, rewards);
+    if (syncSeasonalProgress(rewards)) saveRewards();
+    renderPlayerBadge("book-player");
     activeAlbumId = defaultAlbumForLanguage(settings.language, rewards);
     const firstReady = albumStickers(activeAlbumId).find(item => stickerState(item, rewards) === "ready");
     activeAlbumPage = firstReady ? firstReady.page : albumPages(activeAlbumId)[0].id;
     $("album-more").open = false;
     renderStickerBook();
   }
+  if (kind === "review") {
+    $("review-input").value = "all";
+    $("review-confirm").hidden = true;
+    setText("review-error", "");
+    renderPracticeReview();
+  }
+  if (kind === "player") showPlayerRoster();
+  if (kind === "settings") {
+    selectSettingsTab($("settings-round-tab"));
+    $("setup-settings").scrollTop = 0;
+  }
   dialog.showModal();
-  $(kind === "pause" ? "resume" : "close-book").focus();
+  $(focusId).focus();
   if (!listenForCommands) playUiTap();
 }
 
@@ -2336,14 +2825,19 @@ function closeDialog(resume = true) {
   if (!modal) return;
   const {dialog, focus} = modal;
   if (voice?.owner === modal) cancelVoice();
+  if (dialog === $("settings-dialog")) {
+    cancelBroadcast();
+    cancelVoice();
+  }
   modal = null;
   dialog.close();
   document.body.classList.remove("paused");
   if (resume && game) {
+    game.question.practice.pause("dialog", false);
     game.anchor = performance.now();
     tick();
     if (!game) return;
-    if (game.deadline && game.phase === "open" && !voice) reveal();
+    if (game.deadline && game.phase === "open" && !voice) reveal("timedOut");
     if (game.phase === "open" && game.question && game.question.bonusStartedAt === null) {
       game.question.bonusStartedAt = game.elapsed;
     }
@@ -2353,6 +2847,81 @@ function closeDialog(resume = true) {
   }
   if (resume && focus && focus.isConnected && !focus.hidden) focus.focus({preventScroll: true});
   if (resume) playUiTap();
+}
+
+function renderPracticeReview() {
+  const data = practice.load(activePlayerId);
+  const allRows = practiceRanks(data);
+  const input = $("review-input").value;
+  const rows = input === "all" ? allRows : practiceRanks(data, input);
+  renderPlayerBadge("review-player");
+  $("review-filter").hidden = !allRows.some(row => row.slow > 0);
+  $("review-clear").disabled = !data || Object.keys(data.facts).length === 0;
+  if ($("review-clear").disabled) $("review-confirm").hidden = true;
+  const formatNumber = new Intl.NumberFormat(document.documentElement.lang).format;
+  const formatSeconds = new Intl.NumberFormat(document.documentElement.lang, {maximumFractionDigits: 1}).format;
+  const items = rows.map(row => {
+    const [op, a, b] = row.key.split(":");
+    const result = op === "+" ? Number(a) + Number(b) : Number(a) - Number(b);
+    const item = document.createElement("tr");
+    const equation = document.createElement("th");
+    equation.scope = "row";
+    equation.textContent = `${a} ${operatorSymbol(op)} ${b} = ${result}`;
+    item.append(equation);
+    const revealed = formatNumber(row.revealed);
+    const seconds = formatSeconds(row.averageMs / 1000);
+    const metrics = [
+      [`${formatNumber(row.missed)} / ${formatNumber(row.results)}`, row.revealed
+        ? localText(`${revealed} reveal${row.revealed === 1 ? "" : "s"}`, `看答案 ${revealed} 次`) : ""],
+      [formatNumber(row.slow), row.slow ? localText(`${seconds} s avg`, `平均 ${seconds} 秒`) : ""],
+    ];
+    for (const [count, note] of metrics) {
+      const cell = item.insertCell();
+      cell.textContent = count;
+      if (note) {
+        const detail = document.createElement("small");
+        detail.textContent = note;
+        cell.append(detail);
+      }
+    }
+    return item;
+  });
+  $("review-results").replaceChildren(...items);
+  $("review-table").hidden = rows.length === 0;
+  let message = "";
+  if (!data) message = localText("This practice history was saved by a different version.", "这份练习记录由其他版本保存。");
+  else if (!rows.length) {
+    message = localText("No questions to review here yet.", "这里还没有需要复习的题目。");
+  }
+  setText("review-status", message);
+  if (practice.unsaved.has(activePlayerId)) {
+    setText("review-error", localText("Some practice changes could only be kept in this tab.", "部分练习记录只能暂存在当前标签页。"));
+  }
+}
+
+function switchPlayer(playerId) {
+  if (screen !== "setup" || (modal && modal.dialog !== $("player-dialog")) || playerId === activePlayerId) return;
+  const latest = readPlayers();
+  if (playerId !== DEFAULT_PLAYER && !latest.named.some(player => player.id === playerId)) return;
+  players = latest;
+  cancelBroadcast();
+  cancelVoice();
+  clearTestResult();
+  stopBroadcastStatusCheck();
+  activePlayerId = playerId;
+  if (players.active !== playerId) {
+    players.active = playerId;
+    writeStorage(PLAYERS_KEY, players);
+  }
+  Object.assign(settings, loadSettings(playerId));
+  rewards = loadRewards(playerId);
+  micProblem = null;
+  ttsState = "loading";
+  renderLanguage();
+  syncSettings();
+  audio.update();
+  refreshVoice();
+  if (settings.voiceBroadcast) refreshBroadcastStatus();
 }
 
 const setupMeter = $("setup-meter");
@@ -2405,6 +2974,8 @@ function renderVoice() {
   $("game-voice-status").dataset.state = status;
   setText("game-voice-status", localText(...gameVoiceStateText[status]));
   const run = voice?.owner === game.question ? voice : null;
+  const waitingForMic = run?.phase === "preparing" || (!run && settings.handsFree);
+  game.question?.practice.clocks.voice.pause("microphone", waitingForMic, performance.now());
   const phase = run?.phase ?? "idle";
   const speaking = Boolean(broadcast && !broadcast.isTest && broadcast.owner === game.question);
   const voicePause = Boolean(settings.handsFree && modal?.listenForCommands);
@@ -2540,6 +3111,7 @@ function cancelBroadcast() {
   clearTimeout(ambientResetTimer);
   if (!current.isTest) {
     const now = performance.now();
+    current.owner.practice.pause(current.practicePause, false, now);
     if (current.playing) lastBroadcastEndedAt = now;
     bgmDuckDoneAt = Math.max(bgmDuckDoneAt, now + 180);
   }
@@ -2571,13 +3143,15 @@ function sleepAbortable(ms, signal, assignTimer) {
   });
 }
 
-async function broadcastCurrentQuestion({immediate = false, waitForAudio = null} = {}) {
+async function broadcastCurrentQuestion({immediate = false, waitForAudio = null, initial = false} = {}) {
   if (!game || modal || !settings.voiceBroadcast || game.phase !== "open" || game.deadline) return;
   const question = game.question;
   cancelBroadcast();
   const controller = new AbortController();
-  const run = {owner: question, controller, delayTimer: null, isTest: false, playing: false, startedAt: 0};
+  const practicePause = initial ? "prompt" : "replay";
+  const run = {owner: question, controller, delayTimer: null, isTest: false, playing: false, startedAt: 0, practicePause};
   broadcast = run;
+  question.practice.pause(practicePause, true);
   // Keep BGM playing mixed with the broadcast while overlapping hands-free listening stays active.
   syncDucking();
   renderVoice();
@@ -2616,6 +3190,7 @@ async function broadcastCurrentQuestion({immediate = false, waitForAudio = null}
   if (broadcast !== run) return;
 
   const endedAt = performance.now();
+  question.practice.pause(practicePause, false, endedAt);
   if (run.playing) lastBroadcastEndedAt = endedAt;
   bgmDuckDoneAt = endedAt + 180;
   broadcast = null;
@@ -2831,7 +3406,7 @@ function reportMicProblem(error) {
   renderVoice();
   if (screen === "setup") setText("test-result", micProblem);
   else if (modal?.listenForCommands) setText("pause-voice-status", micProblem);
-  else if (game?.deadline && game.phase === "open") reveal();
+  else if (game?.deadline && game.phase === "open") reveal("timedOut");
   else if (game) {
     showFeedback(micProblem);
     maybeHint();
@@ -2880,7 +3455,7 @@ function cancelVoice() {
 
 function isVoiceCurrent(attempt) {
   if (voice !== attempt) return false;
-  if (modal) return attempt.owner === modal && modal.listenForCommands;
+  if (modal && modal.dialog !== $("settings-dialog")) return attempt.owner === modal && modal.listenForCommands;
   return screen === "setup"
     ? attempt.owner === $("setup")
     : game?.question === attempt.owner && (game.phase === "open" || (attempt.automatic && game.phase === "wrong"));
@@ -2984,7 +3559,7 @@ function finishVoice(attempt, transcript = "", decoder = null) {
     peakRms: decoder?.peakRms ?? 0,
   })) {
     logVoiceFailure(attempt, transcript, null, "quiet-empty");
-    if (game.deadline && !(attempt.automatic && hasVoiceWork(attempt))) reveal();
+    if (game.deadline && !(attempt.automatic && hasVoiceWork(attempt))) reveal("timedOut");
     return;
   }
 
@@ -3000,7 +3575,7 @@ function finishVoice(attempt, transcript = "", decoder = null) {
   } else if (number !== null) {
     submit(number, attempt, decoder);
   } else if (game.deadline && !(attempt.automatic && hasVoiceWork(attempt))) {
-    reveal();
+    reveal("timedOut");
   } else {
     showFeedback(localText(...messages.retry));
     maybeHint();
@@ -3030,6 +3605,7 @@ function handleVoiceCommand(attempt, transcript) {
     return true;
   }
   if (command === "repeat") {
+    game.question.practice.replays++;
     const {a, b, op, pace: questionPace} = game.question;
     const symbol = operatorSymbol(op);
     showFeedback(localText(`What is ${a} ${symbol} ${b}?`, `${a} ${symbol} ${b} 等于几？`));
@@ -3059,7 +3635,7 @@ function handleVoiceCommand(attempt, transcript) {
         : localText(`Start with ${speech.numberWord(a, "en")}. Count ${speech.numberWord(b, "en")} more.`, `从${speech.numberWord(a, "zh")}开始，往后数${speech.numberWord(b, "zh")}个数。`);
     }
     showFeedback(hint);
-    startCounting();
+    startCounting({hint: "requested"});
     return true;
   }
   return false;
@@ -3301,6 +3877,7 @@ function startStreamingUtterance(attempt, overlapContext = null, leadPadFrames =
   decoder.endedDuringBroadcast = false;
   decoder.endedAt = 0;
   decoder.speechStartedElapsed = game ? game.elapsed : null;
+  if (attempt.owner === game?.question) decoder.practiceSample = game.question.practice.sample("voice", now);
   attempt.decoder = decoder;
   attempt.decoders.add(decoder);
   decoder.result.then(() => attempt.decoders.delete(decoder));
@@ -3345,7 +3922,7 @@ function stopRecording(attempt) {
   // Cap the backlog while keeping the earliest clips for the current question.
   if (keepDecoder) attempt.pendingDecoders.push(decoder);
   if (!modal) renderVoiceAttention(attempt);
-  if (!modal && game.deadline && game.phase === "open" && !hasVoiceWork(attempt)) reveal();
+  if (!modal && game.deadline && game.phase === "open" && !hasVoiceWork(attempt)) reveal("timedOut");
   else {
     recognizeNextVoiceClip(attempt);
     maybeHint();
@@ -3392,13 +3969,13 @@ function pressMic(owner) {
     }
     return;
   }
-  if (modal) return;
+  if (modal && (modal.dialog !== $("settings-dialog") || owner !== $("setup"))) return;
   if (owner === $("setup") ? screen !== "setup" : (!game || owner !== game.question || game.phase !== "open" || game.deadline)) return;
   beginVoice(owner);
 }
 
 function saveSettings() {
-  writeStorage(SETTINGS_KEY, settings);
+  writeStorage(profileKey(activePlayerId, "settings"), settings);
   syncSettings();
   audio.update();
 }
@@ -3515,11 +4092,119 @@ $("question").addEventListener("animationend", event => {
 });
 $("play").addEventListener("click", startSession);
 $("again").addEventListener("click", startSession);
+$("open-players").addEventListener("click", event => openDialog("player", {trigger: event.currentTarget}));
+$("open-settings").addEventListener("click", event => openDialog("settings", {trigger: event.currentTarget}));
+$("close-settings").addEventListener("click", () => closeDialog());
+settingsTabs.forEach((tab, index) => {
+  tab.addEventListener("click", () => selectSettingsTab(tab));
+  tab.addEventListener("keydown", event => {
+    let next;
+    if (event.key === "Home") next = 0;
+    else if (event.key === "End") next = settingsTabs.length - 1;
+    else if (event.key === "ArrowRight") next = (index + 1) % settingsTabs.length;
+    else if (event.key === "ArrowLeft") next = (index + settingsTabs.length - 1) % settingsTabs.length;
+    else return;
+    event.preventDefault();
+    selectSettingsTab(settingsTabs[next]);
+    settingsTabs[next].focus();
+  });
+});
+$("player-roster").addEventListener("click", event => {
+  const edit = event.target.closest("[data-edit-player]");
+  if (edit) {
+    showPlayerEditor(edit.dataset.editPlayer);
+    return;
+  }
+  const pick = event.target.closest("[data-pick-player]");
+  if (pick) {
+    closeDialog();
+    switchPlayer(pick.dataset.pickPlayer);
+  }
+});
+$("add-player").addEventListener("click", () => showPlayerEditor(null));
+$("player-form-back").addEventListener("click", () => {
+  showPlayerRoster(editingPlayerId !== null ? `edit-avatar-${editingPlayerId}` : "add-player");
+});
+$("player-delete").addEventListener("click", () => {
+  if (!players.named.some(player => player.id === editingPlayerId)) return;
+  const name = playerName(editingPlayerId);
+  setText("players-title", localText(`Delete ${name}?`, `删除「${name}」？`));
+  setText("player-delete-error", "");
+  $("player-form").hidden = true;
+  $("player-delete-view").hidden = false;
+  $("player-delete-cancel").focus();
+});
+$("player-delete-cancel").addEventListener("click", () => {
+  setText("players-title", playerEditorTitle(editingPlayerId));
+  $("player-delete-view").hidden = true;
+  $("player-form").hidden = false;
+  $("player-delete").focus();
+});
+$("player-delete-confirm").addEventListener("click", () => {
+  const id = editingPlayerId;
+  if (!id || id === DEFAULT_PLAYER) return;
+  const latest = readPlayers();
+  const updated = removePlayer(latest, id);
+  if (updated && !writeStorage(PLAYERS_KEY, updated)) {
+    setText("player-delete-error", localText("Could not delete this player. Please try again.", "无法删除该玩家，请重试。"));
+    return;
+  }
+  // Record the removal first so an interrupted cleanup can resume on the next load.
+  players = finishPlayerDeletions();
+  practice.unsaved.delete(id);
+  if (activePlayerId === id) switchPlayer(DEFAULT_PLAYER);
+  showPlayerRoster(canAddPlayer(players) ? "add-player" : "edit-avatar-default");
+});
+$("player-form").addEventListener("submit", event => {
+  event.preventDefault();
+  const avatar = new FormData(event.currentTarget).get("avatar");
+  const latest = readPlayers();
+  const editedId = editingPlayerId;
+  const editingDefault = editedId === DEFAULT_PLAYER;
+  const name = $("player-name").value.trim();
+  if (editedId === null && !name) {
+    setText("player-error", localText("Enter a player name.", "请输入玩家名称。"));
+    return;
+  }
+  if (editedId === null || editingDefault) {
+    const names = latest.named.map(player => player.name);
+    if (!editingDefault) names.push(...DEFAULT_PLAYER_LABEL, latest.defaultName);
+    if (name && names.some(used => used.toLowerCase() === name.toLowerCase())) {
+      setText("player-error", localText("That player name is already in use.", "这个玩家名称已被使用。"));
+      return;
+    }
+  }
+  if (editedId !== null) {
+    const updated = editingDefault ? editDefaultPlayer(latest, {name, avatar}) : setPlayerAvatar(latest, editedId, avatar);
+    if (!updated || !writeStorage(PLAYERS_KEY, updated)) {
+      setText("player-error", localText("Could not save your changes.", "无法保存修改。"));
+      return;
+    }
+    players = updated;
+    renderActivePlayer();
+    showPlayerRoster(`edit-avatar-${editedId}`);
+    return;
+  }
+  const id = newId();
+  const updated = addPlayer(latest, {id, name, avatar});
+  if (!updated) {
+    setText("player-error", localText(`The ${PLAYER_LIMIT}-player limit has been reached.`, `已达到 ${PLAYER_LIMIT} 位玩家的上限。`));
+    return;
+  }
+  if (!writeStorage(PLAYERS_KEY, updated)) {
+    setText("player-error", localText("Could not save this player.", "无法保存这位玩家。"));
+    return;
+  }
+  players = updated;
+  closeDialog();
+  switchPlayer(id);
+});
 $("test-mic").addEventListener("click", () => pressMic($("setup")));
 $("test-broadcast").addEventListener("click", previewBroadcast);
 $("replay-question").addEventListener("click", () => {
   tick();
   if (game && !modal && settings.voiceBroadcast && game.phase === "open" && !game.deadline) {
+    game.question.practice.replays++;
     broadcastCurrentQuestion({immediate: true});
     $("question").focus({preventScroll: true});
   }
@@ -3537,6 +4222,30 @@ $("pause-button").addEventListener("click", () => openDialog("pause"));
 $("game-book").addEventListener("click", () => openDialog("book"));
 $("setup-book").addEventListener("click", () => openDialog("book"));
 $("summary-book").addEventListener("click", () => openDialog("book"));
+$("setup-review").addEventListener("click", () => openDialog("review"));
+$("summary-review").addEventListener("click", () => openDialog("review"));
+$("review-input").addEventListener("change", renderPracticeReview);
+$("review-clear").addEventListener("click", () => {
+  setText("review-confirm-text", localText(`Clear all practice history for ${playerName()}?`, `清空「${playerName()}」的所有练习记录？`));
+  $("review-confirm").hidden = false;
+  $("review-cancel").focus();
+});
+$("review-cancel").addEventListener("click", () => {
+  $("review-confirm").hidden = true;
+  $("review-clear").focus();
+});
+$("review-confirm-clear").addEventListener("click", () => {
+  if (!practice.clear(activePlayerId)) {
+    setText("review-error", localText("Could not clear practice history. Please try again.", "无法清空练习记录，请重试。"));
+    return;
+  }
+  $("review-confirm").hidden = true;
+  setText("review-error", "");
+  renderPracticeReview();
+  $("close-review").focus();
+});
+$("close-review").addEventListener("click", () => closeDialog());
+$("close-player").addEventListener("click", () => closeDialog());
 $("album-switcher").addEventListener("click", event => {
   const tab = event.target.closest(".album-book-tab");
   if (!tab || tab.dataset.album === activeAlbumId) return;
@@ -3598,7 +4307,8 @@ $("close-book").addEventListener("click", () => closeDialog());
 $("pause-finish").addEventListener("click", endSession);
 $("pause-title-button").addEventListener("click", returnToTitle);
 $("summary-title-button").addEventListener("click", returnToTitle);
-for (const dialog of [$("pause-dialog"), $("book-dialog")]) {
+for (const [id] of Object.values(dialogIds)) {
+  const dialog = $(id);
   dialog.addEventListener("cancel", event => {
     event.preventDefault();
     closeDialog();
@@ -3620,6 +4330,7 @@ document.addEventListener("keydown", event => {
   }
 });
 document.addEventListener("visibilitychange", () => {
+  game?.question?.practice.pause("hidden", document.hidden);
   syncWakeLock();
   if (document.hidden) cancelBroadcast();
   else if (game && game.phase === "open" && !broadcast && game.question) {
@@ -3629,9 +4340,33 @@ document.addEventListener("visibilitychange", () => {
   if (!document.hidden || !game || !settings.handsFree) return;
   if (voice?.automatic) cancelVoice();
   releaseRoundMicrophone();
-  if (game.deadline && game.phase === "open" && !modal) reveal();
+  if (game.deadline && game.phase === "open" && !modal) reveal("timedOut");
 });
-window.addEventListener("pagehide", () => { cancelBroadcast(); cancelVoice(); releaseRoundMicrophone(); });
+window.addEventListener("pagehide", event => {
+  if (!event.persisted && game) practice.finish(game.question.practice, "ended");
+  cancelBroadcast();
+  cancelVoice();
+  releaseRoundMicrophone();
+});
+window.addEventListener("storage", event => {
+  if (event.key === PLAYERS_KEY) {
+    players = readPlayers();
+    if (activePlayerId !== DEFAULT_PLAYER && !players.named.some(player => player.id === activePlayerId)) {
+      const removedId = activePlayerId;
+      if (screen !== "setup" || modal) returnToTitle();
+      practice.unsaved.delete(removedId);
+      switchPlayer(DEFAULT_PLAYER);
+      return;
+    }
+    if (screen === "setup") renderActivePlayer();
+    if (modal?.dialog === $("player-dialog")) {
+      if (editingPlayerId && editingPlayerId !== DEFAULT_PLAYER && !players.named.some(player => player.id === editingPlayerId)) {
+        showPlayerRoster("close-player");
+      } else if (!$("player-roster-view").hidden) renderPlayerRoster();
+    }
+  }
+  if (event.key === practiceKey(activePlayerId) && modal?.dialog === $("review-dialog")) renderPracticeReview();
+});
 
 switchScreen("setup");
 renderLanguage();

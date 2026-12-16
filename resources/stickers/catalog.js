@@ -1,4 +1,4 @@
-// Sticker Book catalog, multi-album registry, language/seasonal gating, and save migration.
+// Sticker Book catalog, collection records, and language and seasonal rules.
 
 import {ZH_PAGES, ZH_STICKERS} from "./zh-pack.js";
 import {EN_PAGES, EN_STICKERS} from "./en-pack.js";
@@ -272,53 +272,20 @@ export function recordRoundCompleted(rewards, {language = "zh", now = new Date()
   return {newlyEarned, seasonalReset};
 }
 
-export const ORIGINAL_STICKER_IDS = new Set([
-  "rainbow", "bird", "butterfly", "wand", "moon", "unicorn",
-  "flower", "cat", "bunny", "ice-cream", "cupcake", "crown",
-]);
-
 export function normalizeRewards(saved, now = new Date()) {
-  const currentYear = now.getFullYear();
-  const savedVersion = Number.isSafeInteger(saved?.version) ? saved.version : 1;
-  const hasV3Tracks = saved?.tracks && typeof saved.tracks === "object";
-  const zhTrack = hasV3Tracks
-    ? normalizeTrack(saved.tracks.zh)
-    : normalizeTrack({stars: saved?.stars, stats: saved?.stats});
-  const enTrack = hasV3Tracks && savedVersion >= 4
-    ? normalizeTrack(saved.tracks.en)
-    : normalizeTrack({});
-  const christmasTrack = hasV3Tracks && savedVersion >= 4
-    ? normalizeTrack(saved.tracks.christmas, {year: currentYear})
-    : normalizeTrack({}, {year: currentYear});
-
-  const rawUnlocked = Array.isArray(saved?.unlocked) ? saved.unlocked : [];
-  const legacyIds = ["dinosaur", "rocket"];
-  const legacyUnlocked = [
-    ...new Set([
-      ...(Array.isArray(saved?.legacyUnlocked) ? saved.legacyUnlocked : []),
-      ...rawUnlocked.filter(id => legacyIds.includes(id)),
-    ]),
-  ];
-  // When upgrading from pre-v4 saves (including early v3), reset all 72 newly added
-  // stickers back to locked so only original Pages 1-2 progress carries over.
-  const carryPool = savedVersion >= 4
-    ? STICKERS.map(item => item.id)
-    : STICKERS.map(item => item.id).filter(id => ORIGINAL_STICKER_IDS.has(id));
-  const validUnlocked = carryPool.filter(id => rawUnlocked.includes(id));
-  // Legacy saves didn't have `placed`: treat previously earned stickers as already placed.
-  const rawPlaced = Array.isArray(saved?.placed) ? saved.placed : validUnlocked;
-  const placed = validUnlocked.filter(id => rawPlaced.includes(id));
-
+  const current = saved?.version === 4 ? saved : {};
+  const rawUnlocked = Array.isArray(current.unlocked) ? current.unlocked : [];
+  const rawPlaced = Array.isArray(current.placed) ? current.placed : [];
+  const unlocked = STICKERS.map(item => item.id).filter(id => rawUnlocked.includes(id));
   const rewards = {
     version: 4,
     tracks: {
-      zh: zhTrack,
-      en: enTrack,
-      christmas: christmasTrack,
+      zh: normalizeTrack(current.tracks?.zh),
+      en: normalizeTrack(current.tracks?.en),
+      christmas: normalizeTrack(current.tracks?.christmas, {year: now.getFullYear()}),
     },
-    unlocked: validUnlocked,
-    placed,
-    legacyUnlocked,
+    unlocked,
+    placed: unlocked.filter(id => rawPlaced.includes(id)),
   };
   syncSeasonalProgress(rewards, now);
   evaluateStickers(rewards, {
