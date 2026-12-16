@@ -325,32 +325,51 @@ class HttpProfileApiTests(unittest.TestCase):
         status, _, _ = self.request(f"/api/profiles/{maya_id}", method="DELETE")
         self.assertEqual(status, 404)
 
-    def test_unified_log_format_across_http_and_asr(self):
-        orig_log_path = self.serve.ASR_LOG_PATH
-        self.serve.ASR_LOG_PATH = Path(self.tmp.name) / "asr_failures.log"
+    def test_unified_log_format_across_http_asr_and_profile_store(self):
+        from app_logging import configure_asr_failure_log, configure_logging
+
+        # Repeated configure_logging() calls must remain idempotent (no duplicate handlers).
+        app_logger = configure_logging("INFO")
+        configure_logging("INFO")
+        self.assertEqual(len(app_logger.handlers), 1)
+
+        asr_log_path = Path(self.tmp.name) / "asr_failures.log"
+        configure_asr_failure_log(asr_log_path, reset=True)
         buffer = io.StringIO()
         try:
             with redirect_stderr(buffer):
-                status, _, _ = self.request(
+                status_ok, _, _ = self.request(
                     "/asr/log",
                     method="POST",
                     body={"language": "en", "context": "q=7+0=7", "reason": "unrecognized", "transcript": "Okay,"},
                 )
+                status_missing, _, _ = self.request("/does-not-exist")
+                (self.server.profiles.profiles_dir / "broken.json").write_text("{bad", encoding="utf-8")
+                self.server.profiles.list_profiles()
         finally:
-            self.serve.ASR_LOG_PATH = orig_log_path
+            configure_asr_failure_log(None)
 
-        self.assertEqual(status, 204)
+        self.assertEqual(status_ok, 204)
+        self.assertEqual(status_missing, 404)
         lines = [line for line in buffer.getvalue().splitlines() if line.strip()]
-        self.assertEqual(len(lines), 2)
+        self.assertEqual(len(lines), 4)
         self.assertRegex(
             lines[0],
-            r"^\[\d{2}:\d{2}:\d{2}\] \[ASR\] unrecognized en q=7\+0=7 transcript='Okay,'$",
+            r"^\[\d{2}:\d{2}:\d{2}\] \[WARNING\] \[ASR\] unrecognized en q=7\+0=7 transcript='Okay,'$",
         )
         self.assertRegex(
             lines[1],
-            r"^\[\d{2}:\d{2}:\d{2}\] \[HTTP\] 127\.0\.0\.1 POST /asr/log 204$",
+            r"^\[\d{2}:\d{2}:\d{2}\] \[INFO\] \[HTTP\] 127\.0\.0\.1 POST /asr/log 204$",
         )
-        logged_to_file = (Path(self.tmp.name) / "asr_failures.log").read_text(encoding="utf-8").strip()
+        self.assertRegex(
+            lines[2],
+            r"^\[\d{2}:\d{2}:\d{2}\] \[WARNING\] \[HTTP\] 127\.0\.0\.1 GET /does-not-exist 404$",
+        )
+        self.assertRegex(
+            lines[3],
+            r"^\[\d{2}:\d{2}:\d{2}\] \[WARNING\] \[ProfileStore\] Skipping invalid profile file broken\.json:",
+        )
+        logged_to_file = asr_log_path.read_text(encoding="utf-8").strip()
         self.assertEqual(logged_to_file, lines[0])
 
 
