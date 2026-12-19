@@ -10,6 +10,7 @@ export class GameAudio {
     this.effects = new Set();
     this.track = null;
     this.playback = null;
+    this.recordings = new Map();
     this.ducked = false;
     this.capturing = false;
     this.speech = null;
@@ -172,30 +173,75 @@ export class GameAudio {
     });
   }
 
-  playMusic(screen) {
-    const track = musicTracks[screen] ?? null;
+  playMusic(name) {
+    const track = musicTracks[name] ?? null;
     if (this.track === track) return;
     this.track = track;
 
-    if (this.playback) {
-      const {gain, timer} = this.playback;
+    if (this.playback?.gain) {
+      const {gain, timer, source} = this.playback;
       clearInterval(timer);
       this.ramp(gain.gain, 0, .25);
-      setTimeout(() => gain.disconnect(), 300);
-      this.playback = null;
+      source?.stop(this.context.currentTime + .25);
+      setTimeout(() => {
+        source?.disconnect();
+        gain.disconnect();
+      }, 300);
     }
+    this.playback = null;
     this.startMusic(.35);
   }
 
   startMusic(fadeIn = .06) {
     if (!this.track || this.playback || this.context?.state !== "running") return;
+    if (this.track.url) {
+      this.startRecording(this.track, fadeIn);
+      return;
+    }
+    this.startSynthesizedMusic(this.track, fadeIn);
+  }
+
+  async startRecording(track, fadeIn) {
+    const playback = {track};
+    this.playback = playback;
+    try {
+      let recording = this.recordings.get(track.url);
+      if (!recording) {
+        recording = fetch(track.url).then(response => {
+          if (!response.ok) throw new Error(`Music request failed (${response.status})`);
+          return response.arrayBuffer();
+        }).then(data => this.context.decodeAudioData(data)).catch(error => {
+          this.recordings.delete(track.url);
+          throw error;
+        });
+        this.recordings.set(track.url, recording);
+      }
+      const buffer = await recording;
+      if (this.playback !== playback) return;
+      const source = this.context.createBufferSource();
+      const gain = this.context.createGain();
+      gain.gain.value = 0;
+      source.buffer = buffer;
+      source.loop = true;
+      source.connect(gain).connect(this.music);
+      this.ramp(gain.gain, 1, fadeIn);
+      source.start();
+      Object.assign(playback, {source, gain});
+    } catch (error) {
+      if (this.playback !== playback) return;
+      console.warn("Could not load the scene's login music", error);
+      this.startSynthesizedMusic(musicTracks.setup, fadeIn);
+    }
+  }
+
+  startSynthesizedMusic(track, fadeIn) {
     const gain = this.context.createGain();
     gain.gain.value = 0;
     gain.connect(this.filter);
     this.ramp(gain.gain, 1, fadeIn);
-    const {bpm, introBeats = 0} = this.track;
+    const {bpm, introBeats = 0} = track;
     const nextBeat = this.context.currentTime + .04 + introBeats * 60 / bpm;
-    const playback = {track: this.track, gain, beat: 0, nextBeat, paused: false};
+    const playback = {track, gain, beat: 0, nextBeat, paused: false};
     playback.timer = setInterval(() => this.queueMusic(playback), 90);
     this.playback = playback;
     this.queueMusic(playback);

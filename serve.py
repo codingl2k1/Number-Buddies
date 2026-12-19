@@ -49,6 +49,7 @@ RESOURCE_TYPES = {
     ".json": "application/json; charset=utf-8",
     ".svg": "image/svg+xml",
     ".png": "image/png",
+    ".mp3": "audio/mpeg",
 }
 CACHE = Path(os.environ.get("XDG_CACHE_HOME") or Path.home() / ".cache") / "number-buddies"
 ASR_LOG_PATH = ROOT / "asr_failures.log"

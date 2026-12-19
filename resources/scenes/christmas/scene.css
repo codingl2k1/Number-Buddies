@@ -1,0 +1,142 @@
+.landscape[data-scene="christmas"] { background: var(--scene-sky); }
+.landscape[data-scene="christmas"] .sky { z-index: 1; background: none; }
+.landscape[data-scene="christmas"] .scene-listening-light { z-index: 1; }
+
+.christmas-village, .christmas-weather, .christmas-snow { position: absolute; inset: 0; overflow: hidden; }
+.christmas-village img { display: block; width: 100%; height: 100%; }
+.christmas-weather {
+  --sleigh-width: clamp(145px, 24vw, 303px);
+  --sleigh-top: clamp(48px, 9%, 95px);
+  --sleigh-cycle: 36s;
+  z-index: 3;
+}
+.christmas-flake {
+  position: absolute;
+  inset: 0 auto 0 var(--flake-x);
+  width: var(--flake-size);
+  color: #f5faff;
+  opacity: var(--flake-opacity);
+  animation: christmas-snowfall var(--flake-duration) var(--flake-delay) linear infinite;
+}
+.christmas-flake i {
+  display: block;
+  height: var(--flake-size);
+  border-radius: 50%;
+  background: currentColor;
+  box-shadow: 0 0 5px #d1e9ff6b;
+}
+.christmas-flake svg { width: 100%; height: auto; }
+@keyframes christmas-snowfall {
+  0% { transform: translate3d(-14px, -10%, 0); }
+  50% { transform: translate3d(15px, 48%, 0); }
+  100% { transform: translate3d(-10px, 103%, 0); }
+}
+
+.christmas-flight {
+  position: absolute;
+  top: var(--sleigh-top);
+  left: 100%;
+  width: var(--sleigh-width);
+  animation: christmas-flight var(--sleigh-cycle) linear infinite;
+}
+.christmas-flight img {
+  display: block;
+  width: 100%;
+  height: auto;
+  filter: drop-shadow(0 2px 7px #fbca6966);
+  animation: christmas-sleigh-bob 1.9s ease-in-out infinite alternate;
+}
+@keyframes christmas-flight {
+  0%, 13% { left: 100%; transform: translateY(0); }
+  19% { left: calc(91% - var(--sleigh-width) * .92); transform: translateY(0); }
+  26% { left: calc(54% - var(--sleigh-width) * .92); transform: translateY(10px); }
+  34% { left: calc(13% - var(--sleigh-width) * .92); transform: translateY(-8px); }
+  40%, 100% { left: calc(0px - var(--sleigh-width) - 10px); transform: translateY(4px); }
+}
+@keyframes christmas-sleigh-bob {
+  to { transform: translateY(7px) rotate(-2deg); }
+}
+
+.christmas-present {
+  --present-start: calc(var(--sleigh-top) + var(--sleigh-width) * .095);
+  position: absolute;
+  top: var(--present-start);
+  width: clamp(18px, 2.4vw, 31px);
+  opacity: 0;
+  filter: drop-shadow(0 0 7px #fcd67ebd);
+  animation: christmas-drop var(--sleigh-cycle) ease-in infinite;
+}
+.christmas-present-first { left: 91%; }
+.christmas-present-second {
+  --present-start: calc(var(--sleigh-top) + var(--sleigh-width) * .095 - 8px);
+  left: 13%;
+  animation-delay: calc(var(--sleigh-cycle) * .15);
+}
+@keyframes christmas-drop {
+  0%, 18.9% { opacity: 0; top: var(--present-start); transform: translateX(-50%) rotate(8deg); }
+  19%, 19.5% { opacity: 1; top: var(--present-start); transform: translateX(-50%) rotate(8deg); }
+  23.5% { opacity: 1; top: 86%; transform: translateX(-110%) rotate(-13deg); }
+  24.7%, 100% { opacity: 0; top: 89%; transform: translateX(-130%) rotate(6deg); }
+}
+
+.paused .christmas-flight { visibility: hidden; }
+
+body:has(.landscape[data-scene="christmas"]) .intro-title {
+  color: #fff7e7;
+  text-shadow: 0 4px #8e9fc4, 0 8px 16px #0f1f3dc7;
+}
+body:has(.landscape[data-scene="christmas"]) .intro-title :last-child {
+  color: #ffe29d;
+  text-shadow: 0 4px #996b4a, 0 8px 16px #0f1f3dc7;
+}
+body:has(.landscape[data-scene="christmas"]) .intro-copy,
+body:has(.landscape[data-scene="christmas"]) .repo-star {
+  color: #fcf5e4;
+  text-shadow: 0 1px 4px #142542;
+}
+body:has(.landscape[data-scene="christmas"]) .parade { margin-top: 30px; }
+body:has(.landscape[data-scene="christmas"]) .repo-star { background: #142542b8; }
+body:has(.landscape[data-scene="christmas"]) .repo-star:hover { background: #253d61; }
+body:has(.landscape[data-scene="christmas"]) .setup-card {
+  box-shadow: 0 9px 0 #192f5b45, 0 24px 54px #10234466;
+}
+
+.scene-option input[value="christmas"] + span img { object-position: center bottom; }
+
+.game[data-scene="christmas"] {
+  --scene-ink: #263652;
+  --scene-paper: #f4f7ff;
+  --scene-mist: #edf3fff2;
+  --scene-shadow: #1829475c;
+  --stone-edge: #8a9fbe;
+  --portal-glow: #ffedbf;
+  --voice-accent: #536d9d;
+}
+.game[data-scene="christmas"] :is(.hud-text, .profile-chip, .keyboard-copy) {
+  color: #fff8e7;
+  text-shadow: 0 1px 3px #142542;
+}
+.game[data-scene="christmas"] .scene-name::before {
+  background: #e2f0fc;
+  border-color: #fff8e7;
+  box-shadow: 0 0 8px #fff4d180;
+}
+.game[data-scene="christmas"] .operator {
+  color: #fff1d0;
+  filter: drop-shadow(0 2px 2px #142542);
+}
+
+@media (orientation: portrait) {
+  .christmas-weather { --sleigh-top: clamp(56px, 8%, 83px); }
+}
+@media (orientation: portrait) and (max-width: 820px) and (min-height: 740px) {
+  body:has(.landscape[data-scene="christmas"]) .setup {
+    align-content: center;
+    gap: 20px;
+    padding-block: clamp(48px, 8svh, 76px) clamp(76px, 14svh, 134px);
+  }
+  body:has(.landscape[data-scene="christmas"]) .parade { margin-top: 21px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .christmas-weather { display: none; }
+}

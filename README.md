@@ -104,8 +104,8 @@ For the live voice check, try every number from 0 to 18 in both languages in Chr
 ## Change the artwork
 
 - Edit the entries for digits 0 through 9 in [numbers.js](resources/numbers.js) to replace a Buddy's shape, colours, face placement, or accessories. The title, equation, and counting blocks all use these same resources.
-- To add a scene, copy [Sunny Meadow](resources/scenes/sunny-meadow.js) or [Moonlight Lagoon](resources/scenes/moonlight-lagoon.js). Give the copy a unique ID and names in both languages, then add it to the list in [the scene registry](resources/scenes/index.js).
-- Use the `scene-backdrop` and `scene-foreground` classes to place SVG art in the sky or along the bottom of the screen. Each scene supplies its own sky colours, listening glow, and animations.
+- To add a scene, copy [Sunny Meadow](resources/scenes/sunny-meadow.js) or [Moonlight Lagoon](resources/scenes/moonlight-lagoon.js) and its corresponding artwork folder. Give the copy a unique ID and names in both languages, then add it to the list in [the scene registry](resources/scenes/index.js).
+- Set `preview` to the scene's landscape SVG to reuse the artwork in Settings. For layered scenes, put the sky and ground artwork in `scene-backdrop` and `scene-foreground` SVG elements and load them with `layeredArtwork`. Each scene supplies its own sky colours, listening glow, and animations.
 - The browser tab icon is [favicon.svg](resources/favicon.svg), which shows Buddy 3 on a green badge. Safari cannot display an SVG tab icon, so after changing it, regenerate [the PNG fallback](resources/favicon-32x32.png) with `rsvg-convert -w 32 -h 32 resources/favicon.svg -o resources/favicon-32x32.png` (`rsvg-convert` comes from Homebrew's `librsvg`).
 
 ## License

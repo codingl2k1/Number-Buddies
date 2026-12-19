@@ -821,6 +821,7 @@
   }
 </style>
 <link rel="stylesheet" href="./resources/scenes/scene.css">
+<link rel="stylesheet" href="./resources/scenes/christmas/scene.css">
 <link rel="stylesheet" href="./resources/stickers/book.css">
 </head>
 <body data-screen="setup">
@@ -1960,15 +1961,18 @@ $("setup-settings").innerHTML = `
   ${choices("scene", "setup")}`;
 $("setup-sound-settings").innerHTML = soundSettings("setup");
 $("pause-settings").innerHTML = choices("pace", "pause") + choices("scene", "pause") + soundSettings("pause");
-$("parade").innerHTML = [1, 3, 4].map(digit => buddy(digit)).join("");
 const settingInputs = [...document.querySelectorAll("input[data-setting], select[data-setting]")];
 const soundButtons = [...document.querySelectorAll("button[data-audio]")];
 const settingsTabs = [...document.querySelectorAll(".settings-tab")];
 const translatedCopy = document.querySelectorAll("[data-en]");
 const translatedLabels = document.querySelectorAll("[data-en-label]");
 
+function selectedScene() {
+  return scenes.find(({id}) => id === settings.scene) ?? defaultScene;
+}
+
 function renderScene() {
-  const scene = scenes.find(({id}) => id === settings.scene) ?? defaultScene;
+  const scene = selectedScene();
   const name = localText(...scene.name);
   $("game").setAttribute("aria-label", name);
   $("game").dataset.scene = scene.id;
@@ -1979,7 +1983,13 @@ function renderScene() {
   landscape.style.setProperty("--scene-sky", scene.sky);
   landscape.style.setProperty("--scene-ending-sky", scene.endingSky);
   landscape.style.setProperty("--scene-listening-light", scene.listeningLight);
-  $("scene-artwork").innerHTML = scene.artwork;
+  scene.artwork($("scene-artwork"));
+  $("parade").innerHTML = [1, 3, 4].map(digit => buddy(digit, "", scene.accessories?.[digit])).join("");
+  if (game?.question) {
+    renderOperands();
+    if (game.result !== null) renderAnswer();
+  }
+  if (screen === "setup") audio.playMusic(scene.loginMusic ?? screen);
 }
 
 function renderLanguage() {
@@ -2198,7 +2208,7 @@ function switchScreen(next) {
   $("setup").hidden = next !== "setup";
   $("game").hidden = next !== "game";
   $("summary-screen").hidden = next !== "summary";
-  audio.playMusic(next);
+  audio.playMusic(next === "setup" ? selectedScene().loginMusic ?? next : next);
   syncWakeLock();
 }
 
@@ -2340,7 +2350,14 @@ function animateQuestionArrival() {
 function renderNumberBuddies(value, extraClass = "") {
   const digits = [...String(value)];
   const className = [digits.length > 1 ? "multi-digit" : "", extraClass].filter(Boolean).join(" ");
-  return digits.map(digit => buddy(Number(digit), className)).join("");
+  const {accessories} = selectedScene();
+  return digits.map(digit => buddy(Number(digit), className, accessories?.[digit])).join("");
+}
+
+function renderOperands() {
+  const {a, b} = game.question;
+  $("left-buddy").innerHTML = renderNumberBuddies(a);
+  $("right-buddy").innerHTML = renderNumberBuddies(b);
 }
 
 function operatorMarkup(op) {
@@ -2391,8 +2408,7 @@ function newQuestion({waitForAudio = null} = {}) {
   game.result = null;
   delete $("game").dataset.bonus;
   $("game").style.setProperty("--speed", question.pace.scale);
-  $("left-buddy").innerHTML = renderNumberBuddies(pair.a);
-  $("right-buddy").innerHTML = renderNumberBuddies(pair.b);
+  renderOperands();
   $("operator").innerHTML = operatorMarkup(pair.op);
   $("operator").dataset.op = pair.op;
   for (const operand of $("equation").querySelectorAll(".operand.poked")) operand.classList.remove("poked");
@@ -2464,7 +2480,7 @@ function renderAnswer() {
   if (game.result === null) {
     if (box.firstElementChild !== portal || box.childElementCount !== 1) box.replaceChildren(portal);
   } else {
-    box.innerHTML = [...String(game.result)].map(digit => buddy(Number(digit), "result-digit")).join("");
+    box.innerHTML = renderNumberBuddies(game.result, "result-digit");
   }
   setText("answer-value", game.result ?? (game.typed || "?"));
   $("answer-submit").classList.toggle("ready", game.phase === "open" && Boolean(game.typed));

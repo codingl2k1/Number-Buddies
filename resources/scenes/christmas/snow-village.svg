@@ -1,0 +1,367 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="nordic-village" data-layout="landscape" viewBox="0 0 1440 680" preserveAspectRatio="none" width="1440" height="680" role="img" aria-labelledby="nordic-title nordic-description">
+  <title id="nordic-title">圣诞雪镇（横屏）</title>
+  <desc id="nordic-description">月光下的稀疏北欧木屋，窗灯和雪地上的暖光各自缓慢变化。</desc>
+  <style>
+    .nordic-glass, .nordic-window-halo {
+      animation: nordic-window-light var(--cycle) ease-in-out infinite;
+      animation-delay: var(--window-phase, var(--phase));
+    }
+    .nordic-snow-light {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: nordic-snow-light var(--cycle) ease-in-out infinite;
+      animation-delay: var(--phase);
+    }
+    @keyframes nordic-window-light {
+      0%, 100% { opacity: .47; }
+      37% { opacity: 1; }
+      73% { opacity: .72; }
+    }
+    @keyframes nordic-snow-light {
+      0%, 100% { opacity: .34; transform: translateX(-4px) scale(.94, .91); }
+      37% { opacity: .92; transform: translateX(5px) scale(1.07, 1.09); }
+      73% { opacity: .63; transform: translateX(1px) scale(1.01, 1.04); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .nordic-glass, .nordic-window-halo, .nordic-snow-light { animation: none; opacity: .76; }
+    }
+  </style>
+  <defs>
+    <linearGradient id="nordic-sky" x2="0" y2="1">
+      <stop stop-color="#182947"/>
+      <stop offset=".44" stop-color="#31476e"/>
+      <stop offset=".73" stop-color="#677f9a"/>
+      <stop offset="1" stop-color="#a1b7ca"/>
+    </linearGradient>
+    <radialGradient id="nordic-moon-glow">
+      <stop offset=".21" stop-color="#fbdf9f" stop-opacity=".33"/>
+      <stop offset="1" stop-color="#f9e6b6" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="nordic-snow" x2="0" y2="1">
+      <stop stop-color="#a7c2d4"/>
+      <stop offset=".47" stop-color="#cadce9"/>
+      <stop offset="1" stop-color="#ddeaf1"/>
+    </linearGradient>
+    <linearGradient id="nordic-lower-snow" x2="0" y2="1">
+      <stop stop-color="#e8f1f4"/>
+      <stop offset="1" stop-color="#b9d3e5"/>
+    </linearGradient>
+    <radialGradient id="nordic-glow">
+      <stop stop-color="#ffca75" stop-opacity=".80"/>
+      <stop offset=".58" stop-color="#ffc26c" stop-opacity=".31"/>
+      <stop offset="1" stop-color="#fbc470" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="nordic-glass" x2="0" y2="1">
+      <stop stop-color="#fff1ae"/>
+      <stop offset="1" stop-color="#ed9e4a"/>
+    </linearGradient>
+    <path id="nordic-star" d="M0-8Q1-1 8 0Q1 1 0 8Q-1 1-8 0Q-1-1 0-8Z"/>
+    <g id="nordic-fir" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M0-14v14" fill="none" stroke="#4a5c70" stroke-width="4"/>
+      <path d="M0-97q7 17 19 28l-8-1q10 13 20 22-7 0-13-3 10 16 21 27-10 3-20-2l9 12q-16 9-28 5-14 4-28-5l9-12q-10 5-20 2 12-11 21-27-6 3-13 3 10-9 20-22l-8 1Q-6-80 0-97Z" fill="currentColor"/>
+    </g>
+    <g id="nordic-fir-snow" stroke-linecap="round" stroke-linejoin="round">
+      <use href="#nordic-fir"/>
+      <path d="M0-92q5 13 14 21-8-.5-14-5-6 4-14 5Q-4-81 0-92Zm-4 28q8 6 20 3l11 12q-11 4-17 1-12 4-32-3 9-7 13-15Zm2 22q13 7 27 7l8 9q-13 4-19 0-17 4-42-2l8-12q9 1 18-2Z" fill="#b0c5d9" opacity=".83"/>
+    </g>
+  </defs>
+
+  <rect width="1440" height="680" fill="url(#nordic-sky)"/>
+  <g fill="#fff0c9">
+    <use href="#nordic-star" transform="translate(46 55) scale(0.27)" opacity="0.65"/>
+    <use href="#nordic-star" transform="translate(215 91) scale(0.6)" opacity="0.79"/>
+    <use href="#nordic-star" transform="translate(266 153) scale(0.3)" opacity="0.7"/>
+    <use href="#nordic-star" transform="translate(309 65) scale(0.78)" opacity="0.92"/>
+    <use href="#nordic-star" transform="translate(417 119) scale(0.27)" opacity="0.66"/>
+    <use href="#nordic-star" transform="translate(515 91) scale(0.44)" opacity="0.86"/>
+    <use href="#nordic-star" transform="translate(621 56) scale(0.25)" opacity="0.73"/>
+    <use href="#nordic-star" transform="translate(720 105) scale(0.79)" opacity="0.88"/>
+    <use href="#nordic-star" transform="translate(789 158) scale(0.29)" opacity="0.5"/>
+    <use href="#nordic-star" transform="translate(832 70) scale(0.39)" opacity="0.72"/>
+    <use href="#nordic-star" transform="translate(956 132) scale(0.24)" opacity="0.79"/>
+    <use href="#nordic-star" transform="translate(1022 58) scale(0.73)" opacity="0.91"/>
+    <use href="#nordic-star" transform="translate(1114 112) scale(0.35)" opacity="0.66"/>
+    <use href="#nordic-star" transform="translate(1198 53) scale(0.26)" opacity="0.82"/>
+    <use href="#nordic-star" transform="translate(1264 168) scale(0.67)" opacity="0.85"/>
+    <use href="#nordic-star" transform="translate(1351 109) scale(0.49)" opacity="0.85"/>
+    <use href="#nordic-star" transform="translate(1396 195) scale(0.29)" opacity="0.69"/>
+    <use href="#nordic-star" transform="translate(96 206) scale(0.24)" opacity="0.7"/>
+    <use href="#nordic-star" transform="translate(355 239) scale(0.25)" opacity="0.62"/>
+  </g>
+  <g transform="translate(123 121) scale(0.87)">
+    <circle cx="-8" cy="0" r="92" fill="url(#nordic-moon-glow)"/>
+    <path d="M13-49C-20-54-44-34-47-4c-5 33 22 56 52 52 14-2 27-8 36-19C9 35-14 10-10-15c2-15 11-27 23-34Z" fill="#fff0bf" stroke="#fff8df" stroke-width="3"/>
+    <path d="M-31 9q3 5 6 0m7 4q3 5 6 0m-14 7q3 4 7 1" fill="none" stroke="#85687a" stroke-width="1.9" stroke-linecap="round"/>
+    <ellipse cx="-34" cy="16" rx="3.2" ry="1.8" fill="#efb099"/>
+    <ellipse cx="-11" cy="21" rx="3.2" ry="1.8" fill="#efb099"/>
+  </g>
+  <path d="M0 466V410q58-28 167-31 33-1 107 27 58 22 141 5 121-24 220 11 96 34 225 6 164-54 242-29 59 16 134 1 102-24 204-10v119H0Z" fill="#607895"/>
+  <path d="M0 498V454q112-39 231-31 132 11 195 57 69 24 180-3 158-32 235-14 129 24 211-7 181-73 388-26v101H0Z" fill="#526c8b"/>
+  <g color="#49617c">
+    <use href="#nordic-fir" transform="translate(12 493) scale(0.81)"/>
+    <use href="#nordic-fir" transform="translate(47 493) scale(0.67)"/>
+    <use href="#nordic-fir" transform="translate(87 490) scale(0.88)"/>
+    <use href="#nordic-fir" transform="translate(126 492) scale(0.67)"/>
+    <use href="#nordic-fir" transform="translate(172 491) scale(0.61)"/>
+    <use href="#nordic-fir" transform="translate(220 496) scale(0.41)"/>
+    <use href="#nordic-fir" transform="translate(306 499) scale(0.54)"/>
+    <use href="#nordic-fir" transform="translate(339 506) scale(0.66)"/>
+    <use href="#nordic-fir" transform="translate(373 508) scale(0.51)"/>
+    <use href="#nordic-fir" transform="translate(415 509) scale(0.37)"/>
+    <use href="#nordic-fir" transform="translate(810 496) scale(0.33)"/>
+    <use href="#nordic-fir" transform="translate(846 500) scale(0.49)"/>
+    <use href="#nordic-fir" transform="translate(879 498) scale(0.4)"/>
+    <use href="#nordic-fir" transform="translate(921 501) scale(0.57)"/>
+    <use href="#nordic-fir" transform="translate(968 494) scale(0.66)"/>
+    <use href="#nordic-fir" transform="translate(1011 493) scale(0.53)"/>
+    <use href="#nordic-fir" transform="translate(1060 491) scale(0.76)"/>
+    <use href="#nordic-fir" transform="translate(1103 491) scale(0.61)"/>
+    <use href="#nordic-fir" transform="translate(1140 485) scale(0.84)"/>
+    <use href="#nordic-fir" transform="translate(1185 485) scale(0.54)"/>
+    <use href="#nordic-fir" transform="translate(1252 486) scale(0.63)"/>
+    <use href="#nordic-fir" transform="translate(1295 488) scale(0.9)"/>
+    <use href="#nordic-fir" transform="translate(1339 492) scale(0.63)"/>
+    <use href="#nordic-fir" transform="translate(1391 503) scale(0.99)"/>
+    <use href="#nordic-fir" transform="translate(1428 507) scale(0.86)"/>
+  </g>
+  <path d="M0 487q183-18 334 5 104 18 233 7 111-17 208-8 132 14 269-7 186-32 396 10v186H0Z" fill="url(#nordic-snow)"/>
+  <path d="M0 541q125-18 203 4 119 35 229 14 126-30 269-23 172 14 283-4 251-34 456 41v107H0Z" fill="#bed3e3"/>
+  <path d="M675 516q62 21 15 48-41 24 50 41 97 19 90 75h-94q26-35-71-64-87-27-24-56 54-29-9-43Z" fill="#adcadf" opacity=".67"/>
+  <path d="M0 608q156-60 336-23 95 20 214 30 139 8 212 65H0Zm855 72q106-65 254-65 168-4 331-54v119Z" fill="url(#nordic-lower-snow)"/>
+  <path d="M-20 644q142-41 283-34M1032 655q174-16 292-40" fill="none" stroke="#f1f6f7" stroke-opacity=".70" stroke-width="3" stroke-linecap="round"/>
+  <g class="nordic-home" data-home="1" transform="translate(883 550) scale(0.58)" style="--cycle:7.6s;--phase:-5.9s">
+    <ellipse cx="5" cy="3" rx="91" ry="14" fill="#7089a7" opacity=".24"/>
+    <ellipse class="nordic-snow-light" cx="8" cy="14" rx="80" ry="28" fill="url(#nordic-glow)"/>
+    <g stroke="#455068" stroke-width="2" stroke-linejoin="round">
+      <path d="M-54-68 0-121l54 51 37-14v69L54 1H-54Z" fill="#6e3d4b"/>
+      <path d="M-54-67 0-121l54 52V1H-54Z" fill="#94474b"/>
+      <path d="M-47-63V-2m11-70V-2m12-82V-2m13-94V-2M2-105V-2m12-91V-2m13-79V-2m13-65V-2m8-56V-2m18-57v52m12-57v52m9-55v51" fill="none" stroke="#713849" stroke-width="1.1" opacity=".58"/>
+      <path d="M-53-67V0m106-66V0m37-70v54" fill="none" stroke="#eae1d7" stroke-width="4"/>
+      <path d="M-24 1v-33h20V1Z" fill="#724754" stroke="#e8dfd5" stroke-width="2.6"/>
+      <circle cx="-8" cy="-15" r="1.55" fill="#ffdc88" stroke="none"/>
+      <path d="M-27 2H1" fill="none" stroke="#e8e5df" stroke-width="3.7" stroke-linecap="round"/>
+      <path d="m-6-113 41-19 61 52-40 20Z" fill="#566d85"/>
+      <path d="M43-128v-22l13-4 11 5v20l-13 6Z" fill="#7f625f"/>
+      <path d="M54-124v-25l12-2v22Z" fill="#615760" stroke="none"/>
+      <path d="M41-149q5-4 12-3 7-5 14 0l1 4-15 4-11-2Z" fill="#dee8ef" stroke="none"/>
+      <path d="M-62-70-4-124 35-138l62 53q4 4 1 8l-39 17-61-56-53 52q-8 4-7-6Z" fill="#e0edf5"/>
+      <path d="M-2-116 58-61l39-17" fill="none" stroke="#a6c0d5" stroke-width="4" stroke-linecap="round"/>
+      <path d="M-57-65-2-114l58 52m3 2 36-16" fill="none" stroke="#f6eee4" stroke-width="2.5" stroke-linecap="round"/>
+      <path d="M-59 0q14-5 25-2 17 3 34 2 17-4 28-1 15-4 28 0 15-4 31-11" fill="none" stroke="#dceaf3" stroke-width="5.5" stroke-linecap="round"/>
+    </g>
+    <g transform="translate(0 -78)" style="--window-phase:-8.100000000000001s">
+      <ellipse class="nordic-window-halo" cx="0" cy="0" rx="26" ry="25" fill="url(#nordic-glow)" opacity=".70"/>
+      <rect x="-10" y="-11" width="20" height="21" rx="1.6" fill="#855452" stroke="#eee4d9" stroke-width="3"/>
+      <g class="nordic-glass">
+        <rect x="-8.5" y="-9.5" width="17" height="18" rx=".8" fill="url(#nordic-glass)"/>
+        <path d="M-8 7Q-5 5-2 6q4 1 10-3v5H-8Z" fill="#ffdd8e"/>
+
+      </g>
+      <path d="M0-10v20M-10 0h20" fill="none" stroke="#f3e9d9" stroke-width="1.4"/>
+      <path d="M-12 12h24" fill="none" stroke="#e7dcd1" stroke-width="2.4" stroke-linecap="round"/>
+    </g>
+    <g transform="translate(-36 -31)" style="--window-phase:-5.9s">
+      <ellipse class="nordic-window-halo" cx="0" cy="0" rx="26" ry="25" fill="url(#nordic-glow)" opacity=".70"/>
+      <rect x="-10" y="-11" width="20" height="21" rx="1.6" fill="#855452" stroke="#eee4d9" stroke-width="3"/>
+      <g class="nordic-glass">
+        <rect x="-8.5" y="-9.5" width="17" height="18" rx=".8" fill="url(#nordic-glass)"/>
+        <path d="M-8 7Q-5 5-2 6q4 1 10-3v5H-8Z" fill="#ffdd8e"/>
+
+      </g>
+      <path d="M0-10v20M-10 0h20" fill="none" stroke="#f3e9d9" stroke-width="1.4"/>
+      <path d="M-12 12h24" fill="none" stroke="#e7dcd1" stroke-width="2.4" stroke-linecap="round"/>
+    </g>
+    <g transform="translate(29 -31)" style="--window-phase:-7.2s">
+      <ellipse class="nordic-window-halo" cx="0" cy="0" rx="26" ry="25" fill="url(#nordic-glow)" opacity=".70"/>
+      <rect x="-10" y="-11" width="20" height="21" rx="1.6" fill="#855452" stroke="#eee4d9" stroke-width="3"/>
+      <g class="nordic-glass">
+        <rect x="-8.5" y="-9.5" width="17" height="18" rx=".8" fill="url(#nordic-glass)"/>
+        <path d="M-8 7Q-5 5-2 6q4 1 10-3v5H-8Z" fill="#ffdd8e"/>
+
+      </g>
+      <path d="M0-10v20M-10 0h20" fill="none" stroke="#f3e9d9" stroke-width="1.4"/>
+      <path d="M-12 12h24" fill="none" stroke="#e7dcd1" stroke-width="2.4" stroke-linecap="round"/>
+    </g>
+  </g>
+  <g class="nordic-home" data-home="2" transform="translate(315 515) scale(0.5)" style="--cycle:8.4s;--phase:-3.2s">
+    <ellipse cx="5" cy="3" rx="91" ry="14" fill="#7089a7" opacity=".24"/>
+    <ellipse class="nordic-snow-light" cx="8" cy="14" rx="80" ry="28" fill="url(#nordic-glow)"/>
+    <g stroke="#455068" stroke-width="2" stroke-linejoin="round">
+      <path d="M-72-54H63l29-14v54L63 1H-72Z" fill="#765754"/>
+      <path d="M-72-54H63V1H-72Z" fill="#a47654"/>
+      <path d="M-62-50V-2m12-48V-2m12-48V-2m12-48V-2m12-48V-2m12-48V-2m12-48V-2m12-48V-2m12-48V-2m12-48V-2m10-48V-2m15-47v42m10-46v42" fill="none" stroke="#775649" stroke-width="1.1" opacity=".57"/>
+      <path d="M-71-49V0m133-50V0m29-60v46" fill="none" stroke="#ede5d9" stroke-width="4"/>
+      <path d="M-9 1v-37h23V1Z" fill="#735154" stroke="#e9e1d7" stroke-width="2.6"/>
+      <path d="M-13-36h31M-14 2h32" stroke="#f0e2d4" stroke-width="3.1" stroke-linecap="round"/>
+      <circle cx="10" cy="-15" r="1.5" fill="#ffda87" stroke="none"/>
+      <path d="M-80-51-51-92 58-93l36 27-28 15Z" fill="#5b6a7c"/>
+      <path d="M25-91v-25l13-3 10 4v22l-11 5Z" fill="#835d60"/><path d="M37-89v-26l11-3v24Z" fill="#625462" stroke="none"/>
+      <path d="M23-117q4-4 12-3 7-3 12-1 3 0 3 5l-13 4-13-2Z" fill="#eaf3f7" stroke="none"/>
+      <path d="M-84-56-55-97l114-1 36 27q5 6 1 11l-30 13-148 1q-8-2-2-10Z" fill="#e5eef4"/>
+      <path d="m58-96 9 44 27-13" fill="none" stroke="#b2c7d8" stroke-width="4.3" stroke-linecap="round"/>
+      <path d="M-79-47H65m2-1 28-12" stroke="#f8eee0" fill="none" stroke-width="2.5" stroke-linecap="round"/>
+      <path d="M-76 1q28-6 55-1 21 3 44-1 18-3 43 1l26-12" fill="none" stroke="#deebf3" stroke-width="5.7" stroke-linecap="round"/>
+    </g>
+    <g transform="translate(-48 -27)" style="--window-phase:-4.4s">
+      <ellipse class="nordic-window-halo" cx="0" cy="0" rx="26" ry="25" fill="url(#nordic-glow)" opacity=".70"/>
+      <rect x="-10" y="-11" width="20" height="21" rx="1.6" fill="#855452" stroke="#eee4d9" stroke-width="3"/>
+      <g class="nordic-glass">
+        <rect x="-8.5" y="-9.5" width="17" height="18" rx=".8" fill="url(#nordic-glass)"/>
+        <path d="M-8 7Q-5 5-2 6q4 1 10-3v5H-8Z" fill="#ffdd8e"/>
+
+      </g>
+      <path d="M0-10v20M-10 0h20" fill="none" stroke="#f3e9d9" stroke-width="1.4"/>
+      <path d="M-12 12h24" fill="none" stroke="#e7dcd1" stroke-width="2.4" stroke-linecap="round"/>
+    </g>
+    <g transform="translate(-24 -27)" style="--window-phase:-3.4000000000000004s">
+      <ellipse class="nordic-window-halo" cx="0" cy="0" rx="26" ry="25" fill="url(#nordic-glow)" opacity=".70"/>
+      <rect x="-10" y="-11" width="20" height="21" rx="1.6" fill="#855452" stroke="#eee4d9" stroke-width="3"/>
+      <g class="nordic-glass">
+        <rect x="-8.5" y="-9.5" width="17" height="18" rx=".8" fill="url(#nordic-glass)"/>
+        <path d="M-8 7Q-5 5-2 6q4 1 10-3v5H-8Z" fill="#ffdd8e"/>
+
+      </g>
+      <path d="M0-10v20M-10 0h20" fill="none" stroke="#f3e9d9" stroke-width="1.4"/>
+      <path d="M-12 12h24" fill="none" stroke="#e7dcd1" stroke-width="2.4" stroke-linecap="round"/>
+    </g>
+    <g transform="translate(40 -27)" style="--window-phase:-5.5s">
+      <ellipse class="nordic-window-halo" cx="0" cy="0" rx="26" ry="25" fill="url(#nordic-glow)" opacity=".70"/>
+      <rect x="-10" y="-11" width="20" height="21" rx="1.6" fill="#855452" stroke="#eee4d9" stroke-width="3"/>
+      <g class="nordic-glass">
+        <rect x="-8.5" y="-9.5" width="17" height="18" rx=".8" fill="url(#nordic-glass)"/>
+        <path d="M-8 7Q-5 5-2 6q4 1 10-3v5H-8Z" fill="#ffdd8e"/>
+
+      </g>
+      <path d="M0-10v20M-10 0h20" fill="none" stroke="#f3e9d9" stroke-width="1.4"/>
+      <path d="M-12 12h24" fill="none" stroke="#e7dcd1" stroke-width="2.4" stroke-linecap="round"/>
+    </g>
+  </g>
+  <g color="#3e6474">
+    <use href="#nordic-fir-snow" transform="translate(31 605) scale(1.08)"/>
+    <use href="#nordic-fir-snow" transform="translate(67 600) scale(0.62)"/>
+    <use href="#nordic-fir-snow" transform="translate(249 557) scale(0.55)"/>
+    <use href="#nordic-fir-snow" transform="translate(279 565) scale(0.72)"/>
+    <use href="#nordic-fir-snow" transform="translate(569 551) scale(0.53)"/>
+    <use href="#nordic-fir-snow" transform="translate(606 555) scale(0.43)"/>
+    <use href="#nordic-fir-snow" transform="translate(1004 543) scale(0.48)"/>
+    <use href="#nordic-fir-snow" transform="translate(1043 542) scale(0.63)"/>
+    <use href="#nordic-fir-snow" transform="translate(1095 561) scale(0.68)"/>
+    <use href="#nordic-fir-snow" transform="translate(1359 576) scale(0.62)"/>
+    <use href="#nordic-fir-snow" transform="translate(1418 599) scale(1.03)"/>
+  </g>
+  <g class="nordic-home" data-home="3" transform="translate(159 574) scale(1.1)" style="--cycle:7.1s;--phase:-1.2s">
+    <ellipse cx="5" cy="3" rx="91" ry="14" fill="#7089a7" opacity=".24"/>
+    <ellipse class="nordic-snow-light" cx="8" cy="14" rx="80" ry="28" fill="url(#nordic-glow)"/>
+    <g stroke="#455068" stroke-width="2" stroke-linejoin="round">
+      <path d="M-54-68 0-121l54 51 37-14v69L54 1H-54Z" fill="#80444d"/>
+      <path d="M-54-67 0-121l54 52V1H-54Z" fill="#ad5352"/>
+      <path d="M-47-63V-2m11-70V-2m12-82V-2m13-94V-2M2-105V-2m12-91V-2m13-79V-2m13-65V-2m8-56V-2m18-57v52m12-57v52m9-55v51" fill="none" stroke="#803b45" stroke-width="1.1" opacity=".58"/>
+      <path d="M-53-67V0m106-66V0m37-70v54" fill="none" stroke="#eae1d7" stroke-width="4"/>
+      <path d="M-24 1v-33h20V1Z" fill="#724754" stroke="#e8dfd5" stroke-width="2.6"/>
+      <circle cx="-8" cy="-15" r="1.55" fill="#ffdc88" stroke="none"/>
+      <path d="M-27 2H1" fill="none" stroke="#e8e5df" stroke-width="3.7" stroke-linecap="round"/>
+      <path d="m-6-113 41-19 61 52-40 20Z" fill="#566d85"/>
+      <path d="M-62-70-4-124 35-138l62 53q4 4 1 8l-39 17-61-56-53 52q-8 4-7-6Z" fill="#e0edf5"/>
+      <path d="M-2-116 58-61l39-17" fill="none" stroke="#a6c0d5" stroke-width="4" stroke-linecap="round"/>
+      <path d="M-57-65-2-114l58 52m3 2 36-16" fill="none" stroke="#f6eee4" stroke-width="2.5" stroke-linecap="round"/>
+      <path d="M37-117v-21l13-4 11 5v26l-13 5Z" fill="#7f625f"/>
+      <path d="M48-107v-30l12-2v27Z" fill="#615760" stroke="none"/>
+      <path d="M35-137q5-4 12-3 7-5 14 0l1 4-15 4-11-2Z" fill="#dee8ef" stroke="none"/>
+      <path d="M-59 0q14-5 25-2 17 3 34 2 17-4 28-1 15-4 28 0 15-4 31-11" fill="none" stroke="#dceaf3" stroke-width="5.5" stroke-linecap="round"/>
+    </g>
+    <g transform="translate(0 -78)" style="--window-phase:-3.4000000000000004s">
+      <ellipse class="nordic-window-halo" cx="0" cy="0" rx="26" ry="25" fill="url(#nordic-glow)" opacity=".70"/>
+      <rect x="-10" y="-11" width="20" height="21" rx="1.6" fill="#855452" stroke="#eee4d9" stroke-width="3"/>
+      <g class="nordic-glass">
+        <rect x="-8.5" y="-9.5" width="17" height="18" rx=".8" fill="url(#nordic-glass)"/>
+        <path d="M-8 7Q-5 5-2 6q4 1 10-3v5H-8Z" fill="#ffdd8e"/>
+        <path d="m-.5-7 1.3 3.6 3.4.1-2.6 2.5 1 3.4L-.5.9-3 2.6l.7-3.4-2.4-2.5 3.2-.1Z" fill="#fffbdb" stroke="#e7ad60" stroke-width=".52"/>
+      </g>
+      <path d="M0-10v20M-10 0h20" fill="none" stroke="#f3e9d9" stroke-width="1.4"/>
+      <path d="M-12 12h24" fill="none" stroke="#e7dcd1" stroke-width="2.4" stroke-linecap="round"/>
+    </g>
+    <g transform="translate(-36 -31)" style="--window-phase:-1.2s">
+      <ellipse class="nordic-window-halo" cx="0" cy="0" rx="26" ry="25" fill="url(#nordic-glow)" opacity=".70"/>
+      <rect x="-10" y="-11" width="20" height="21" rx="1.6" fill="#855452" stroke="#eee4d9" stroke-width="3"/>
+      <g class="nordic-glass">
+        <rect x="-8.5" y="-9.5" width="17" height="18" rx=".8" fill="url(#nordic-glass)"/>
+        <path d="M-8 7Q-5 5-2 6q4 1 10-3v5H-8Z" fill="#ffdd8e"/>
+
+      </g>
+      <path d="M0-10v20M-10 0h20" fill="none" stroke="#f3e9d9" stroke-width="1.4"/>
+      <path d="M-12 12h24" fill="none" stroke="#e7dcd1" stroke-width="2.4" stroke-linecap="round"/>
+    </g>
+    <g transform="translate(29 -31)" style="--window-phase:-2.5s">
+      <ellipse class="nordic-window-halo" cx="0" cy="0" rx="26" ry="25" fill="url(#nordic-glow)" opacity=".70"/>
+      <rect x="-10" y="-11" width="20" height="21" rx="1.6" fill="#855452" stroke="#eee4d9" stroke-width="3"/>
+      <g class="nordic-glass">
+        <rect x="-8.5" y="-9.5" width="17" height="18" rx=".8" fill="url(#nordic-glass)"/>
+        <path d="M-8 7Q-5 5-2 6q4 1 10-3v5H-8Z" fill="#ffdd8e"/>
+        <path d="m-.5-7 1.3 3.6 3.4.1-2.6 2.5 1 3.4L-.5.9-3 2.6l.7-3.4-2.4-2.5 3.2-.1Z" fill="#fffbdb" stroke="#e7ad60" stroke-width=".52"/>
+      </g>
+      <path d="M0-10v20M-10 0h20" fill="none" stroke="#f3e9d9" stroke-width="1.4"/>
+      <path d="M-12 12h24" fill="none" stroke="#e7dcd1" stroke-width="2.4" stroke-linecap="round"/>
+    </g>
+  </g>
+  <g class="nordic-home" data-home="4" transform="translate(1276 607) scale(1.05)" style="--cycle:9.3s;--phase:-5.1s">
+    <ellipse cx="5" cy="3" rx="91" ry="14" fill="#7089a7" opacity=".24"/>
+    <ellipse class="nordic-snow-light" cx="8" cy="14" rx="80" ry="28" fill="url(#nordic-glow)"/>
+    <g stroke="#455068" stroke-width="2" stroke-linejoin="round">
+      <path d="M-72-54H63l29-14v54L63 1H-72Z" fill="#80444d"/>
+      <path d="M-72-54H63V1H-72Z" fill="#ad5352"/>
+      <path d="M-62-50V-2m12-48V-2m12-48V-2m12-48V-2m12-48V-2m12-48V-2m12-48V-2m12-48V-2m12-48V-2m12-48V-2m10-48V-2m15-47v42m10-46v42" fill="none" stroke="#803b45" stroke-width="1.1" opacity=".57"/>
+      <path d="M-71-49V0m133-50V0m29-60v46" fill="none" stroke="#ede5d9" stroke-width="4"/>
+      <path d="M-9 1v-37h23V1Z" fill="#735154" stroke="#e9e1d7" stroke-width="2.6"/>
+      <path d="M-13-36h31M-14 2h32" stroke="#f0e2d4" stroke-width="3.1" stroke-linecap="round"/>
+      <circle cx="10" cy="-15" r="1.5" fill="#ffda87" stroke="none"/>
+      <path d="M-80-51-51-92 58-93l36 27-28 15Z" fill="#5b6a7c"/>
+      <path d="M25-91v-25l13-3 10 4v22l-11 5Z" fill="#835d60"/><path d="M37-89v-26l11-3v24Z" fill="#625462" stroke="none"/>
+      <path d="M23-117q4-4 12-3 7-3 12-1 3 0 3 5l-13 4-13-2Z" fill="#eaf3f7" stroke="none"/>
+      <path d="M-84-56-55-97l114-1 36 27q5 6 1 11l-30 13-148 1q-8-2-2-10Z" fill="#e5eef4"/>
+      <path d="m58-96 9 44 27-13" fill="none" stroke="#b2c7d8" stroke-width="4.3" stroke-linecap="round"/>
+      <path d="M-79-47H65m2-1 28-12" stroke="#f8eee0" fill="none" stroke-width="2.5" stroke-linecap="round"/>
+      <path d="M-76 1q28-6 55-1 21 3 44-1 18-3 43 1l26-12" fill="none" stroke="#deebf3" stroke-width="5.7" stroke-linecap="round"/>
+    </g>
+    <g transform="translate(-48 -27)" style="--window-phase:-6.3s">
+      <ellipse class="nordic-window-halo" cx="0" cy="0" rx="26" ry="25" fill="url(#nordic-glow)" opacity=".70"/>
+      <rect x="-10" y="-11" width="20" height="21" rx="1.6" fill="#855452" stroke="#eee4d9" stroke-width="3"/>
+      <g class="nordic-glass">
+        <rect x="-8.5" y="-9.5" width="17" height="18" rx=".8" fill="url(#nordic-glass)"/>
+        <path d="M-8 7Q-5 5-2 6q4 1 10-3v5H-8Z" fill="#ffdd8e"/>
+        <path d="m-.5-7 1.3 3.6 3.4.1-2.6 2.5 1 3.4L-.5.9-3 2.6l.7-3.4-2.4-2.5 3.2-.1Z" fill="#fffbdb" stroke="#e7ad60" stroke-width=".52"/>
+      </g>
+      <path d="M0-10v20M-10 0h20" fill="none" stroke="#f3e9d9" stroke-width="1.4"/>
+      <path d="M-12 12h24" fill="none" stroke="#e7dcd1" stroke-width="2.4" stroke-linecap="round"/>
+    </g>
+    <g transform="translate(-24 -27)" style="--window-phase:-5.3s">
+      <ellipse class="nordic-window-halo" cx="0" cy="0" rx="26" ry="25" fill="url(#nordic-glow)" opacity=".70"/>
+      <rect x="-10" y="-11" width="20" height="21" rx="1.6" fill="#855452" stroke="#eee4d9" stroke-width="3"/>
+      <g class="nordic-glass">
+        <rect x="-8.5" y="-9.5" width="17" height="18" rx=".8" fill="url(#nordic-glass)"/>
+        <path d="M-8 7Q-5 5-2 6q4 1 10-3v5H-8Z" fill="#ffdd8e"/>
+
+      </g>
+      <path d="M0-10v20M-10 0h20" fill="none" stroke="#f3e9d9" stroke-width="1.4"/>
+      <path d="M-12 12h24" fill="none" stroke="#e7dcd1" stroke-width="2.4" stroke-linecap="round"/>
+    </g>
+    <g transform="translate(40 -27)" style="--window-phase:-7.3999999999999995s">
+      <ellipse class="nordic-window-halo" cx="0" cy="0" rx="26" ry="25" fill="url(#nordic-glow)" opacity=".70"/>
+      <rect x="-10" y="-11" width="20" height="21" rx="1.6" fill="#855452" stroke="#eee4d9" stroke-width="3"/>
+      <g class="nordic-glass">
+        <rect x="-8.5" y="-9.5" width="17" height="18" rx=".8" fill="url(#nordic-glass)"/>
+        <path d="M-8 7Q-5 5-2 6q4 1 10-3v5H-8Z" fill="#ffdd8e"/>
+
+      </g>
+      <path d="M0-10v20M-10 0h20" fill="none" stroke="#f3e9d9" stroke-width="1.4"/>
+      <path d="M-12 12h24" fill="none" stroke="#e7dcd1" stroke-width="2.4" stroke-linecap="round"/>
+    </g>
+  </g>
+  <g transform="translate(99 595) scale(0.82)" stroke-linecap="round" fill="none">
+    <path d="M0-25v28m29-31v28m28-33v28m28-34v26M0-8l85-23M0-18l85-23" stroke="#718293" stroke-width="3.7"/>
+    <path d="m0-20 85-23m-84 35 85-23" stroke="#dce9ef" stroke-width="1.5"/>
+  </g>
+  <g transform="translate(1135 595) scale(0.7)" stroke-linecap="round" fill="none">
+    <path d="M0-25v28m29-31v28m28-33v28m28-34v26M0-8l85-23M0-18l85-23" stroke="#718293" stroke-width="3.7"/>
+    <path d="m0-20 85-23m-84 35 85-23" stroke="#dce9ef" stroke-width="1.5"/>
+  </g>
+</svg>

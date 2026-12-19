@@ -31,6 +31,9 @@ body:has(.game[data-voice="listening"]:not([hidden])) .scene-listening-light { o
 body:has(.game[data-phase="correct"]:not([hidden])) .scene-listening-light { opacity: .88; }
 body:has(.game[data-attentive="true"]:not([hidden])) .scene-listening-light { opacity: .92; }
 
+body[data-screen="game"] .landscape { --scene-trail-opacity: 1; }
+body:has(.game[data-phase="correct"]:not([hidden])) .landscape { --scene-correct-glow: 1; }
+
 .scene-backdrop, .scene-foreground {
   position: absolute;
   width: 100%;

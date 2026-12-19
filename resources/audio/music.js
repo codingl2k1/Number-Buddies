@@ -28,6 +28,7 @@ function arrange({bpm, bars, volume = 1, introBeats = 0}) {
 
 // Melody notes specify MIDI pitch, start and length in beats, and optional gain.
 export const musicTracks = {
+  christmasSetup: {url: new URL("./christmas-login.mp3", import.meta.url).href},
   setup: arrange({
     bpm: 92,
     bars: [

@@ -73,7 +73,7 @@ const digits = [
   },
 ];
 
-function face(digit) {
+function face(digit, decoration = "") {
   const [x, y] = digits[digit].face;
   return `<g transform="translate(${x} ${y})">
     <g fill="${digit === 0 ? "#8acdeb" : "#ffb3c6"}" opacity=".83"><ellipse cx="-14" cy="4" rx="4.6" ry="2.3"/><ellipse cx="14" cy="4" rx="4.6" ry="2.3"/></g>
@@ -87,10 +87,11 @@ function face(digit) {
       <g fill="white"><circle cx="-5.4" cy="-5.5" r=".9"/><circle cx="10.7" cy="-5.5" r=".9"/></g>
     </g>
     <g class="face-happy"><path d="M-12-3q4-6 8 0m8 0q4-6 8 0" fill="none" ${pen}/><path d="M-6 3h12q-1 9-6 9t-6-9Z" fill="#2b2d42"/><path d="M-3 9q3-3 6 0-3 3-6 0Z" fill="#ff91a1"/></g>
+    ${decoration}
   </g>`;
 }
 
-export function buddy(digit, extraClass = "") {
+export function buddy(digit, extraClass = "", outfit) {
   const {path, colour, shine, accessory} = digits[digit];
   return `<svg class="buddy ${extraClass}" viewBox="0 0 120 154" aria-hidden="true">
     <ellipse class="buddy-shadow" cx="60" cy="145" rx="37" ry="5" fill="#2b2d42" opacity=".15"/>
@@ -104,8 +105,8 @@ export function buddy(digit, extraClass = "") {
         <path d="${path}" stroke="${colour}" stroke-width="29"/>
         <path d="${shine}" stroke="white" stroke-width="4.5" opacity=".58"/>
       </g>
-      ${accessory}
-      ${face(digit)}
+      ${outfit?.art ?? accessory}
+      ${face(digit, outfit?.face)}
     </g>
   </svg>`;
 }
