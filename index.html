@@ -516,7 +516,16 @@
   .roster-player small { display: block; margin-top: 2px; color: var(--muted); }
   .roster-player .avatar { --avatar-size: 40px; }
   .roster-edit { padding-inline: 7px; font-size: .76rem; }
+  .roster-add {
+    display: flex; align-items: center; gap: 8px; width: 100%; min-height: 56px; margin-top: 6px; padding: 6px;
+    border: 2px dashed #9bb5c6; border-radius: 14px; background: #f3f8fa; color: #345e78; text-align: start; font-weight: 800;
+  }
+  .roster-add:hover:not(:disabled) { border-color: #628caf; background: #e7f2f8; }
+  .roster-add:disabled { opacity: .55; }
+  .roster-add-mark { display: grid; flex: none; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: #dcebf3; font-size: 1.9rem; line-height: 1; }
   .player-roster-note { margin: 8px 0 0; color: var(--muted); font-size: .8rem; }
+  .player-roster-note:empty { display: none; }
+  .roster-done { display: flex; align-items: center; justify-content: center; gap: 8px; }
   .player-form { display: grid; gap: 8px; }
   .player-form .dialog-actions, .player-delete-view .dialog-actions { grid-template-columns: 1fr 1fr; margin-top: 0; }
   .player-delete-link { justify-self: center; min-height: 40px; padding: 4px 8px; border: 0; border-radius: 10px; background: transparent; color: #74342b; font-size: .8rem; font-weight: 800; }
@@ -1176,9 +1185,18 @@
   </div>
   <div id="player-roster-view">
     <ul id="player-roster" class="player-roster" role="list"></ul>
+    <button id="add-player" class="roster-add" type="button">
+      <span class="roster-add-mark" aria-hidden="true">+</span>
+      <span data-en="Add player" data-zh="添加玩家"></span>
+    </button>
     <p id="player-limit" class="player-roster-note"></p>
     <p id="player-roster-status" class="review-message" role="status"></p>
-    <div class="dialog-actions"><button id="add-player" class="soft" type="button" data-en="Add player" data-zh="添加玩家"></button></div>
+    <div class="dialog-actions">
+      <button id="player-done" class="primary roster-done" type="button">
+        <svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>
+        <span data-en="OK" data-zh="确定"></span>
+      </button>
+    </div>
   </div>
   <form id="player-form" class="player-form" hidden>
     <label id="new-player-name-label" for="player-name" data-en="Player name" data-zh="玩家名称"></label>
@@ -4418,6 +4436,7 @@ $("player-roster").addEventListener("click", event => {
   }
 });
 $("add-player").addEventListener("click", () => showPlayerEditor(null));
+$("player-done").addEventListener("click", () => closeDialog());
 $("player-form-back").addEventListener("click", () => {
   showPlayerRoster(editingPlayerId !== null ? `edit-avatar-${editingPlayerId}` : "add-player");
 });
