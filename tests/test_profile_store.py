@@ -6,11 +6,9 @@ from contextlib import redirect_stderr
 import io
 import json
 from pathlib import Path
-import re
 import sys
 import tempfile
 import threading
-import time
 import unittest
 from urllib.error import HTTPError
 from urllib.request import Request, urlopen

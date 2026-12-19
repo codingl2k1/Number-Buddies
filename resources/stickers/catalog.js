@@ -88,7 +88,6 @@ export const PENDING_PACKS = [
 ];
 
 export const ALBUM_BY_ID = new Map(ALBUMS.map(album => [album.id, album]));
-export const PAGE_BY_ID = new Map(STICKER_PAGES.map(page => [page.id, page]));
 export const STICKER_BY_ID = new Map(STICKERS.map(item => [item.id, item]));
 
 export function isDecember(now = new Date()) {

@@ -40,8 +40,8 @@
 <style>
   :root {
     color-scheme: light;
-    --ink: #203b36; --muted: #50675d; --cream: #fffdf2; --navy: #2b2d42;
-    --green: #2e704c; --line: #dce4cf; --accent: #ffd865;
+    --ink: #203b36; --muted: #50675d; --cream: #fffdf2;
+    --green: #2e704c; --line: #dce4cf;
     font-family: ui-rounded, "Avenir Next", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
     color: var(--ink);
   }
@@ -473,7 +473,6 @@
   @keyframes rainbow-bloom { 0%, 100% { opacity: 0; scale: .7; } 36%, 64% { opacity: .84; scale: 1; } }
   .paused .game * { animation-play-state: paused !important; }
   .paused .token { transition-duration: 0s; }
-  .game.pausing .stage { outline: none; }
   dialog { width: min(92vw, 460px); max-height: 88svh; margin: auto; padding: 23px; color: var(--ink); overflow-y: auto; }
   dialog::backdrop { background: #203b36a3; }
   .close-button { min-width: 40px; display: grid; place-items: center; padding: 4px; font-size: 1.18rem; }
@@ -1221,7 +1220,7 @@ import {
   AVATARS, DEFAULT_PLAYER, DEFAULT_PLAYER_LABEL, PLAYER_LIMIT, canAddPlayer, getPlayer,
   getPlayerAvatar, isNameTaken, nextUnusedAvatar, normalizeRoster, removeRosterProfile, upsertRosterProfile,
 } from "./resources/players.js";
-import {CLIENT_OPTIONS_KEY, ClientOptionsStore} from "./resources/storage/client-options.js";
+import {CLIENT_OPTIONS_KEY, DEFAULT_DEVICE_OPTIONS, ClientOptionsStore} from "./resources/storage/client-options.js";
 import {ApiError, ProfileSyncClient} from "./resources/storage/profile-client.js";
 import {buddy, tokens} from "./resources/numbers.js";
 import {scenes, defaultScene} from "./resources/scenes/index.js";
@@ -1229,7 +1228,6 @@ import {
   ALBUMS,
   ALBUM_BY_ID,
   STICKER_PAGES,
-  STICKERS,
   PENDING_PACKS,
   STICKER_BY_ID,
   isDecember,
@@ -1255,7 +1253,6 @@ const setText = (id, text) => {
 const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
 const icon = name => `<svg class="icon" aria-hidden="true"><use href="#i-${name}"/></svg>`;
 const localText = (english, chinese) => settings.language === "zh" ? chinese : english;
-const star = (className = "") => `<svg viewBox="0 0 30 30" class="${className}" aria-hidden="true"><use href="#i-star" width="30" height="30"/></svg>`;
 const COUNTRY_FLAGS = {SE: "🇸🇪", NL: "🇳🇱", FR: "🇫🇷", DE: "🇩🇪", ES: "🇪🇸"};
 let activeAlbumId = ALBUMS[0].id;
 let activeAlbumPage = STICKER_PAGES[0].id;
@@ -1640,10 +1637,6 @@ function handleStickerSlotClick(button) {
   }), "");
 }
 
-const defaults = {
-  duration: "5", pace: "normal", operation: "add", difficulty: "seedling", language: "zh", scene: defaultScene.id,
-  music: .18, sfx: .55, musicEnabled: true, sfxEnabled: true, handsFree: true, voiceBroadcast: true,
-};
 const pace = {
   relaxed: {hint: 8000, feedback: 2400, scale: 4 / 3},
   normal: {hint: 6000, feedback: 1800, scale: 1},
@@ -4311,7 +4304,7 @@ for (const button of soundButtons) {
 }
 titleMusic.addEventListener("click", () => {
   settings.musicEnabled = !titleMusicPlaying();
-  if (settings.musicEnabled && settings.music === 0) settings.music = defaults.music;
+  if (settings.musicEnabled && settings.music === 0) settings.music = DEFAULT_DEVICE_OPTIONS.audio.music;
   saveSettings();
   if (settings.musicEnabled) unlockAudio();
 });

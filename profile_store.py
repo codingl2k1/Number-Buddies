@@ -99,10 +99,6 @@ def valid_avatar(value: object, fallback: str = VALID_AVATARS[0]) -> str:
     return value if isinstance(value, str) and value in VALID_AVATARS else fallback
 
 
-def empty_track_stats() -> dict[str, int]:
-    return {key: 0 for key in TRACK_STAT_KEYS}
-
-
 def normalize_track_stats(raw: object) -> dict[str, int]:
     source = raw if isinstance(raw, dict) else {}
     return {key: safe_non_neg_int(source.get(key)) for key in TRACK_STAT_KEYS}

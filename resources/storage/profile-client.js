@@ -165,7 +165,6 @@ export class ProfileSyncClient {
     this.onRemoteEvent = onRemoteEvent;
 
     this.queues = new Map();
-    this.revisions = new Map();
     this.channel = null;
     if (channelName && typeof globalThis.BroadcastChannel === "function") {
       try {
@@ -259,9 +258,6 @@ export class ProfileSyncClient {
       {headers},
     );
     const nextEtag = resHeaders?.get?.("etag") ?? (data?.meta?.revision !== undefined ? `"${data.meta.revision}"` : etag);
-    if (status === 200 && data?.meta?.revision !== undefined) {
-      this.revisions.set(profileId, data.meta.revision);
-    }
     return {
       status,
       profile: data,
@@ -275,29 +271,14 @@ export class ProfileSyncClient {
       method: "POST",
       body: id ? {id, name, avatar} : {name, avatar},
     });
-    if (data?.id) {
-      this.revisions.set(data.id, data.meta?.revision ?? 1);
-      this.notifyTabs({type: "created", id: data.id});
-    }
+    if (data?.id) this.notifyTabs({type: "created", id: data.id});
     return data;
-  }
-
-  async upsertProfile(profileId, doc) {
-    const {status, data} = await this.requestJson(
-      `/api/profiles/${encodeURIComponent(profileId)}`,
-      {method: "PUT", body: doc},
-    );
-    if (data?.meta?.revision !== undefined) {
-      this.revisions.set(profileId, data.meta.revision);
-    }
-    return {status, profile: data};
   }
 
   async deleteProfile(profileId) {
     this.discardPending(profileId);
     await this.requestJson(`/api/profiles/${encodeURIComponent(profileId)}`, {method: "DELETE"});
     this.queues.delete(profileId);
-    this.revisions.delete(profileId);
     this.notifyTabs({type: "deleted", id: profileId});
   }
 
@@ -307,9 +288,6 @@ export class ProfileSyncClient {
       method: "PATCH",
       body: delta,
     });
-    if (data?.revision !== undefined) {
-      this.revisions.set(profileId, data.revision);
-    }
     if (broadcastType) {
       this.notifyTabs({
         type: broadcastType,
@@ -326,7 +304,6 @@ export class ProfileSyncClient {
     if (!slot) {
       slot = {
         pending: createEmptyPatch(),
-        sending: null,
         inFlight: false,
         generation: 0,
         timer: null,
@@ -356,7 +333,7 @@ export class ProfileSyncClient {
   hasUnsaved(profileId) {
     const slot = this.queues.get(profileId);
     if (!slot) return false;
-    return !isPatchEmpty(slot.pending) || slot.sending !== null;
+    return slot.inFlight || !isPatchEmpty(slot.pending);
   }
 
   discardPending(profileId) {
@@ -368,7 +345,6 @@ export class ProfileSyncClient {
     slot.timer = null;
     slot.retryTimer = null;
     slot.pending = createEmptyPatch();
-    slot.sending = null;
     slot.inFlight = false;
     this._emitState(profileId, "synced");
     this._resolveWaiters(slot);
@@ -417,7 +393,6 @@ export class ProfileSyncClient {
     const sending = slot.pending;
     const generation = slot.generation;
     slot.pending = createEmptyPatch();
-    slot.sending = sending;
     slot.inFlight = true;
     this._emitState(profileId, "saving");
 
@@ -428,12 +403,8 @@ export class ProfileSyncClient {
         body: payload,
       });
       if (this.queues.get(profileId) !== slot || slot.generation !== generation) return;
-      slot.sending = null;
       slot.inFlight = false;
       slot.backoffMs = this.backoffBaseMs;
-      if (data?.revision !== undefined) {
-        this.revisions.set(profileId, data.revision);
-      }
       this.notifyTabs({
         type: "updated",
         id: profileId,
@@ -450,7 +421,6 @@ export class ProfileSyncClient {
     } catch (error) {
       if (this.queues.get(profileId) !== slot || slot.generation !== generation) return;
       slot.inFlight = false;
-      slot.sending = null;
 
       if (error instanceof ApiError && error.status === 409) {
         // Stale practice revision (e.g., cleared in another tab): drop stale practice delta

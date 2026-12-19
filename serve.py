@@ -421,12 +421,6 @@ def tokenize_hotword_variants(phrase, vocab, limit=4):
     return [" ".join(path) for path in best_paths[length]]
 
 
-def tokenize_hotword(phrase, vocab):
-    """Segment a phrase into SentencePiece tokens present in tokens.txt."""
-    variants = tokenize_hotword_variants(phrase, vocab, limit=1)
-    return variants[0] if variants else None
-
-
 def tokenize_hotword_bpe(phrase, tok_id):
     """Segment a phrase using BPE merge priority (lowest token id in tokens.txt)."""
     symbols = list("".join("▁" + word for word in phrase.split()))
