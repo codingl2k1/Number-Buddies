@@ -16,17 +16,21 @@ Number Buddies is a bilingual addition and subtraction game for kids. Practice a
 
 ### Main page
 
-| English | Mandarin |
-| :---: | :---: |
-| ![Number Buddies title screen with the player card and language switch in English](docs/screenshots/title-en.png) | ![Number Buddies title screen with the player card and language switch in Mandarin](docs/screenshots/title-zh.png) |
+| English | Mandarin | Christmas Village |
+| :---: | :---: | :---: |
+| ![Number Buddies title screen with the player card and language switch in English](docs/screenshots/title-en.png) | ![Number Buddies title screen with the player card and language switch in Mandarin](docs/screenshots/title-zh.png) | ![Christmas Village title screen with festive Number Buddies, Santa's sleigh, and the player card](docs/screenshots/title-christmas.png) |
+
+[Christmas Village title screen in portrait](docs/screenshots/portrait/title-christmas.png)
 
 ### Scenes
 
-Choose a scene in Settings or switch scenes from Pause. Both screenshots show hands-free voice play waiting for a spoken answer to the same equation.
+Choose a scene in Settings or switch scenes from Pause. The screenshots show hands-free voice play waiting for a spoken answer to the same equation.
 
-| Sunny Meadow | Moonlight Lagoon |
-| :---: | :---: |
-| ![Sunny Meadow scene during a question](docs/screenshots/scene-sunny-meadow.png) | ![Moonlight Lagoon scene during the same question](docs/screenshots/scene-moonlight-lagoon.png) |
+| Sunny Meadow | Moonlight Lagoon | Christmas Village |
+| :---: | :---: | :---: |
+| ![Sunny Meadow scene during a question](docs/screenshots/scene-sunny-meadow.png) | ![Moonlight Lagoon scene during the same question](docs/screenshots/scene-moonlight-lagoon.png) | ![Christmas Village scene with falling snow and Santa's sleigh during the same question](docs/screenshots/scene-christmas-village.png) |
+
+[Christmas Village in portrait](docs/screenshots/portrait/scene-christmas-village.png)
 
 ### Correct answer and wrong answer
 
@@ -47,6 +51,12 @@ The Adventure Complete summary shows how many equations you solved or revealed, 
 Open the Sticker Book from the title screen or the game’s top bar. Tap a glowing silhouette to place an earned sticker, or tap a locked silhouette to see how to earn it.
 
 ![Sticker Album with the Dreamy Sky and Sweet Tales pages open, showing placed stickers, locked silhouettes, and Sleepy Moon ready to stick](docs/screenshots/sticker-album.png)
+
+Play in English during December to earn stickers in the Christmas Limited album.
+
+![Christmas Limited Sticker Album with Christmas Eve Magic and Winter Gift Box pages open, eight placed stickers, and Marshmallow Cocoa ready to stick](docs/screenshots/sticker-album-christmas.png)
+
+Portrait pages — [Christmas Eve Magic](docs/screenshots/portrait/sticker-album-christmas-eve-magic.png) · [Winter Gift Box](docs/screenshots/portrait/sticker-album-winter-gift-box.png)
 
 ## Run it
 
