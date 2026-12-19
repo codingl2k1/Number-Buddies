@@ -92,6 +92,7 @@ class TtsModel:
     speed: float
     warmup_text: str
     extra: tuple[ExtraDownload, ...] = ()
+    noise_scale: float = 1.0
 
     @property
     def verification_stamp(self):
@@ -99,25 +100,26 @@ class TtsModel:
 
 
 TTS_MODELS = {
-    # Native studio Mandarin female voice (BZNSYP Baker corpus + Vocos 22 kHz vocoder):
-    # warm, clear standard Putonghua with natural tone sandhi and ~55 ms synthesis.
+    # Gentle, warm young Mandarin female voice (Matcha zh-en + Vocos 16 kHz vocoder):
+    # clear Putonghua pronunciation (including 9/九 across all positions) suited for young children.
     "zh": TtsModel(
         kind="matcha",
-        label="Matcha Baker Mandarin neural TTS",
-        name="matcha-icefall-zh-baker",
-        size=75_448_415,
-        sha256="b28d670ed43a4af886e71004850cebda762cacb44c5b3b30790db7a13ab8e095",
+        label="Matcha Mandarin neural TTS",
+        name="matcha-icefall-zh-en",
+        size=79_033_838,
+        sha256="271b804af570400d3bcdcb53bf6e53cc9f75180ee763b9f13eb5eaf2b0d086ef",
         files=("model-steps-3.onnx", "lexicon.txt", "tokens.txt"),
-        directories=("dict",),
+        directories=(),
         sid=0,
         speed=0.96,
-        warmup_text="一加一等于几。",
+        noise_scale=0.667,
+        warmup_text="一加一，等于几。",
         extra=(
             ExtraDownload(
-                "vocos-22khz-univ.onnx",
-                f"{VOCODER_MODEL_RELEASE}/vocos-22khz-univ.onnx",
-                53_884_024,
-                "0574a135aa1db2de6e181050db2ec528496cacd4a4701fc5d7faf9f9804c0081",
+                "vocos-16khz-univ.onnx",
+                f"{VOCODER_MODEL_RELEASE}/vocos-16khz-univ.onnx",
+                53_882_848,
+                "b599142a1fb8ff03de3e84ac35ff537c619e56f4267a6fe894851a42844acf9e",
             ),
         ),
     ),
@@ -349,6 +351,14 @@ def tts_model_directory(language):
         (staging / ".verified").write_text(model.verification_stamp)
         (staging / ".verified").replace(marker)
     return destination
+
+
+def prepare_tts_text(language, text):
+    """Apply model-specific pronunciation hints without altering client-facing prompt text."""
+    if language == "zh" and text.startswith(("一加", "一减", "一乘", "一除")):
+        # Prevent Mandarin tone sandhi (yì) on leading 一 so math prompts keep 1st-tone yī.
+        return f"一;{text[1:]}"
+    return text
 
 
 def encode_speech_wav(samples, sample_rate):
@@ -708,14 +718,21 @@ class Speaker:
             directory = tts_model_directory(language)
             threads = min(4, os.cpu_count() or 2)
             if model.kind == "matcha":
+                vocoder = next(
+                    (item.filename for item in model.extra if item.filename.startswith("vocos")),
+                    "vocos-22khz-univ.onnx",
+                )
+                matcha_kwargs = {
+                    "acoustic_model": str(directory / "model-steps-3.onnx"),
+                    "vocoder": str(directory / vocoder),
+                    "lexicon": str(directory / "lexicon.txt"),
+                    "tokens": str(directory / "tokens.txt"),
+                    "noise_scale": model.noise_scale,
+                }
+                if "dict" in model.directories:
+                    matcha_kwargs["dict_dir"] = str(directory / "dict")
                 model_config = sherpa_onnx.OfflineTtsModelConfig(
-                    matcha=sherpa_onnx.OfflineTtsMatchaModelConfig(
-                        acoustic_model=str(directory / "model-steps-3.onnx"),
-                        vocoder=str(directory / "vocos-22khz-univ.onnx"),
-                        lexicon=str(directory / "lexicon.txt"),
-                        tokens=str(directory / "tokens.txt"),
-                        dict_dir=str(directory / "dict"),
-                    ),
+                    matcha=sherpa_onnx.OfflineTtsMatchaModelConfig(**matcha_kwargs),
                     num_threads=threads,
                     provider="cpu",
                 )
@@ -731,7 +748,7 @@ class Speaker:
                     provider="cpu",
                 )
             engine = sherpa_onnx.OfflineTts(sherpa_onnx.OfflineTtsConfig(model=model_config))
-            engine.generate(model.warmup_text, sid=model.sid, speed=model.speed)
+            engine.generate(prepare_tts_text(language, model.warmup_text), sid=model.sid, speed=model.speed)
         except Exception as error:
             tts_logger.error("unavailable %s %s: %s", language, model.label, error)
             with self.guard:
@@ -756,8 +773,9 @@ class Speaker:
             return None
         engine, synth_guard = entry
         model = TTS_MODELS[language]
+        spoken_text = prepare_tts_text(language, text)
         with synth_guard:
-            audio = engine.generate(text, sid=model.sid, speed=model.speed)
+            audio = engine.generate(spoken_text, sid=model.sid, speed=model.speed)
         wav = encode_speech_wav(audio.samples, audio.sample_rate)
         if not wav:
             return None

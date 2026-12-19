@@ -15,8 +15,8 @@ export function formatQuestionSpeech(pair, language = "zh", numberWord = null) {
   const right = spokenNumber(pair.b, language, numberWord);
   if (language === "zh") {
     const op = pair.op === "-" ? "减" : "加";
-    // Mandarin wh-questions ("等于几") use a calm falling cadence rather than rising yes/no pitch.
-    return `${left}${op}${right}等于几。`;
+    // Pause briefly before "等于几" for clear young-learner pacing and keep a calm falling cadence.
+    return `${left}${op}${right}，等于几。`;
   }
   const op = pair.op === "-" ? "minus" : "plus";
   return `What is ${left} ${op} ${right}?`;

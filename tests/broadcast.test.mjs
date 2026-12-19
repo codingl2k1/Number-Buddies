@@ -28,25 +28,29 @@ test("formatQuestionSpeech produces natural English and Mandarin prompts for add
   );
   assert.equal(
     formatQuestionSpeech({a: 3, b: 5, op: "+"}, "zh", speech.numberWord),
-    "三加五等于几。",
+    "三加五，等于几。",
   );
   assert.equal(
     formatQuestionSpeech({a: 2, b: 8, op: "+"}, "zh", speech.numberWord),
-    "二加八等于几。",
+    "二加八，等于几。",
   );
   assert.equal(
     formatQuestionSpeech({a: 12, b: 4, op: "-"}, "zh", speech.numberWord),
-    "十二减四等于几。",
+    "十二减四，等于几。",
   );
   assert.equal(
     formatQuestionSpeech({a: 0, b: 0, op: "+"}, "zh", speech.numberWord),
-    "零加零等于几。",
+    "零加零，等于几。",
+  );
+  assert.equal(
+    formatQuestionSpeech({a: 9, b: 1, op: "+"}, "zh", speech.numberWord),
+    "九加一，等于几。",
   );
 });
 
 test("formatQuestionSpeech falls back cleanly without a numberWord function", () => {
   assert.equal(formatQuestionSpeech({a: 7, b: 6, op: "+"}, "en"), "What is seven plus six?");
-  assert.equal(formatQuestionSpeech({a: 18, b: 9, op: "-"}, "zh"), "十八减九等于几。");
+  assert.equal(formatQuestionSpeech({a: 18, b: 9, op: "-"}, "zh"), "十八减九，等于几。");
   assert.deepEqual(sampleBroadcastQuestion(), {a: 3, b: 5, op: "+"});
 });
 
@@ -157,7 +161,7 @@ test("QuestionBroadcaster respects abort signal cleanly", async () => {
   const broadcaster = new QuestionBroadcaster();
   const controller = new AbortController();
   controller.abort();
-  const result = await broadcaster.speak("三加五等于几。", "zh", {
+  const result = await broadcaster.speak("三加五，等于几。", "zh", {
     audio: {playSpeechBuffer() { throw new Error("should not play"); }},
     signal: controller.signal,
     allowFallback: false,
