@@ -541,7 +541,12 @@
   .avatar-option:hover .avatar-tile { border-color: #8da982; }
   .avatar-option input:checked + .avatar-tile { border-color: #55845c; background: #e4f0d8; }
   .avatar-option input:focus-visible + .avatar-tile { outline: 3px solid #1764a0; outline-offset: 2px; }
-  .review-dialog { width: min(94vw, 560px); padding: clamp(13px, 4vw, 23px); }
+  .review-dialog {
+    width: min(94vw, 560px); max-height: min(88svh, 640px); padding: clamp(13px, 4vw, 23px); overflow: hidden;
+  }
+  .review-dialog[open] { display: flex; flex-direction: column; }
+  .review-dialog .card-head { flex: none; }
+  .review-content { min-height: 0; overflow: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-gutter: stable; padding: 0 6px 6px; }
   .review-controls { display: flex; justify-content: end; margin: 0 0 9px; }
   .review-controls label { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
   .review-controls select { width: auto; min-height: 36px; }
@@ -549,6 +554,7 @@
   .review-table th, .review-table td { padding: 8px clamp(5px, 2vw, 11px); text-align: end; }
   .review-table tr > :first-child { text-align: start; }
   .review-table thead { background: #e7eed9; color: var(--green); font-size: .8rem; }
+  .review-table thead th { position: sticky; top: 0; z-index: 1; background: #e7eed9; }
   .review-table tbody tr { border-bottom: 1px solid var(--line); }
   .review-table tbody th { font-size: clamp(.9rem, 3.5vw, 1.08rem); white-space: nowrap; }
   .review-table td { font-size: .9rem; font-weight: 750; overflow-wrap: anywhere; }
@@ -1146,37 +1152,39 @@
     <div><h2 id="review-title" data-en="Practice Review" data-zh="练习回顾"></h2><p class="profile-chip"><img id="review-player-avatar" class="avatar" alt=""><span id="review-player"></span></p></div>
     <button id="close-review" class="close-button" type="button" data-en-label="Close Practice Review" data-zh-label="关闭练习回顾">×</button>
   </div>
-  <div id="review-filter" class="review-controls" hidden>
-    <label>
-      <span data-en="Slow answers from" data-zh="用时较长的作答方式"></span>
-      <select id="review-input">
-        <option value="all" data-en="All inputs" data-zh="全部"></option>
-        <option value="voice" data-en="Voice" data-zh="语音"></option>
-        <option value="keyboard" data-en="Keyboard" data-zh="键盘"></option>
-      </select>
-    </label>
+  <div id="review-content" class="review-content" role="region" aria-labelledby="review-title" tabindex="0">
+    <div id="review-filter" class="review-controls" hidden>
+      <label>
+        <span data-en="Slow answers from" data-zh="用时较长的作答方式"></span>
+        <select id="review-input">
+          <option value="all" data-en="All inputs" data-zh="全部"></option>
+          <option value="voice" data-en="Voice" data-zh="语音"></option>
+          <option value="keyboard" data-en="Keyboard" data-zh="键盘"></option>
+        </select>
+      </label>
+    </div>
+    <p id="review-status" class="review-message" role="status"></p>
+    <table id="review-table" class="review-table" hidden>
+      <caption class="sr-only" data-en="Questions ranked by missed answers, then slow answers" data-zh="题目先按未一次答对次数排序，再按用时较长次数排序"></caption>
+      <thead>
+        <tr>
+          <th scope="col" data-en="Question" data-zh="题目"></th>
+          <th scope="col" data-en="Missed" data-zh="未一次答对"></th>
+          <th scope="col" data-en="Slow" data-zh="用时较长"></th>
+        </tr>
+      </thead>
+      <tbody id="review-results"></tbody>
+    </table>
+    <footer>
+      <button id="review-clear" class="soft danger-action" type="button" data-en="Clear practice history…" data-zh="清空练习记录…"></button>
+      <section id="review-confirm" class="review-confirm" aria-labelledby="review-confirm-text" hidden>
+        <p id="review-confirm-text"></p>
+        <button id="review-cancel" class="soft" type="button" data-en="Cancel" data-zh="取消"></button>
+        <button id="review-confirm-clear" class="soft danger-action" type="button" data-en="Clear history" data-zh="清空记录"></button>
+      </section>
+      <p id="review-error" class="review-message" role="status"></p>
+    </footer>
   </div>
-  <p id="review-status" class="review-message" role="status"></p>
-  <table id="review-table" class="review-table" hidden>
-    <caption class="sr-only" data-en="Questions ranked by missed answers, then slow answers" data-zh="题目先按未一次答对次数排序，再按用时较长次数排序"></caption>
-    <thead>
-      <tr>
-        <th scope="col" data-en="Question" data-zh="题目"></th>
-        <th scope="col" data-en="Missed" data-zh="未一次答对"></th>
-        <th scope="col" data-en="Slow" data-zh="用时较长"></th>
-      </tr>
-    </thead>
-    <tbody id="review-results"></tbody>
-  </table>
-  <footer>
-    <button id="review-clear" class="soft danger-action" type="button" data-en="Clear practice history…" data-zh="清空练习记录…"></button>
-    <section id="review-confirm" class="review-confirm" aria-labelledby="review-confirm-text" hidden>
-      <p id="review-confirm-text"></p>
-      <button id="review-cancel" class="soft" type="button" data-en="Cancel" data-zh="取消"></button>
-      <button id="review-confirm-clear" class="soft danger-action" type="button" data-en="Clear history" data-zh="清空记录"></button>
-    </section>
-    <p id="review-error" class="review-message" role="status"></p>
-  </footer>
 </dialog>
 <dialog id="player-dialog" class="panel" aria-labelledby="players-title">
   <div class="card-head">
@@ -3125,6 +3133,7 @@ function openDialog(kind, {listenForCommands = false, trigger = document.activeE
     $("setup-settings").scrollTop = 0;
   }
   dialog.showModal();
+  if (kind === "review") $("review-content").scrollTop = 0;
   $(focusId).focus();
   if (!listenForCommands) playUiTap();
 }
@@ -4581,7 +4590,10 @@ $("setup-book").addEventListener("click", () => openDialog("book"));
 $("summary-book").addEventListener("click", () => openDialog("book"));
 $("setup-review").addEventListener("click", () => openDialog("review"));
 $("summary-review").addEventListener("click", () => openDialog("review"));
-$("review-input").addEventListener("change", renderPracticeReview);
+$("review-input").addEventListener("change", () => {
+  renderPracticeReview();
+  $("review-content").scrollTop = 0;
+});
 $("review-clear").addEventListener("click", () => {
   setText("review-confirm-text", localText(`Clear all practice history for ${playerName()}?`, `清空「${playerName()}」的所有练习记录？`));
   $("review-confirm").hidden = false;
