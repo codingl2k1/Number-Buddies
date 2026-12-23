@@ -20,12 +20,14 @@ logger = get_logger("ProfileStore")
 
 SCHEMA_VERSION = 1
 REWARDS_VERSION = 5
-PRACTICE_VERSION = 1
+PRACTICE_VERSION = 2
 DEFAULT_PLAYER = "default"
 DEFAULT_PLAYER_LABELS = ("Default Player", "默认玩家")
 PLAYER_LIMIT = 4
 VALID_AVATARS = ("bunny", "fox", "panda", "bear", "cat", "frog")
 RECENT_ATTEMPT_LIMIT = 300
+RECENT_QUESTION_LIMIT = 300
+PRACTICE_LANGUAGES = ("en", "zh")
 MAX_PROFILE_BODY = 2 * 1024 * 1024  # 2 MiB
 
 NAMED_ID_RE = re.compile(r"^[a-f0-9]{32}$")
@@ -184,7 +186,111 @@ def default_practice(revision: int = 0) -> dict:
         "revision": revision,
         "facts": {},
         "recentAttempts": [],
+        "recentQuestions": {language: [] for language in PRACTICE_LANGUAGES},
     }
+
+
+def merge_recent_questions(history: dict, questions: list) -> None:
+    """Keep the latest completed questions per language, including after a retried PATCH."""
+    for language in PRACTICE_LANGUAGES:
+        by_id = {item["id"]: item for item in history[language]}
+        for question in questions:
+            if question["language"] == language:
+                by_id.setdefault(question["id"], copy.deepcopy(question))
+        ordered = sorted(by_id.values(), key=lambda item: (item["at"], item["id"]))
+        history[language] = ordered[-RECENT_QUESTION_LIMIT:]
+
+
+def valid_recent_question(question: object) -> bool:
+    return (
+        isinstance(question, dict)
+        and isinstance(question.get("id"), str) and bool(question["id"])
+        and question.get("language") in PRACTICE_LANGUAGES
+        and isinstance(question.get("factKey"), str)
+        and re.fullmatch(r"[+-]:\d+:\d+", question["factKey"]) is not None
+        and isinstance(question.get("at"), int) and not isinstance(question["at"], bool)
+        and question["at"] >= 0
+        and question.get("input") in ("voice", "keyboard", None)
+        and all(question.get(key) is None or isinstance(question[key], bool)
+                for key in ("firstCorrect", "helped", "voiceFallback"))
+        and (question.get("responseMs") is None or (
+            isinstance(question["responseMs"], int)
+            and not isinstance(question["responseMs"], bool)
+            and question["responseMs"] >= 0
+        ))
+        and question.get("outcome") in ("answered", "revealed", "timedOut", "ended", "unknown")
+    )
+
+
+def recover_recent_questions(attempts: list) -> list[dict]:
+    """Recover question summaries from saved, language-tagged numeric attempts."""
+    groups: dict[tuple[str, int, str], list[dict]] = {}
+    for attempt in attempts:
+        if not isinstance(attempt, dict):
+            continue
+        round_id = attempt.get("roundId")
+        number = attempt.get("question")
+        language = attempt.get("language")
+        if not isinstance(round_id, str) or not round_id or type(number) is not int or language not in PRACTICE_LANGUAGES:
+            continue
+        groups.setdefault((round_id, number, language), []).append(attempt)
+
+    questions = []
+    for (round_id, number, language), group in groups.items():
+        group = [attempt for attempt in group if type(attempt.get("try")) is int and type(attempt.get("at")) is int]
+        if not group:
+            continue
+        group.sort(key=lambda attempt: (attempt["try"], attempt["at"]))
+        first = group[0]
+        answered = any(attempt.get("correct") is True for attempt in group)
+        hinted = any(attempt.get("hint") for attempt in group) or (
+            answered and any(attempt.get("correct") is False for attempt in group)
+        )
+        first_correct = None
+        if first["try"] == 1 and first.get("input") in ("keyboard", "voice"):
+            first_correct = first.get("correct") if isinstance(first.get("correct"), bool) else None
+        response_ms = first.get("activeMs") if first_correct is not None else None
+        if type(response_ms) is not int or response_ms < 0:
+            response_ms = None
+        elif first.get("duringPrompt"):
+            response_ms = 0
+        voice_used = any(attempt.get("input") == "voice" for attempt in group)
+        keyboard_used = any(attempt.get("input") == "keyboard" for attempt in group)
+        question = {
+            key: first[key] for key in ("shownAt", "source", "pace", "difficulty", "broadcast") if key in first
+        }
+        question.update({
+            "id": f"{round_id}:{number}",
+            "roundId": round_id,
+            "question": number,
+            "language": language,
+            "factKey": first.get("factKey"),
+            "at": max(attempt["at"] for attempt in group),
+            "input": "voice" if voice_used else "keyboard" if keyboard_used else None,
+            "firstCorrect": first_correct,
+            "helped": True if hinted else False if answered else None,
+            "responseMs": response_ms,
+            "voiceFallback": None,
+            "outcome": "answered" if answered else "unknown",
+        })
+        if valid_recent_question(question):
+            questions.append(question)
+    return questions
+
+
+def recover_missing_first_answers(history: dict, attempts: list) -> None:
+    """Restore numeric first-answer results omitted by the earlier confirmation rule."""
+    recovered = {
+        (item["language"], item["id"], item["factKey"]): item["firstCorrect"]
+        for item in recover_recent_questions(attempts)
+        if item["firstCorrect"] is not None
+    }
+    for language in PRACTICE_LANGUAGES:
+        for question in history[language]:
+            if question.get("firstCorrect") is None:
+                first_correct = recovered.get((language, question["id"], question["factKey"]))
+                if first_correct is not None:
+                    question["firstCorrect"] = first_correct
 
 
 def normalize_practice(raw: object) -> dict:
@@ -194,19 +300,44 @@ def normalize_practice(raw: object) -> dict:
     if isinstance(version, int) and not isinstance(version, bool) and version > PRACTICE_VERSION:
         # Preserve future practice versions intact.
         return copy.deepcopy(raw)
-    if version != PRACTICE_VERSION:
+    if type(version) is not int or version not in (1, PRACTICE_VERSION):
         return default_practice()
     revision = safe_non_neg_int(raw.get("revision"))
     facts = raw.get("facts") if isinstance(raw.get("facts"), dict) else {}
     attempts = raw.get("recentAttempts") if isinstance(raw.get("recentAttempts"), list) else []
     if len(attempts) > RECENT_ATTEMPT_LIMIT:
         attempts = attempts[-RECENT_ATTEMPT_LIMIT:]
+    history = {language: [] for language in PRACTICE_LANGUAGES}
+    if version == 1:
+        # The old lifetime counters combined languages, and reveal/timeout events
+        # without numeric attempts had no language. Preserve those counters and
+        # only recover question-level details that the saved attempts support.
+        merge_recent_questions(history, recover_recent_questions(attempts))
+        revision += 1
+    else:
+        saved_history = raw.get("recentQuestions")
+        if isinstance(saved_history, dict):
+            for language in PRACTICE_LANGUAGES:
+                items = saved_history.get(language)
+                if isinstance(items, list):
+                    valid = [item for item in items if valid_recent_question(item) and item["language"] == language]
+                    merge_recent_questions(history, valid)
+        recover_missing_first_answers(history, attempts)
     return {
         "version": PRACTICE_VERSION,
         "revision": revision,
         "facts": copy.deepcopy(facts),
         "recentAttempts": copy.deepcopy(attempts),
+        "recentQuestions": history,
     }
+
+
+def practice_was_migrated(raw: object, normalized: dict) -> bool:
+    if not isinstance(raw, dict) or type(raw.get("version")) is not int:
+        return False
+    return raw["version"] == 1 or (
+        raw["version"] == PRACTICE_VERSION and raw.get("recentQuestions") != normalized.get("recentQuestions")
+    )
 
 
 def default_profile_doc(
@@ -288,13 +419,18 @@ def normalize_profile_doc(raw: object, *, fallback_id: str | None = None) -> dic
 
     extensions = copy.deepcopy(raw.get("extensions")) if isinstance(raw.get("extensions"), dict) else {}
 
+    raw_practice = raw.get("practice")
+    practice = normalize_practice(raw_practice)
+    if practice_was_migrated(raw_practice, practice):
+        meta["revision"] += 1
+        meta["updatedAt"] = now
     doc: dict = {
         "schemaVersion": schema_version,
         "id": profile_id,
         "meta": meta,
         "profile": profile_block,
         "rewards": normalize_rewards(raw.get("rewards")),
-        "practice": normalize_practice(raw.get("practice")),
+        "practice": practice,
         "extensions": extensions,
     }
     # Preserve unknown top-level keys for forward compatibility.
@@ -333,6 +469,8 @@ def _is_compact_leaf(value: object, path: tuple[str, ...]) -> bool:
             return True
         # Keep timing pace objects and individual recentAttempt records on single lines.
         if len(path) >= 1 and path[-1] == "recentAttempts[]":
+            return True
+        if len(path) >= 2 and path[-2] == "recentQuestions":
             return True
         if len(path) >= 5 and path[0] == "practice" and path[1] == "facts" and path[3] == "timing":
             return True
@@ -633,6 +771,8 @@ class ProfileStore:
                     if isinstance(raw_data, dict) and not raw_data.get("id") and path.name != "default.json":
                         assigned_id = new_profile_id()
                     doc = normalize_profile_doc(raw_data, fallback_id=assigned_id)
+                    raw_practice = raw_data.get("practice")
+                    needs_write = assigned_id is not None or practice_was_migrated(raw_practice, doc["practice"])
                 except (OSError, UnicodeDecodeError, json.JSONDecodeError, ProfileStoreError) as error:
                     logger.warning("Skipping invalid profile file %s: %s", path.name, error)
                     continue
@@ -652,9 +792,11 @@ class ProfileStore:
                             mtime_ns=st.st_mtime_ns,
                             size=st.st_size,
                             exists_on_disk=True,
-                            dirty=assigned_id is not None,
+                            dirty=needs_write,
                         )
                         discovered[profile_id] = (candidate, priority)
+                        if needs_write:
+                            self._dirty_event.set()
                     else:
                         ignored_name = path.name
                         kept_name = winner_entry.path.name
@@ -676,10 +818,10 @@ class ProfileStore:
                     mtime_ns=st.st_mtime_ns,
                     size=st.st_size,
                     exists_on_disk=True,
-                    dirty=assigned_id is not None,
+                    dirty=needs_write,
                 )
                 discovered[profile_id] = (entry, priority)
-                if assigned_id is not None:
+                if needs_write:
                     self._dirty_event.set()
 
             # Preserve any in-memory dirty entries whose file hasn't hit disk yet.
@@ -913,6 +1055,13 @@ class ProfileStore:
                             cur_practice["recentAttempts"].append(copy.deepcopy(item))
                         if len(cur_practice["recentAttempts"]) > RECENT_ATTEMPT_LIMIT:
                             del cur_practice["recentAttempts"][:-RECENT_ATTEMPT_LIMIT]
+                    questions_patch = practice_patch.get("appendQuestions")
+                    if questions_patch is not None:
+                        if not isinstance(questions_patch, list) or not all(valid_recent_question(item) for item in questions_patch):
+                            raise ValidationError("Invalid practice questions patch")
+                        merge_recent_questions(cur_practice["recentQuestions"], questions_patch)
+                    if attempts_patch or questions_patch:
+                        recover_missing_first_answers(cur_practice["recentQuestions"], cur_practice["recentAttempts"])
                 elif op == "clear":
                     base_prac_rev = practice_patch.get("basePracticeRevision")
                     if base_prac_rev is not None and base_prac_rev != cur_practice["revision"]:

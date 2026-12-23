@@ -542,12 +542,13 @@
   .avatar-option input:checked + .avatar-tile { border-color: #55845c; background: #e4f0d8; }
   .avatar-option input:focus-visible + .avatar-tile { outline: 3px solid #1764a0; outline-offset: 2px; }
   .review-dialog {
-    width: min(94vw, 560px); max-height: min(88svh, 640px); padding: clamp(13px, 4vw, 23px); overflow: hidden;
+    width: min(94vw, 640px); max-height: min(88svh, 640px); padding: clamp(13px, 4vw, 23px); overflow: hidden;
   }
   .review-dialog[open] { display: flex; flex-direction: column; }
   .review-dialog .card-head { flex: none; }
   .review-content { min-height: 0; overflow: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-gutter: stable; padding: 0 6px 6px; }
-  .review-controls { display: flex; justify-content: end; margin: 0 0 9px; }
+  .review-controls { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 6px; margin: 0 0 9px; }
+  .review-controls .review-message { margin: 0; }
   .review-controls label { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
   .review-controls select { width: auto; min-height: 36px; }
   .review-table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
@@ -555,10 +556,17 @@
   .review-table tr > :first-child { text-align: start; }
   .review-table thead { background: #e7eed9; color: var(--green); font-size: .8rem; }
   .review-table thead th { position: sticky; top: 0; z-index: 1; background: #e7eed9; }
+  .review-sort { display: inline; padding: 0; border: 0; background: transparent; text-align: inherit; font: inherit; color: inherit; overflow-wrap: anywhere; }
+  th[aria-sort="descending"] .review-sort::after { content: " ▾"; }
   .review-table tbody tr { border-bottom: 1px solid var(--line); }
   .review-table tbody th { font-size: clamp(.9rem, 3.5vw, 1.08rem); white-space: nowrap; }
   .review-table td { font-size: .9rem; font-weight: 750; overflow-wrap: anywhere; }
   .review-table small { display: block; color: var(--muted); font-size: .72rem; font-weight: 650; }
+  @media (max-width: 420px) {
+    .review-table th, .review-table td { padding-inline: 4px; }
+    .review-table tbody th { font-size: .82rem; white-space: normal; }
+    .review-table thead { font-size: .73rem; }
+  }
   .review-message { color: var(--muted); font-size: .83rem; line-height: 1.4; }
   .review-message:empty { display: none; }
   .review-dialog footer { margin-top: 13px; }
@@ -1154,29 +1162,32 @@
   </div>
   <div id="review-content" class="review-content" role="region" aria-labelledby="review-title" tabindex="0">
     <div id="review-filter" class="review-controls" hidden>
+      <p id="review-window" class="review-message"></p>
       <label>
-        <span data-en="Slow answers from" data-zh="用时较长的作答方式"></span>
+        <span data-en="Input" data-zh="作答方式"></span>
         <select id="review-input">
           <option value="all" data-en="All inputs" data-zh="全部"></option>
           <option value="voice" data-en="Voice" data-zh="语音"></option>
-          <option value="keyboard" data-en="Keyboard" data-zh="键盘"></option>
+          <option value="keyboard" data-en="Keyboard only" data-zh="仅键盘"></option>
         </select>
       </label>
     </div>
     <p id="review-status" class="review-message" role="status"></p>
     <table id="review-table" class="review-table" hidden>
-      <caption class="sr-only" data-en="Questions ranked by missed answers, then slow answers" data-zh="题目先按未一次答对次数排序，再按用时较长次数排序"></caption>
+      <caption class="sr-only" data-en="Recent questions with mistakes, hints, reveals or slow responses" data-zh="近期答错、出现提示、看答案或作答较慢的题目"></caption>
       <thead>
         <tr>
           <th scope="col" data-en="Question" data-zh="题目"></th>
-          <th scope="col" data-en="Missed" data-zh="未一次答对"></th>
-          <th scope="col" data-en="Slow" data-zh="用时较长"></th>
+          <th scope="col" aria-sort="descending"><button class="review-sort" type="button" data-review-sort="missed" data-en="Math misses" data-zh="答错率"></button></th>
+          <th scope="col"><button class="review-sort" type="button" data-review-sort="helped" data-en="Hints / Reveals" data-zh="提示／看答案"></button></th>
+          <th scope="col"><button class="review-sort" type="button" data-review-sort="time" data-en="Response time" data-zh="作答用时"></button></th>
         </tr>
       </thead>
       <tbody id="review-results"></tbody>
     </table>
+    <p id="review-voice-fallback" class="review-message" hidden></p>
     <footer>
-      <button id="review-clear" class="soft danger-action" type="button" data-en="Clear practice history…" data-zh="清空练习记录…"></button>
+      <button id="review-clear" class="soft danger-action" type="button" data-en="Clear all practice history…" data-zh="清空所有练习记录…"></button>
       <section id="review-confirm" class="review-confirm" aria-labelledby="review-confirm-text" hidden>
         <p id="review-confirm-text"></p>
         <button id="review-cancel" class="soft" type="button" data-en="Cancel" data-zh="取消"></button>
@@ -1238,11 +1249,12 @@ import {
   classifyOverlapResult,
   computeLeadInPadFrames,
   shouldSuppressQuietEmpty,
+  voiceAnswerSubmission,
   voiceThresholds,
 } from "./resources/audio/recognition.js";
 import {loadSpeechParser} from "./resources/audio/transcripts.js";
 import {evaluateQuickBonus, formatResponseSeconds} from "./resources/bonus.js";
-import {PracticeStore, practiceRanks} from "./resources/practice.js";
+import {PracticeStore, practiceReview, RECENT_QUESTION_LIMIT} from "./resources/practice.js";
 import {
   AVATARS, DEFAULT_PLAYER, DEFAULT_PLAYER_LABEL, PLAYER_LIMIT, canAddPlayer, getPlayer,
   getPlayerAvatar, isNameTaken, nextUnusedAvatar, normalizeRoster, removeRosterProfile, upsertRosterProfile,
@@ -2030,6 +2042,7 @@ function renderLanguage() {
   renderScene();
   renderBookBadges();
   renderBroadcastStatus();
+  if (modal?.dialog === $("review-dialog")) renderPracticeReview();
 }
 
 function syncSettings() {
@@ -2419,6 +2432,7 @@ function newQuestion({waitForAudio = null} = {}) {
     pace: pace[settings.pace],
     paceKey: settings.pace,
     hintScheduled: false,
+    pendingVoiceAnswer: null,
     bonusStartedAt: settings.voiceBroadcast ? null : game.elapsed,
     practice: practice.begin(game.playerId, pair.key, {
       roundId: game.id, question: game.number, shownAt: Date.now(), source: pair.source, pace: settings.pace,
@@ -2483,7 +2497,7 @@ function showFeedback(text, tone = "") {
 function renderEquationText() {
   const {a, b, op} = game.question;
   const symbol = operatorSymbol(op);
-  const right = game.result ?? (game.typed || "?");
+  const right = game.result ?? (game.typed || (game.question.pendingVoiceAnswer?.number ?? "?"));
   const count = game.counting
     ? (op === "-"
       ? localText(`Starting with ${a} blocks, taking away ${b}`, `从 ${a} 个方块中拿走 ${b} 个`)
@@ -2508,8 +2522,8 @@ function renderAnswer() {
   } else {
     box.innerHTML = renderNumberBuddies(game.result, "result-digit");
   }
-  setText("answer-value", game.result ?? (game.typed || "?"));
-  $("answer-submit").classList.toggle("ready", game.phase === "open" && Boolean(game.typed));
+  setText("answer-value", game.result ?? (game.typed || (game.question.pendingVoiceAnswer?.number ?? "?")));
+  $("answer-submit").classList.toggle("ready", game.phase === "open" && Boolean(game.typed || game.question.pendingVoiceAnswer));
   renderEquationText();
 }
 
@@ -2800,6 +2814,7 @@ function nextOrSummary() {
 function reveal(outcome = "revealed") {
   if (!game || modal || !["open", "wrong"].includes(game.phase)) return;
   practice.finish(game.question.practice, outcome);
+  game.question.pendingVoiceAnswer = null;
   cancelBroadcast();
   cancelVoice();
   stopCounting();
@@ -2828,18 +2843,20 @@ function reveal(outcome = "revealed") {
   schedule("feedback", game.question.pace.feedback, nextOrSummary);
 }
 
-function submit(number, attempt = null, decoder = null) {
+function submit(number, attempt = null, decoder = null, confirmed = false) {
   if (!game || modal || game.phase !== "open" || (game.deadline && !attempt)) return;
   if (attempt && attempt.owner !== game.question) return;
   const question = game.question;
+  question.pendingVoiceAnswer = null;
   const correct = number === question.answer;
   // Lock the question before side effects so only one submission can commit.
   game.phase = correct ? "correct" : "wrong";
-  const input = attempt ? "voice" : "keyboard";
-  const sample = attempt
-    ? (decoder?.practiceSample ?? {...question.practice.sample("voice"), activeMs: null})
-    : question.practice.sample("keyboard");
-  practice.answer(question.practice, {number, correct, input, sample});
+  // Voice responses are recorded at recognition, including a pending confirmation.
+  if (!attempt) {
+    practice.answer(question.practice, {number, correct, input: "keyboard", sample: question.practice.sample("keyboard")});
+  } else if (confirmed) {
+    question.practice.voiceRetry = false;
+  }
   if (!correct) question.practice.pause("feedback", true);
   cancelBroadcast();
   if (correct || !attempt?.automatic) cancelVoice();
@@ -2865,7 +2882,9 @@ function submit(number, attempt = null, decoder = null) {
     $("bonus-pop").hidden = true;
     delete $("game").dataset.bonus;
     renderScore();
-    showFeedback(localText(`You answered ${number}.`, `你回答了 ${number}。`), "try");
+    showFeedback(attempt && !confirmed
+      ? localText(`Heard ${number}.`, `听到 ${number}。`)
+      : localText(`You answered ${number}.`, `你回答了 ${number}。`), "try");
     schedule("wobble", 200, () => audio.cue("wrong"));
     schedule("feedback", 600, () => {
       $("voice-echo").hidden = true;
@@ -3110,6 +3129,7 @@ function openDialog(kind, {listenForCommands = false, trigger = document.activeE
   }
   if (kind === "review") {
     $("review-input").value = "all";
+    reviewSort = "missed";
     $("review-confirm").hidden = true;
     setText("review-error", "");
     renderPracticeReview();
@@ -3169,17 +3189,63 @@ function closeDialog(resume = true) {
   if (resume) playUiTap();
 }
 
+let reviewSort = "missed";
+
 function renderPracticeReview() {
   const data = practice.load(activePlayerId);
-  const allRows = practiceRanks(data);
   const input = $("review-input").value;
-  const rows = input === "all" ? allRows : practiceRanks(data, input);
+  const {rows, count, historyCount, firstAnswers, missedFirstAnswers, voiceQuestions, voiceFallbacks} =
+    practiceReview(data, settings.language, input, reviewSort);
   renderPlayerBadge("review-player");
-  $("review-filter").hidden = !allRows.some(row => row.slow > 0);
-  $("review-clear").disabled = !data || Object.keys(data.facts).length === 0;
+  $("review-filter").hidden = !historyCount;
+  $("review-clear").disabled = !data || (!Object.keys(data.facts).length && !data.recentAttempts.length &&
+    !data.recentQuestions.en.length && !data.recentQuestions.zh.length);
   if ($("review-clear").disabled) $("review-confirm").hidden = true;
   const formatNumber = new Intl.NumberFormat(document.documentElement.lang).format;
+  const formatPercent = new Intl.NumberFormat(document.documentElement.lang, {style: "percent"}).format;
   const formatSeconds = new Intl.NumberFormat(document.documentElement.lang, {maximumFractionDigits: 1}).format;
+  setText("review-window", input === "all"
+    ? localText(`Last ${formatNumber(historyCount)} questions`, `最近 ${formatNumber(historyCount)} 题`)
+    : localText(`${formatNumber(count)} of ${formatNumber(historyCount)} recent questions`, `近期 ${formatNumber(historyCount)} 题中的 ${formatNumber(count)} 题`));
+  $("review-window").title = localText(`Up to ${RECENT_QUESTION_LIMIT} recent questions in this language`, `本语言最近 ${RECENT_QUESTION_LIMIT} 题`);
+  for (const button of $("review-table").querySelectorAll("[data-review-sort]")) {
+    if (button.dataset.reviewSort === reviewSort) button.parentElement.setAttribute("aria-sort", "descending");
+    else button.parentElement.removeAttribute("aria-sort");
+    button.title = {
+      missed: localText(
+        "Percentage of questions with an incorrect first numeric answer. Counts both typed numbers and recognized spoken numbers as soon as they are received.",
+        "首次给出数字答案的题目中答错的比例。键盘输入和语音识别出的错误数字都会立即计入。",
+      ),
+      helped: localText(
+        "Percentage of questions with a counting hint or revealed answer, including timeout reveals. Calculated from questions where it is known whether help was shown.",
+        "根据已知是否显示过提示或答案的题目，计算出现计数提示或显示答案的比例（包括超时后显示答案）。",
+      ),
+      time: localText("Median time to the first numeric answer with a timing sample", "有计时记录的首次数字作答用时中位数"),
+    }[button.dataset.reviewSort];
+  }
+  const describeMisses = (missed, results, appearances) => {
+    const known = results ? localText(
+      `${formatNumber(missed)} wrong out of ${formatNumber(results)} first numeric ${results === 1 ? "answer" : "answers"}.`,
+      `首次有数字作答的 ${formatNumber(results)} 题中答错 ${formatNumber(missed)} 题。`,
+    ) : localText("No recorded first numeric answers.", "暂无首次数字作答记录。");
+    const unknown = appearances - results;
+    return unknown ? `${known} ${localText(
+      `${formatNumber(unknown)} ${unknown === 1 ? "question" : "questions"} excluded because the first numeric answer is missing from the record.`,
+      `另有 ${formatNumber(unknown)} 题缺少首次数字作答记录，未计入。`,
+    )}` : known;
+  };
+  const describeHelp = (helped, results, appearances) => {
+    const known = results ? localText(
+      `${formatNumber(helped)} of ${formatNumber(results)} ${results === 1 ? "question" : "questions"} had a hint or reveal.`,
+      `${formatNumber(results)} 题中有 ${formatNumber(helped)} 题出现提示或显示答案。`,
+    ) : localText("No record of whether help was shown.", "暂无是否显示过提示或答案的记录。");
+    const unknown = appearances - results;
+    return unknown ? `${known} ${localText(
+      `${formatNumber(unknown)} ${unknown === 1 ? "question" : "questions"} excluded because it is unknown whether help was shown.`,
+      `另有 ${formatNumber(unknown)} 题是否显示过提示或答案未知，未计入。`,
+    )}` : known;
+  };
+  const formatRate = rate => rate === null ? "—" : formatPercent(rate);
   const items = rows.map(row => {
     const [op, a, b] = row.key.split(":");
     const result = op === "+" ? Number(a) + Number(b) : Number(a) - Number(b);
@@ -3188,16 +3254,18 @@ function renderPracticeReview() {
     equation.scope = "row";
     equation.textContent = `${a} ${operatorSymbol(op)} ${b} = ${result}`;
     item.append(equation);
-    const revealed = formatNumber(row.revealed);
-    const seconds = formatSeconds(row.averageMs / 1000);
     const metrics = [
-      [`${formatNumber(row.missed)} / ${formatNumber(row.results)}`, row.revealed
-        ? localText(`${revealed} reveal${row.revealed === 1 ? "" : "s"}`, `看答案 ${revealed} 次`) : ""],
-      [formatNumber(row.slow), row.slow ? localText(`${seconds} s avg`, `平均 ${seconds} 秒`) : ""],
+      [formatRate(row.missRate), row.results ? localText(`${formatNumber(row.missed)} wrong`, `答错 ${formatNumber(row.missed)} 题`) : "", row.results,
+        describeMisses(row.missed, row.results, row.appearances)],
+      [formatRate(row.helpRate), row.helpResults ? localText(`${formatNumber(row.helped)} with help`, `提示或看答案 ${formatNumber(row.helped)} 题`) : "", row.helpResults,
+        describeHelp(row.helped, row.helpResults, row.appearances)],
+      [row.medianMs === null ? "—" : localText(`${formatSeconds(row.medianMs / 1000)} s`, `${formatSeconds(row.medianMs / 1000)} 秒`), "", row.timed, ""],
     ];
-    for (const [count, note] of metrics) {
+    for (const [value, note, samples, description] of metrics) {
       const cell = item.insertCell();
-      cell.textContent = count;
+      cell.textContent = value;
+      const sampleNote = samples > 0 && samples < 5 ? localText("Few samples.", "样本较少。") : "";
+      cell.title = [description, sampleNote].filter(Boolean).join(" ");
       if (note) {
         const detail = document.createElement("small");
         detail.textContent = note;
@@ -3208,10 +3276,21 @@ function renderPracticeReview() {
   });
   $("review-results").replaceChildren(...items);
   $("review-table").hidden = rows.length === 0;
+  $("review-voice-fallback").hidden = voiceQuestions === 0;
+  setText("review-voice-fallback", localText(
+    `${formatNumber(voiceFallbacks)} of ${formatNumber(voiceQuestions)} voice ${voiceQuestions === 1 ? "question" : "questions"} switched to typing.`,
+    `${formatNumber(voiceQuestions)} 道语音题中有 ${formatNumber(voiceFallbacks)} 道改用键盘作答。`,
+  ));
+  $("review-status").title = count ? describeMisses(missedFirstAnswers, firstAnswers, count) : "";
   let message = "";
   if (!data) message = localText("This practice history was saved by a different version.", "这份练习记录由其他版本保存。");
-  else if (!rows.length) {
-    message = localText("No questions to review here yet.", "这里还没有需要复习的题目。");
+  else {
+    const summary = firstAnswers ? localText(
+      `${formatNumber(missedFirstAnswers)} wrong first ${missedFirstAnswers === 1 ? "answer" : "answers"} (${formatPercent(missedFirstAnswers / firstAnswers)}).`,
+      `首次作答答错 ${formatNumber(missedFirstAnswers)} 题（${formatPercent(missedFirstAnswers / firstAnswers)}）。`,
+    ) : count ? localText("No recorded first numeric answers.", "暂无首次数字作答记录。") : "";
+    const empty = rows.length ? "" : localText("No questions to review here yet.", "这里还没有需要复习的题目。");
+    message = [summary, empty].filter(Boolean).join(" ");
   }
   setText("review-status", message);
   renderSyncStatus();
@@ -3838,6 +3917,25 @@ function logVoiceFailure(attempt, transcript, parsed, reason) {
   }).catch(() => {});
 }
 
+function requestVoiceConfirmation(number, attempt, decoder) {
+  const question = game.question;
+  const firstMismatch = !question.pendingVoiceAnswer;
+  question.pendingVoiceAnswer = {number, attempt, decoder};
+  question.practice.noteVoiceRetry();
+  const display = speech.numberWord(number, attempt.language);
+  setText("voice-echo", localText(`Heard “${display}”`, `听到“${display}”`));
+  $("voice-echo").hidden = false;
+  showFeedback(localText("Say it again, type your answer, or press ✓ to confirm.", "请再说一次、输入答案，或按 ✓ 确认。"));
+  if (firstMismatch && !question.practice.hint) {
+    // Give the player a chance to verify the number before the automatic hint.
+    game.hintWaiting = false;
+    question.hintScheduled = false;
+    scheduleQuestionHint(question);
+  }
+  renderAnswer();
+  renderControls();
+}
+
 function finishVoice(attempt, transcript = "", decoder = null) {
   tick();
   if (!isVoiceCurrent(attempt)) return;
@@ -3896,10 +3994,24 @@ function finishVoice(attempt, transcript = "", decoder = null) {
   if (wasTest) {
     showTestResult(attempt.language, number, transcript);
   } else if (number !== null) {
-    submit(number, attempt, decoder);
+    if (!game || game.phase !== "open" || (attempt.automatic && game.typed && !game.deadline)) return;
+    const question = game.question;
+    const submission = voiceAnswerSubmission({question, number, decoder, deadline: game.deadline});
+    const sample = decoder?.practiceSample ?? {...question.practice.sample("voice"), activeMs: null};
+    practice.answer(question.practice, {
+      number, correct: number === question.answer, input: "voice", sample, confirmed: submission?.confirmed ?? false,
+    });
+    if (!submission) {
+      requestVoiceConfirmation(number, attempt, decoder);
+    } else {
+      submit(number, attempt, submission.decoder, submission.confirmed);
+    }
   } else if (game.deadline && !(attempt.automatic && hasVoiceWork(attempt))) {
     reveal("timedOut");
   } else {
+    // An automatic unrecognized clip can be room noise. Only a deliberate
+    // recording with speech can establish a retry without a recognized number.
+    if (!attempt.automatic && decoder && transcript !== null) game.question.practice.noteVoiceRetry();
     showFeedback(localText(...messages.retry));
     maybeHint();
   }
@@ -4352,7 +4464,12 @@ titleMusic.addEventListener("click", () => {
   if (settings.musicEnabled) unlockAudio();
 });
 function commitTyped() {
-  if (!game || modal || game.deadline || game.phase !== "open" || !game.typed) return;
+  if (!game || modal || game.deadline || game.phase !== "open") return;
+  if (!game.typed) {
+    const pending = game.question.pendingVoiceAnswer;
+    if (pending) submit(pending.number, pending.attempt, pending.decoder, true);
+    return;
+  }
   const number = Number(game.typed);
   if (number > 18) {
     showFeedback(localText(...messages.range));
@@ -4391,6 +4508,10 @@ $("question").addEventListener("keydown", event => {
     renderAnswer();
     audio.cue("tap");
   } else if (game.typed.length < 2) {
+    if (!game.typed && game.question.pendingVoiceAnswer) {
+      game.question.pendingVoiceAnswer = null;
+      $("voice-echo").hidden = true;
+    }
     game.typed += event.key;
     renderAnswer();
     audio.cue("tap");
@@ -4593,6 +4714,12 @@ $("summary-review").addEventListener("click", () => openDialog("review"));
 $("review-input").addEventListener("change", () => {
   renderPracticeReview();
   $("review-content").scrollTop = 0;
+});
+$("review-table").addEventListener("click", event => {
+  const button = event.target.closest("[data-review-sort]");
+  if (!button) return;
+  reviewSort = button.dataset.reviewSort;
+  renderPracticeReview();
 });
 $("review-clear").addEventListener("click", () => {
   setText("review-confirm-text", localText(`Clear all practice history for ${playerName()}?`, `清空「${playerName()}」的所有练习记录？`));

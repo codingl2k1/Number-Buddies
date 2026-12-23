@@ -1,17 +1,18 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {PracticeStore, RECENT_ATTEMPT_LIMIT, practiceRanks} from "../resources/practice.js";
+import {PracticeStore, RECENT_ATTEMPT_LIMIT, RECENT_QUESTION_LIMIT, PRACTICE_VERSION, practiceReview} from "../resources/practice.js";
 
-function answer(store, question, {number = 12, correct = true, activeMs = 6500, input = "keyboard", at = 1} = {}) {
-  store.answer(question, {number, correct, input, sample: question.sample(input, activeMs), at});
+function answer(store, question, {number = 12, correct = true, activeMs = 6500, input = "keyboard", confirmed = false, at = 1} = {}) {
+  store.answer(question, {number, correct, input, sample: question.sample(input, activeMs), confirmed, at});
 }
 
-test("recent attempts rotate while lifetime counts and emitted deltas stay accurate", () => {
+test("recent questions rotate independently per language while lifetime counts stay accurate", () => {
   const deltas = [];
   const store = new PracticeStore({onChange: (playerId, delta) => deltas.push({playerId, delta})});
-  const total = RECENT_ATTEMPT_LIMIT + 7;
+  answer(store, store.begin("default", "+:6:6", {language: "zh", pace: "normal", roundId: "zh", question: 1}, 0), {at: 0});
+  const total = RECENT_QUESTION_LIMIT + 7;
   for (let index = 0; index < total; index++) {
-    const question = store.begin("default", "+:7:5", {pace: "normal", question: index + 1}, 0);
+    const question = store.begin("default", "+:7:5", {language: "en", pace: "normal", roundId: "en", question: index + 1}, 0);
     answer(store, question, {at: index + 1});
   }
   const snapshot = store.getRaw("default");
@@ -23,15 +24,22 @@ test("recent attempts rotate while lifetime counts and emitted deltas stay accur
   assert.equal(data.recentAttempts[0].question, 8);
   assert.equal(data.recentAttempts.at(-1).question, total);
   assert.equal(data.facts["+:7:5"].firstTryCorrect, total);
-  assert.equal(practiceRanks(data)[0].slow, total);
-  assert.equal(deltas.length, total);
+  assert.equal(data.recentQuestions.en.length, RECENT_QUESTION_LIMIT);
+  assert.equal(data.recentQuestions.en[0].question, 8);
+  assert.equal(data.recentQuestions.zh.length, 1);
+  const english = practiceReview(data, "en");
+  assert.equal(english.rows[0].timed, RECENT_QUESTION_LIMIT);
+  assert.equal(english.rows[0].medianMs, 6500);
+  assert.equal(practiceReview(data, "zh").rows[0].key, "+:6:6");
+  assert.equal(deltas.length, total + 1);
   assert.equal(deltas.at(-1).delta.op, "record");
   assert.equal(deltas.at(-1).delta.appendAttempts.length, 1);
+  assert.equal(deltas.at(-1).delta.appendQuestions.length, 1);
 });
 
 test("misses count once per appearance and timeout and exit have their own outcomes", () => {
   const store = new PracticeStore();
-  const begin = () => store.begin("default", "+:7:5", {pace: "normal"}, 0);
+  const begin = () => store.begin("default", "+:7:5", {language: "en", pace: "normal"}, 0);
   const corrected = begin();
   answer(store, corrected, {number: 11, correct: false});
   answer(store, corrected, {number: 10, correct: false});
@@ -40,7 +48,8 @@ test("misses count once per appearance and timeout and exit have their own outco
   store.finish(corrected, "ended");
 
   const afterWrong = begin();
-  answer(store, afterWrong, {number: 11, correct: false});
+  answer(store, afterWrong, {number: 11, correct: false, input: "voice"});
+  afterWrong.hint = "afterWrong";
   store.finish(afterWrong, "revealed", 2);
   store.finish(begin(), "revealed", 3);
   store.finish(begin(), "timedOut", 4);
@@ -58,13 +67,19 @@ test("misses count once per appearance and timeout and exit have their own outco
   assert.equal(fact.timedOut, 1);
   assert.equal(fact.ended, 1);
   assert.deepEqual(state.recentAttempts.map(attempt => attempt.try), [1, 2, 3, 1]);
-  assert.equal(practiceRanks(state)[0].missed, 3);
-  assert.equal(practiceRanks(state)[0].slow, 0);
+  const review = practiceReview(state, "en");
+  assert.equal(review.count, 4);
+  assert.equal(review.firstAnswers, 2);
+  assert.equal(review.missedFirstAnswers, 2);
+  assert.equal(review.rows[0].missed, 2);
+  assert.equal(review.rows[0].results, 2);
+  assert.equal(review.rows[0].helped, 4);
+  assert.equal(review.rows[0].helpResults, 4);
 });
 
 test("clock excludes prompt and overlapping pauses and snapshots the hint state at voice onset", () => {
   const store = new PracticeStore();
-  const question = store.begin("default", "+:7:5", {pace: "fast"}, 0);
+  const question = store.begin("default", "+:7:5", {language: "en", pace: "fast"}, 0);
   question.pause("prompt", true, 0);
   assert.deepEqual(question.sample("keyboard", 2000), {activeMs: 0, duringPrompt: true, hint: null, replays: 0});
   question.clocks.voice.pause("microphone", true, 0);
@@ -80,60 +95,112 @@ test("clock excludes prompt and overlapping pauses and snapshots the hint state 
   question.hint = "automatic";
   store.answer(question, {number: 12, correct: true, input: "voice", sample});
 
-  answer(store, store.begin("default", "+:7:5", {pace: "normal"}, 0), {activeMs: 5999});
-  const early = store.begin("default", "+:7:5", {pace: "normal"}, 0);
+  answer(store, store.begin("default", "+:7:5", {language: "en", pace: "normal"}, 0), {activeMs: 5999});
+  const early = store.begin("default", "+:7:5", {language: "en", pace: "normal"}, 0);
   early.pause("prompt", true, 0);
   answer(store, early);
   const data = store.load("default");
-  assert.deepEqual(practiceRanks(data, "keyboard"), []);
-  assert.equal(practiceRanks(data, "voice")[0].averageMs, 4000);
+  assert.deepEqual(practiceReview(data, "en", "keyboard").rows, []);
+  assert.equal(practiceReview(data, "en", "voice").rows[0].medianMs, 4000);
+  assert.equal(data.recentQuestions.en.find(record => record.id === early.id).responseMs, 0);
   assert.equal(data.facts["+:7:5"].timing.voice.fast.unassisted, 1);
   assert.equal(data.facts["+:7:5"].timing.keyboard.normal.count, 1);
 });
 
-test("practice ranks combine misses and slow answers in one row per equation", () => {
+test("practice review groups recent rates by equation and filters every metric by input", () => {
   const store = new PracticeStore();
-  const begin = key => store.begin("default", key, {pace: "normal"}, 0);
-  answer(store, begin("+:7:5"), {number: 11, correct: false});
+  const begin = key => store.begin("default", key, {language: "en", pace: "normal"}, 0);
+  const miss = key => {
+    const question = begin(key);
+    answer(store, question, {number: 11, correct: false});
+    store.finish(question, "ended", 2);
+  };
+  miss("+:7:5");
   answer(store, begin("+:7:5"), {input: "voice", activeMs: 7000});
-  answer(store, begin("+:6:6"), {number: 11, correct: false});
-  answer(store, begin("+:6:6"), {number: 11, correct: false});
+  miss("+:6:6");
+  miss("+:6:6");
   answer(store, begin("+:5:7"), {input: "keyboard", activeMs: 6500});
   answer(store, begin("+:8:4"), {activeMs: 1000});
 
   const saved = store.load("default");
-  const rows = practiceRanks(saved);
-  assert.deepEqual(rows.map(({key, missed, slow}) => [key, missed, slow]), [
-    ["+:6:6", 2, 0], ["+:7:5", 1, 1], ["+:5:7", 0, 1],
+  const review = practiceReview(saved, "en");
+  const {rows} = review;
+  assert.equal(review.firstAnswers, 6);
+  assert.equal(review.missedFirstAnswers, 3);
+  assert.deepEqual(rows.map(({key, missed, missRate}) => [key, missed, missRate]), [
+    ["+:6:6", 2, 1], ["+:7:5", 1, .5], ["+:5:7", 0, 0],
   ]);
   assert.equal(rows[1].results, 2);
-  assert.equal(rows[1].averageMs, 7000);
-  const keyboard = practiceRanks(saved, "keyboard");
+  assert.equal(rows[1].medianMs, 6750);
+  const keyboard = practiceReview(saved, "en", "keyboard").rows;
   assert.equal(keyboard[1].missed, 1);
-  assert.equal(keyboard[1].slow, 0);
-  assert.equal(keyboard[1].averageMs, null);
-  assert.deepEqual(practiceRanks(saved, "voice").map(row => row.key), ["+:6:6", "+:7:5"]);
+  assert.equal(keyboard[1].results, 1);
+  assert.equal(keyboard[1].medianMs, 6500);
+  assert.deepEqual(practiceReview(saved, "en", "voice").rows.map(row => row.key), ["+:7:5"]);
+  assert.equal(practiceReview(saved, "en", "all", "time").rows[0].key, "+:7:5");
+  assert.equal(practiceReview(saved, "zh").count, 0);
+});
+
+test("recognized wrong numbers count immediately and repeated mistakes count once per question", () => {
+  const store = new PracticeStore();
+  const begin = () => store.begin("default", "+:7:5", {language: "en", pace: "normal"}, 0);
+  const retried = begin();
+  answer(store, retried, {number: 11, correct: false, input: "voice", activeMs: 1500});
+  assert.equal(retried.firstCorrect, false);
+  answer(store, retried, {input: "voice"});
+
+  const repeated = begin();
+  answer(store, repeated, {number: 10, correct: false, input: "voice", activeMs: 1200});
+  repeated.noteVoiceRetry();
+  answer(store, repeated, {number: 10, correct: false, input: "voice", confirmed: true, activeMs: 3400});
+  repeated.hint = "afterWrong";
+  answer(store, repeated, {input: "voice"});
+
+  const fallback = begin();
+  fallback.noteVoiceRetry();
+  fallback.noteVoiceRetry();
+  answer(store, fallback);
+  answer(store, begin(), {input: "voice", activeMs: 2000});
+  answer(store, begin(), {activeMs: 2000});
+
+  const data = store.load("default");
+  const voice = practiceReview(data, "en", "voice");
+  assert.equal(voice.count, 4);
+  assert.equal(voice.firstAnswers, 4);
+  assert.equal(voice.missedFirstAnswers, 2);
+  assert.equal(voice.voiceQuestions, 4);
+  assert.equal(voice.voiceFallbacks, 1);
+  assert.equal(voice.rows[0].missed, 2);
+  assert.equal(voice.rows[0].results, 4);
+  assert.equal(voice.rows[0].helpRate, .25);
+  assert.equal(voice.rows[0].medianMs, 1500);
+  assert.deepEqual(data.recentAttempts.filter(attempt => !attempt.correct).map(({number, confirmed}) => [number, confirmed]),
+    [[11, false], [10, false], [10, true]]);
+  assert.equal(practiceReview(data, "en", "keyboard").count, 1);
+  assert.equal(data.recentQuestions.en.find(record => record.id === fallback.id).responseMs, null);
 });
 
 test("clearing one player bumps revision and rejects stale questions from before the reset", () => {
   const store = new PracticeStore();
-  const stale = store.begin("default", "+:7:5", {pace: "normal"}, 0);
-  answer(store, store.begin("default", "+:7:5", {pace: "normal"}, 0));
-  answer(store, store.begin("other", "+:7:5", {pace: "normal"}, 0));
+  const stale = store.begin("default", "+:7:5", {language: "en", pace: "normal"}, 0);
+  answer(store, store.begin("default", "+:7:5", {language: "en", pace: "normal"}, 0));
+  answer(store, store.begin("other", "+:7:5", {language: "zh", pace: "normal"}, 0));
 
   const cleared = store.clear("default");
   assert.deepEqual(cleared, {previousRevision: 0, revision: 1});
   answer(store, stale);
   assert.deepEqual(store.load("default").recentAttempts, []);
   assert.deepEqual(store.load("default").facts, {});
+  assert.deepEqual(store.load("default").recentQuestions, {en: [], zh: []});
   assert.equal(store.load("other").facts["+:7:5"].firstTryCorrect, 1);
-  answer(store, store.begin("default", "+:7:5", {pace: "normal"}, 0));
+  assert.equal(store.load("other").recentQuestions.zh.length, 1);
+  answer(store, store.begin("default", "+:7:5", {language: "en", pace: "normal"}, 0));
   assert.equal(store.load("default").recentAttempts.length, 1);
 });
 
 test("an older app leaves a future practice record intact", () => {
   const store = new PracticeStore();
-  const future = {version: 2, revision: 1, newData: 123};
+  const future = {version: PRACTICE_VERSION + 1, revision: 1, newData: 123};
   store.setData("default", future);
   answer(store, store.begin("default", "+:7:5", {pace: "normal"}, 0));
   assert.equal(store.clear("default"), null);

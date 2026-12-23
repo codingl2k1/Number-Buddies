@@ -32,6 +32,7 @@ test("same-turn rewards and practice deltas coalesce into one non-blocking PATCH
       basePracticeRevision: 0,
       facts: {"+:2:3": {seen: 1, firstTryCorrect: 1}},
       appendAttempts: [{factKey: "+:2:3", correct: true}],
+      appendQuestions: [{id: "round:1", language: "en", factKey: "+:2:3", at: 1}],
     },
   });
 
@@ -42,6 +43,7 @@ test("same-turn rewards and practice deltas coalesce into one non-blocking PATCH
   assert.equal(requests[0].body.rewards.tracks.zh.stars, 4);
   assert.equal(requests[0].body.practice.facts["+:2:3"].seen, 1);
   assert.equal(requests[0].body.practice.appendAttempts.length, 1);
+  assert.equal(requests[0].body.practice.appendQuestions[0].id, "round:1");
   client.close();
 });
 
@@ -72,6 +74,7 @@ test("single-flight sender serializes writes and merges failed patches under new
       basePracticeRevision: 0,
       facts: {"+:1:1": {seen: 1}},
       appendAttempts: [{factKey: "+:1:1", question: 1}],
+      appendQuestions: [{id: "round:1", language: "en", at: 1}],
     },
   }, {immediate: true});
 
@@ -85,6 +88,7 @@ test("single-flight sender serializes writes and merges failed patches under new
       basePracticeRevision: 0,
       facts: {"+:1:2": {seen: 1}},
       appendAttempts: [{factKey: "+:1:2", question: 2}],
+      appendQuestions: [{id: "round:2", language: "en", at: 2}],
     },
   }, {immediate: true});
 
@@ -93,6 +97,7 @@ test("single-flight sender serializes writes and merges failed patches under new
   assert.equal(sentBodies.length, 2);
   assert.equal(sentBodies[1].rewards.tracks.zh.stars, 6);
   assert.deepEqual(sentBodies[1].practice.appendAttempts.map(item => item.question), [1, 2]);
+  assert.deepEqual(sentBodies[1].practice.appendQuestions.map(item => item.id), ["round:1", "round:2"]);
   assert.ok(sentBodies[1].practice.facts["+:1:1"]);
   assert.ok(sentBodies[1].practice.facts["+:1:2"]);
   assert.ok(states.includes("retrying"));
@@ -122,6 +127,7 @@ test("deferred round updates trigger zero HTTP calls during play and flush in on
         basePracticeRevision: 0,
         facts: {[`+:1:${i}`]: {seen: 1, firstTryCorrect: 1}},
         appendAttempts: [{factKey: `+:1:${i}`, question: i, correct: true}],
+        appendQuestions: [{id: `round:${i}`, language: "en", at: i}],
       },
     }, {defer: true});
   }
@@ -137,6 +143,7 @@ test("deferred round updates trigger zero HTTP calls during play and flush in on
   assert.equal(requests[0].body.rewards.tracks.zh.stars, 6);
   assert.equal(Object.keys(requests[0].body.practice.facts).length, 3);
   assert.deepEqual(requests[0].body.practice.appendAttempts.map(a => a.question), [1, 2, 3]);
+  assert.deepEqual(requests[0].body.practice.appendQuestions.map(q => q.id), ["round:1", "round:2", "round:3"]);
   client.close();
 });
 

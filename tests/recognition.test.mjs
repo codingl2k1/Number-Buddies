@@ -8,6 +8,7 @@ import {
   classifyOverlapResult,
   computeLeadInPadFrames,
   shouldSuppressQuietEmpty,
+  voiceAnswerSubmission,
   voiceThresholds,
 } from "../resources/audio/recognition.js";
 
@@ -171,4 +172,27 @@ test("classifyOverlapResult surfaces loud empty/unrecognized speech while ignori
     }),
     null,
   );
+});
+
+test("a repeated wrong spoken number confirms the original answer", () => {
+  const question = {answer: 12, wrong: 0, pendingVoiceAnswer: null};
+  const firstDecoder = {practiceSample: {activeMs: 1200}};
+  const retryDecoder = {practiceSample: {activeMs: 3400}};
+  assert.equal(voiceAnswerSubmission({question, number: 11, decoder: firstDecoder}), null);
+  question.pendingVoiceAnswer = {number: 11, decoder: firstDecoder};
+  assert.equal(voiceAnswerSubmission({question, number: 10, decoder: retryDecoder}), null);
+  assert.deepEqual(voiceAnswerSubmission({question, number: 11, decoder: retryDecoder}), {
+    confirmed: true, decoder: firstDecoder,
+  });
+  assert.deepEqual(voiceAnswerSubmission({question, number: 12, decoder: retryDecoder}), {
+    confirmed: false, decoder: retryDecoder,
+  });
+  assert.deepEqual(voiceAnswerSubmission({question, number: 10, decoder: retryDecoder, deadline: true}), {
+    confirmed: false, decoder: retryDecoder,
+  });
+  question.wrong = 1;
+  question.pendingVoiceAnswer = null;
+  assert.deepEqual(voiceAnswerSubmission({question, number: 10, decoder: retryDecoder}), {
+    confirmed: false, decoder: retryDecoder,
+  });
 });

@@ -1,6 +1,8 @@
 // Non-blocking server profile API client with state-coalescing dirty-patch queue,
 // single-flight ordering, exponential backoff retry, and keepalive exit flush.
 
+import {mergeRecentQuestions, RECENT_ATTEMPT_LIMIT} from "../practice.js";
+
 const DEFAULT_TIMEOUT_MS = 5000;
 const DEFAULT_ANSWER_COALESCE_MS = 50;
 const DEFAULT_BACKOFF_BASE_MS = 1000;
@@ -18,6 +20,7 @@ function createEmptyPatch() {
     basePracticeRevision: null,
     practiceFacts: new Map(),
     practiceAttempts: [],
+    practiceQuestions: {en: [], zh: []},
     practiceReplace: null,
     extensions: null,
   };
@@ -31,6 +34,7 @@ function isPatchEmpty(patch) {
     patch.practiceReplace === null &&
     patch.practiceFacts.size === 0 &&
     patch.practiceAttempts.length === 0 &&
+    patch.practiceQuestions.en.length === 0 && patch.practiceQuestions.zh.length === 0 &&
     patch.extensions === null
   );
 }
@@ -53,6 +57,7 @@ function applyDeltaToPatch(target, delta) {
       target.practiceReplace = null;
       target.practiceFacts.clear();
       target.practiceAttempts = [];
+      target.practiceQuestions = {en: [], zh: []};
       if (Number.isSafeInteger(p.basePracticeRevision)) {
         target.basePracticeRevision = p.basePracticeRevision;
       }
@@ -60,6 +65,7 @@ function applyDeltaToPatch(target, delta) {
       target.practiceClear = false;
       target.practiceFacts.clear();
       target.practiceAttempts = [];
+      target.practiceQuestions = {en: [], zh: []};
       target.practiceReplace = cloneValue(p.data);
     } else if (p.op === "record") {
       if (target.practiceClear) {
@@ -76,6 +82,10 @@ function applyDeltaToPatch(target, delta) {
       }
       if (Array.isArray(p.appendAttempts) && p.appendAttempts.length) {
         target.practiceAttempts.push(...cloneValue(p.appendAttempts));
+        target.practiceAttempts = target.practiceAttempts.slice(-RECENT_ATTEMPT_LIMIT);
+      }
+      if (Array.isArray(p.appendQuestions) && p.appendQuestions.length) {
+        mergeRecentQuestions(target.practiceQuestions, cloneValue(p.appendQuestions));
       }
     }
   }
@@ -107,7 +117,9 @@ function mergeFailedPatchUnderPending(failed, pending) {
     for (const [key, fact] of pending.practiceFacts.entries()) {
       merged.practiceFacts.set(key, fact);
     }
-    merged.practiceAttempts = [...failed.practiceAttempts, ...pending.practiceAttempts];
+    merged.practiceAttempts = [...failed.practiceAttempts, ...pending.practiceAttempts].slice(-RECENT_ATTEMPT_LIMIT);
+    mergeRecentQuestions(merged.practiceQuestions, [...failed.practiceQuestions.en, ...failed.practiceQuestions.zh,
+      ...pending.practiceQuestions.en, ...pending.practiceQuestions.zh]);
   }
   return merged;
 }
@@ -124,12 +136,14 @@ function serializePatchPayload(patch) {
     };
   } else if (patch.practiceReplace) {
     body.practice = {op: "replace", data: patch.practiceReplace};
-  } else if (patch.practiceFacts.size > 0 || patch.practiceAttempts.length > 0) {
+  } else if (patch.practiceFacts.size > 0 || patch.practiceAttempts.length > 0 ||
+      patch.practiceQuestions.en.length > 0 || patch.practiceQuestions.zh.length > 0) {
     body.practice = {
       op: "record",
       ...(patch.basePracticeRevision !== null ? {basePracticeRevision: patch.basePracticeRevision} : {}),
       facts: Object.fromEntries(patch.practiceFacts.entries()),
       appendAttempts: patch.practiceAttempts,
+      appendQuestions: [...patch.practiceQuestions.en, ...patch.practiceQuestions.zh],
     };
   }
   return body;

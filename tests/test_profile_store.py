@@ -21,8 +21,10 @@ from profile_store import (  # noqa: E402
     ConflictError,
     DEFAULT_PLAYER,
     PLAYER_LIMIT,
+    PRACTICE_VERSION,
     ProfileStore,
     RECENT_ATTEMPT_LIMIT,
+    RECENT_QUESTION_LIMIT,
     ValidationError,
     default_profile_doc,
     format_profile_json,
@@ -152,32 +154,156 @@ class ProfileStoreTests(unittest.TestCase):
 
     def test_practice_attempt_cap_clear_and_future_version_protection(self):
         attempts = [{"factKey": "+:1:1", "question": i} for i in range(RECENT_ATTEMPT_LIMIT + 15)]
+        questions = [
+            {"id": f"en:{i}", "language": "en", "factKey": "+:1:1", "at": i,
+             "input": "keyboard", "firstCorrect": True, "helped": False, "responseMs": 4000,
+             "voiceFallback": None, "outcome": "answered"}
+            for i in range(RECENT_QUESTION_LIMIT + 15)
+        ]
+        questions.append({**questions[0], "id": "zh:1", "language": "zh"})
         self.store.patch_profile(
             DEFAULT_PLAYER,
-            {"practice": {"op": "record", "basePracticeRevision": 0, "facts": {}, "appendAttempts": attempts}},
+            {"practice": {"op": "record", "basePracticeRevision": 0, "facts": {}, "appendAttempts": attempts,
+                          "appendQuestions": questions}},
         )
+        # A retry and out-of-order arrival cannot duplicate questions or evict the other language.
+        self.store.patch_profile(DEFAULT_PLAYER, {"practice": {"op": "record", "basePracticeRevision": 0,
+                                                               "appendQuestions": list(reversed(questions))}})
         doc, _, _ = self.store.get_profile(DEFAULT_PLAYER)
         self.assertEqual(len(doc["practice"]["recentAttempts"]), RECENT_ATTEMPT_LIMIT)
         self.assertEqual(doc["practice"]["recentAttempts"][0]["question"], 15)
+        history = doc["practice"]["recentQuestions"]
+        self.assertEqual(len(history["en"]), RECENT_QUESTION_LIMIT)
+        self.assertEqual(history["en"][0]["id"], "en:15")
+        self.assertEqual(history["zh"], [questions[-1]])
 
         # Clear bumps practice revision; stale revision is rejected with 409.
         cleared = self.store.patch_profile(DEFAULT_PLAYER, {"practice": {"op": "clear", "basePracticeRevision": 0}})
         self.assertEqual(cleared["practiceRevision"], 1)
+        doc, _, _ = self.store.get_profile(DEFAULT_PLAYER)
+        self.assertEqual(doc["practice"]["recentQuestions"], {"en": [], "zh": []})
         with self.assertRaises(ConflictError):
             self.store.patch_profile(
                 DEFAULT_PLAYER,
                 {"practice": {"op": "record", "basePracticeRevision": 0, "facts": {}, "appendAttempts": []}},
             )
 
-        # Future practice version stays intact and rejects v1 mutations.
+        # Future practice version stays intact and rejects current-version mutations.
         future_id = "e" * 32
         future_doc = default_profile_doc(future_id, name="Future", avatar="panda")
-        future_doc["practice"] = {"version": 2, "revision": 1, "futureField": 999}
+        future_practice = {"version": PRACTICE_VERSION + 1, "revision": 1, "futureField": 999}
+        future_doc["practice"] = future_practice
         self.store.upsert_profile(future_id, future_doc)
         with self.assertRaises(ConflictError):
             self.store.patch_profile(future_id, {"practice": {"op": "clear", "basePracticeRevision": 1}})
         reloaded, _, _ = self.store.get_profile(future_id)
-        self.assertEqual(reloaded["practice"], {"version": 2, "revision": 1, "futureField": 999})
+        self.assertEqual(reloaded["practice"], future_practice)
+
+    def test_migrate_language_tagged_attempts_and_preserve_legacy_practice(self):
+        doc = default_profile_doc(DEFAULT_PLAYER, name="Alex", avatar="fox")
+        doc["meta"]["revision"] = 12
+        doc["rewards"]["tracks"]["en"]["stars"] = 42
+        base = {"roundId": "round", "question": 1, "language": "en", "factKey": "+:7:5", "pace": "normal",
+                "at": 1000, "try": 1, "input": "voice", "correct": False, "hint": None, "activeMs": 1200}
+        legacy = {
+            "version": 1,
+            "revision": 4,
+            "facts": {"+:7:5": {"seen": 15, "missed": 3, "revealed": 2}},
+            "recentAttempts": [
+                base,
+                {**base, "try": 2, "at": 1100, "correct": True, "hint": "afterWrong"},
+                {**base, "question": 2, "at": 1200, "language": "zh", "input": "keyboard", "correct": True},
+                {**base, "question": 3, "at": 1300, "language": "en", "input": "keyboard"},
+            ],
+        }
+        doc["practice"] = legacy
+        file_path = self.profiles_dir / "default.json"
+        file_path.write_text(format_profile_json(doc), encoding="utf-8")
+
+        migrated, _, _ = self.store.get_profile(DEFAULT_PLAYER)
+        practice = migrated["practice"]
+        self.assertEqual(practice["version"], PRACTICE_VERSION)
+        self.assertEqual(practice["revision"], 5)
+        self.assertEqual(migrated["meta"]["revision"], 13)
+        self.assertEqual(practice["facts"], legacy["facts"])
+        self.assertEqual(practice["recentAttempts"], legacy["recentAttempts"])
+        self.assertEqual(migrated["profile"], doc["profile"])
+        self.assertEqual(migrated["rewards"], doc["rewards"])
+        english = practice["recentQuestions"]["en"]
+        chinese = practice["recentQuestions"]["zh"]
+        self.assertEqual(len(english), 2)
+        self.assertFalse(english[0]["firstCorrect"])
+        self.assertEqual(english[0]["responseMs"], 1200)
+        self.assertTrue(english[0]["helped"])
+        self.assertIsNone(english[0]["voiceFallback"])
+        self.assertFalse(english[1]["firstCorrect"])
+        self.assertIsNone(english[1]["helped"])
+        self.assertEqual(len(chinese), 1)
+        self.assertTrue(chinese[0]["firstCorrect"])
+        self.assertFalse(chinese[0]["helped"])
+        self.assertEqual(chinese[0]["responseMs"], 1200)
+        self.store.flush_all()
+        self.assertEqual(json.loads(file_path.read_text(encoding="utf-8")), migrated)
+        with self.assertRaises(ConflictError):
+            self.store.patch_profile(DEFAULT_PLAYER, {"practice": {"op": "record", "basePracticeRevision": 4}})
+        reopened = ProfileStore(self.profiles_dir)
+        try:
+            self.assertEqual(reopened.get_profile(DEFAULT_PLAYER)[0], migrated)
+        finally:
+            reopened.close()
+
+    def test_restore_recorded_voice_misses_in_existing_question_history(self):
+        doc = default_profile_doc(DEFAULT_PLAYER)
+        practice = doc["practice"]
+        doc["meta"]["revision"] = 12
+        practice["revision"] = 4
+        base = {"id": "round:1", "roundId": "round", "question": 1, "language": "en", "factKey": "+:7:5",
+                "pace": "normal", "at": 1200, "input": "voice", "firstCorrect": None, "helped": True,
+                "responseMs": None, "voiceFallback": False, "outcome": "answered"}
+        english = [base, {**base, "id": "round:2", "question": 2, "at": 1400},
+                   {**base, "id": "round:3", "question": 3, "at": 1500, "outcome": "timedOut"}]
+        chinese = {**base, "language": "zh"}
+        practice["recentQuestions"] = {"en": english, "zh": [chinese]}
+        attempt = {"roundId": "round", "question": 1, "language": "en", "factKey": "+:7:5", "at": 1000,
+                   "try": 1, "input": "voice", "number": 11, "correct": False, "confirmed": False}
+        practice["recentAttempts"] = [
+            attempt,
+            {**attempt, "at": 1200, "try": 2, "number": 12, "correct": True},
+            {**attempt, "question": 2, "at": 1400, "try": 2},
+            {**attempt, "language": "zh", "number": 12, "correct": True},
+        ]
+        path = self.profiles_dir / "default.json"
+        path.write_text(format_profile_json(doc), encoding="utf-8")
+
+        recovered, _, _ = self.store.get_profile(DEFAULT_PLAYER)
+        self.assertEqual(recovered["meta"]["revision"], 13)
+        self.assertEqual(recovered["practice"]["revision"], 4)
+        self.assertEqual(recovered["practice"]["recentAttempts"], practice["recentAttempts"])
+        self.assertEqual(recovered["practice"]["recentQuestions"], {
+            "en": [{**base, "firstCorrect": False}, *english[1:]],
+            "zh": [{**chinese, "firstCorrect": True}],
+        })
+        self.store.flush_all()
+        self.assertEqual(json.loads(path.read_text(encoding="utf-8")), recovered)
+
+        # A still-open older client may append a numeric miss with an unknown first result.
+        later = {**base, "id": "round:4", "question": 4, "at": 1600}
+        self.store.patch_profile(DEFAULT_PLAYER, {"practice": {"op": "record", "basePracticeRevision": 4,
+            "appendAttempts": [{**attempt, "question": 4, "at": 1600}], "appendQuestions": [later]}})
+        saved, _, _ = self.store.get_profile(DEFAULT_PLAYER)
+        self.assertFalse(saved["practice"]["recentQuestions"]["en"][-1]["firstCorrect"])
+
+        # The recovered result survives later rotation of the attempt buffer.
+        self.store.patch_profile(DEFAULT_PLAYER, {"practice": {"op": "record", "basePracticeRevision": 4,
+            "appendAttempts": [{"factKey": "+:1:1", "question": i} for i in range(RECENT_ATTEMPT_LIMIT)]}})
+        self.store.flush_all()
+        reopened = ProfileStore(self.profiles_dir)
+        try:
+            saved = reopened.get_profile(DEFAULT_PLAYER)[0]["practice"]
+            self.assertFalse(saved["recentQuestions"]["en"][0]["firstCorrect"])
+            self.assertIsNone(saved["recentQuestions"]["en"][1]["firstCorrect"])
+        finally:
+            reopened.close()
 
     def test_profile_edit_flushes_synchronously_and_renames_named_profile_file(self):
         # Default profile edit persists immediately without waiting for background flush.

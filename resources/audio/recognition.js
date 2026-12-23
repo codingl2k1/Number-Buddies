@@ -82,6 +82,14 @@ export function classifyOverlapResult({
   return null;
 }
 
+export function voiceAnswerSubmission({question, number, decoder, deadline = false}) {
+  const pending = question.pendingVoiceAnswer;
+  const confirmed = pending?.number === number;
+  if (number !== question.answer && !question.wrong && !confirmed && !deadline) return null;
+  // A repeated number confirms the original utterance and its timing sample.
+  return {confirmed, decoder: confirmed ? pending.decoder : decoder};
+}
+
 function gcd(a, b) {
   while (b) [a, b] = [b, a % b];
   return a;
