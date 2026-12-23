@@ -1178,7 +1178,7 @@
       <thead>
         <tr>
           <th scope="col" data-en="Question" data-zh="题目"></th>
-          <th scope="col" aria-sort="descending"><button class="review-sort" type="button" data-review-sort="missed" data-en="Math misses" data-zh="答错率"></button></th>
+          <th scope="col" aria-sort="descending"><button class="review-sort" type="button" data-review-sort="missed" data-en="Missed questions" data-zh="答错率"></button></th>
           <th scope="col"><button class="review-sort" type="button" data-review-sort="helped" data-en="Hints / Reveals" data-zh="提示／看答案"></button></th>
           <th scope="col"><button class="review-sort" type="button" data-review-sort="time" data-en="Response time" data-zh="作答用时"></button></th>
         </tr>
@@ -3213,25 +3213,25 @@ function renderPracticeReview() {
     else button.parentElement.removeAttribute("aria-sort");
     button.title = {
       missed: localText(
-        "Percentage of questions with an incorrect first numeric answer. Counts both typed numbers and recognized spoken numbers as soon as they are received.",
-        "首次给出数字答案的题目中答错的比例。键盘输入和语音识别出的错误数字都会立即计入。",
+        "Percentage of questions answered incorrectly on the first try. If the game hears 4 or you type 4 for 2 + 3, that counts as one missed question, even if you answer 5 later.",
+        "第一次作答出错的题目比例。例如 2 + 3，游戏听到 4 或你输入 4，即使后来答对 5，这道题也算答错一次。",
       ),
       helped: localText(
         "Percentage of questions with a counting hint or revealed answer, including timeout reveals. Calculated from questions where it is known whether help was shown.",
         "根据已知是否显示过提示或答案的题目，计算出现计数提示或显示答案的比例（包括超时后显示答案）。",
       ),
-      time: localText("Median time to the first numeric answer with a timing sample", "有计时记录的首次数字作答用时中位数"),
+      time: localText("Median time to give the first answer, using recorded response times", "有用时记录的题目中，首次作答用时的中位数"),
     }[button.dataset.reviewSort];
   }
   const describeMisses = (missed, results, appearances) => {
     const known = results ? localText(
-      `${formatNumber(missed)} wrong out of ${formatNumber(results)} first numeric ${results === 1 ? "answer" : "answers"}.`,
-      `首次有数字作答的 ${formatNumber(results)} 题中答错 ${formatNumber(missed)} 题。`,
-    ) : localText("No recorded first numeric answers.", "暂无首次数字作答记录。");
+      `${formatNumber(missed)} missed out of ${formatNumber(results)} answered ${results === 1 ? "question" : "questions"}.`,
+      `已作答的 ${formatNumber(results)} 题中答错 ${formatNumber(missed)} 题。`,
+    ) : localText("No first answers recorded.", "暂无首次作答记录。");
     const unknown = appearances - results;
     return unknown ? `${known} ${localText(
-      `${formatNumber(unknown)} ${unknown === 1 ? "question" : "questions"} excluded because the first numeric answer is missing from the record.`,
-      `另有 ${formatNumber(unknown)} 题缺少首次数字作答记录，未计入。`,
+      `Excluded ${formatNumber(unknown)} ${unknown === 1 ? "question" : "questions"} with no recorded first answer.`,
+      `另有 ${formatNumber(unknown)} 题没有首次作答记录，未计入。`,
     )}` : known;
   };
   const describeHelp = (helped, results, appearances) => {
@@ -3286,9 +3286,9 @@ function renderPracticeReview() {
   if (!data) message = localText("This practice history was saved by a different version.", "这份练习记录由其他版本保存。");
   else {
     const summary = firstAnswers ? localText(
-      `${formatNumber(missedFirstAnswers)} wrong first ${missedFirstAnswers === 1 ? "answer" : "answers"} (${formatPercent(missedFirstAnswers / firstAnswers)}).`,
-      `首次作答答错 ${formatNumber(missedFirstAnswers)} 题（${formatPercent(missedFirstAnswers / firstAnswers)}）。`,
-    ) : count ? localText("No recorded first numeric answers.", "暂无首次数字作答记录。") : "";
+      `${formatNumber(missedFirstAnswers)} missed ${missedFirstAnswers === 1 ? "question" : "questions"} (${formatPercent(missedFirstAnswers / firstAnswers)}).`,
+      `答错 ${formatNumber(missedFirstAnswers)} 题（${formatPercent(missedFirstAnswers / firstAnswers)}）。`,
+    ) : count ? localText("No first answers recorded.", "暂无首次作答记录。") : "";
     const empty = rows.length ? "" : localText("No questions to review here yet.", "这里还没有需要复习的题目。");
     message = [summary, empty].filter(Boolean).join(" ");
   }
