@@ -68,6 +68,7 @@ class PracticeQuestion {
       : crypto.getRandomValues(new Uint32Array(4)).join("-");
     this.clocks = {keyboard: new AnswerClock(now), voice: new AnswerClock(now)};
     this.attempts = 0;
+    this.wrongAttempts = 0;
     this.closed = false;
     this.hint = null;
     this.replays = 0;
@@ -156,6 +157,8 @@ export class PracticeStore {
       at,
       input: question.input,
       firstCorrect: question.firstCorrect,
+      answerCount: question.attempts,
+      wrongAnswerCount: question.wrongAttempts,
       helped: Boolean(question.hint) || outcome === "revealed" || outcome === "timedOut",
       responseMs: question.responseMs,
       voiceFallback: question.input === "voice" ? question.voiceFallback : null,
@@ -186,6 +189,7 @@ export class PracticeStore {
     question.hint ??= hint;
     if (firstTry) fact.results++;
     if (!correct) {
+      question.wrongAttempts++;
       fact.wrongAttempts++;
       if (firstTry) {
         fact.missed++;
@@ -273,29 +277,67 @@ export class PracticeStore {
   }
 }
 
-export function practiceReview(data, language, input = "all", sort = "missed") {
+function latestRecordedAnswers(attempts, language) {
+  const latest = new Map();
+  for (const attempt of attempts) {
+    if (attempt?.language !== language || typeof attempt.roundId !== "string" || !attempt.roundId ||
+        !Number.isSafeInteger(attempt.question) || !Number.isSafeInteger(attempt.try) || attempt.try < 1 ||
+        typeof attempt.correct !== "boolean" || !["voice", "keyboard"].includes(attempt.input)) continue;
+    const id = `${attempt.roundId}:${attempt.question}`;
+    const previous = latest.get(id);
+    if (!previous || attempt.try >= previous.try) latest.set(id, attempt);
+  }
+  return latest;
+}
+
+function recordedAnswerCounts(question, latest) {
+  if (Number.isSafeInteger(question.answerCount) && Number.isSafeInteger(question.wrongAnswerCount) &&
+      question.wrongAnswerCount >= 0 && question.answerCount >= question.wrongAnswerCount) {
+    return {answerCount: question.answerCount, wrongAnswerCount: question.wrongAnswerCount,
+      incomplete: question.answerCountsIncomplete === true};
+  }
+
+  // Older question summaries stored only the first result. A recorded attempt's
+  // index also tells us how many answers preceded it, since a correct answer ends the question.
+  const last = latest.get(question.id);
+  const attempt = last?.factKey === question.factKey ? last : null;
+  const wrongAnswerCount = Math.max(Number(question.firstCorrect === false),
+    attempt ? attempt.try - Number(attempt.correct) : 0);
+  const correctAnswers = Math.max(Number(question.firstCorrect === true || question.outcome === "answered"),
+    Number(attempt?.correct === true));
+  const answerCount = wrongAnswerCount + correctAnswers;
+  const incomplete = attempt ? answerCount !== attempt.try :
+    question.firstCorrect !== true && (question.input != null || answerCount > 0);
+  return {answerCount, wrongAnswerCount, incomplete};
+}
+
+export function practiceReview(data, language, input = "all", sort = "wrong") {
   const history = data?.recentQuestions?.[language] ?? [];
   const questions = input === "all" ? history : history.filter(question => question.input === input);
+  const latest = latestRecordedAnswers(data?.recentAttempts ?? [], language);
   const facts = new Map();
-  let firstAnswers = 0;
-  let missedFirstAnswers = 0;
+  let answerCount = 0;
+  let wrongAnswerCount = 0;
+  let incompleteQuestions = 0;
   let voiceQuestions = 0;
   let voiceFallbacks = 0;
   for (const question of questions) {
     let fact = facts.get(question.factKey);
     if (!fact) {
-      fact = {key: question.factKey, appearances: 0, missed: 0, results: 0, helped: 0, helpResults: 0,
+      fact = {key: question.factKey, appearances: 0, answerCount: 0, wrongAnswerCount: 0,
+        incompleteQuestions: 0, helped: 0, helpResults: 0,
         times: [], slow: 0, lastActivityAt: 0};
       facts.set(question.factKey, fact);
     }
     fact.appearances++;
-    if (typeof question.firstCorrect === "boolean") {
-      fact.results++;
-      firstAnswers++;
-      if (!question.firstCorrect) {
-        fact.missed++;
-        missedFirstAnswers++;
-      }
+    const answers = recordedAnswerCounts(question, latest);
+    fact.answerCount += answers.answerCount;
+    fact.wrongAnswerCount += answers.wrongAnswerCount;
+    answerCount += answers.answerCount;
+    wrongAnswerCount += answers.wrongAnswerCount;
+    if (answers.incomplete) {
+      fact.incompleteQuestions++;
+      incompleteQuestions++;
     }
     if (typeof question.helped === "boolean") {
       fact.helpResults++;
@@ -312,25 +354,26 @@ export function practiceReview(data, language, input = "all", sort = "missed") {
     }
   }
   const rows = [...facts.values()].flatMap(({times, ...fact}) => {
-    if (!fact.missed && !fact.helped && !fact.slow) return [];
+    if (!fact.wrongAnswerCount && !fact.helped && !fact.slow) return [];
     times.sort((a, b) => a - b);
     const middle = Math.floor(times.length / 2);
     const medianMs = times.length === 0 ? null : (times[middle] + times[Math.floor((times.length - 1) / 2)]) / 2;
     return [{
       ...fact,
-      missRate: fact.results ? fact.missed / fact.results : null,
+      wrongRate: fact.answerCount ? fact.wrongAnswerCount / fact.answerCount : null,
       helpRate: fact.helpResults ? fact.helped / fact.helpResults : null,
       timed: times.length,
       medianMs,
     }];
   });
-  const [metric, samples] = {missed: ["missRate", "results"], helped: ["helpRate", "helpResults"],
-    time: ["medianMs", "timed"]}[sort] ?? ["missRate", "results"];
+  const [metric, samples] = {wrong: ["wrongRate", "answerCount"], helped: ["helpRate", "helpResults"],
+    time: ["medianMs", "timed"]}[sort] ?? ["wrongRate", "answerCount"];
   const reliable = row => row[samples] >= 5 && row[metric] > 0;
   rows.sort((a, b) => Number(reliable(b)) - Number(reliable(a)) || (b[metric] ?? -1) - (a[metric] ?? -1) ||
-    (b.missRate ?? -1) - (a.missRate ?? -1) || (b.helpRate ?? -1) - (a.helpRate ?? -1) ||
-    b.helped - a.helped || b.missed - a.missed || (b.medianMs ?? -1) - (a.medianMs ?? -1) || b.results - a.results ||
+    (b.wrongRate ?? -1) - (a.wrongRate ?? -1) || (b.helpRate ?? -1) - (a.helpRate ?? -1) ||
+    b.helped - a.helped || b.wrongAnswerCount - a.wrongAnswerCount || (b.medianMs ?? -1) - (a.medianMs ?? -1) ||
+    b.answerCount - a.answerCount ||
     b.lastActivityAt - a.lastActivityAt);
-  return {rows, count: questions.length, historyCount: history.length, firstAnswers, missedFirstAnswers,
-    voiceQuestions, voiceFallbacks};
+  return {rows, count: questions.length, historyCount: history.length, answerCount, wrongAnswerCount,
+    incompleteQuestions, voiceQuestions, voiceFallbacks};
 }

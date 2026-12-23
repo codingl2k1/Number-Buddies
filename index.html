@@ -1178,7 +1178,7 @@
       <thead>
         <tr>
           <th scope="col" data-en="Question" data-zh="题目"></th>
-          <th scope="col" aria-sort="descending"><button class="review-sort" type="button" data-review-sort="missed" data-en="Missed questions" data-zh="答错率"></button></th>
+          <th scope="col" aria-sort="descending"><button class="review-sort" type="button" data-review-sort="wrong" data-en="Wrong answers" data-zh="答错率"></button></th>
           <th scope="col"><button class="review-sort" type="button" data-review-sort="helped" data-en="Hints / Reveals" data-zh="提示／看答案"></button></th>
           <th scope="col"><button class="review-sort" type="button" data-review-sort="time" data-en="Response time" data-zh="作答用时"></button></th>
         </tr>
@@ -3129,7 +3129,7 @@ function openDialog(kind, {listenForCommands = false, trigger = document.activeE
   }
   if (kind === "review") {
     $("review-input").value = "all";
-    reviewSort = "missed";
+    reviewSort = "wrong";
     $("review-confirm").hidden = true;
     setText("review-error", "");
     renderPracticeReview();
@@ -3189,12 +3189,12 @@ function closeDialog(resume = true) {
   if (resume) playUiTap();
 }
 
-let reviewSort = "missed";
+let reviewSort = "wrong";
 
 function renderPracticeReview() {
   const data = practice.load(activePlayerId);
   const input = $("review-input").value;
-  const {rows, count, historyCount, firstAnswers, missedFirstAnswers, voiceQuestions, voiceFallbacks} =
+  const {rows, count, historyCount, answerCount, wrongAnswerCount, incompleteQuestions, voiceQuestions, voiceFallbacks} =
     practiceReview(data, settings.language, input, reviewSort);
   renderPlayerBadge("review-player");
   $("review-filter").hidden = !historyCount;
@@ -3212,26 +3212,25 @@ function renderPracticeReview() {
     if (button.dataset.reviewSort === reviewSort) button.parentElement.setAttribute("aria-sort", "descending");
     else button.parentElement.removeAttribute("aria-sort");
     button.title = {
-      missed: localText(
-        "Percentage of questions answered incorrectly on the first try. If the game hears 4 or you type 4 for 2 + 3, that counts as one missed question, even if you answer 5 later.",
-        "第一次作答出错的题目比例。例如 2 + 3，游戏听到 4 或你输入 4，即使后来答对 5，这道题也算答错一次。",
+      wrong: localText(
+        "Wrong answers divided by all recorded answers. Every wrong number heard or typed counts. For 2 + 3, answering 4, 6, then 5 gives 2 wrong answers (67%).",
+        "答错次数占全部作答次数的比例。每次语音识别或键盘输入的错误答案都计入。例如 2 + 3，依次答 4、6、5，答错 2 次（67%）。",
       ),
       helped: localText(
         "Percentage of questions with a counting hint or revealed answer, including timeout reveals. Calculated from questions where it is known whether help was shown.",
         "根据已知是否显示过提示或答案的题目，计算出现计数提示或显示答案的比例（包括超时后显示答案）。",
       ),
-      time: localText("Median time to give the first answer, using recorded response times", "有用时记录的题目中，首次作答用时的中位数"),
+      time: localText("Median time to answer a question", "每题作答用时的中位数"),
     }[button.dataset.reviewSort];
   }
-  const describeMisses = (missed, results, appearances) => {
-    const known = results ? localText(
-      `${formatNumber(missed)} missed out of ${formatNumber(results)} answered ${results === 1 ? "question" : "questions"}.`,
-      `已作答的 ${formatNumber(results)} 题中答错 ${formatNumber(missed)} 题。`,
-    ) : localText("No first answers recorded.", "暂无首次作答记录。");
-    const unknown = appearances - results;
-    return unknown ? `${known} ${localText(
-      `Excluded ${formatNumber(unknown)} ${unknown === 1 ? "question" : "questions"} with no recorded first answer.`,
-      `另有 ${formatNumber(unknown)} 题没有首次作答记录，未计入。`,
+  const describeWrongAnswers = (wrong, answers, incomplete) => {
+    const known = answers ? localText(
+      `${formatNumber(wrong)} wrong out of ${formatNumber(answers)} recorded ${answers === 1 ? "answer" : "answers"}.`,
+      `已记录 ${formatNumber(answers)} 次作答，答错 ${formatNumber(wrong)} 次。`,
+    ) : localText("No answers recorded.", "暂无作答记录。");
+    return incomplete ? `${known} ${localText(
+      `Older answer records are incomplete for ${formatNumber(incomplete)} ${incomplete === 1 ? "question" : "questions"}.`,
+      `另有 ${formatNumber(incomplete)} 题的旧作答记录不完整。`,
     )}` : known;
   };
   const describeHelp = (helped, results, appearances) => {
@@ -3255,8 +3254,8 @@ function renderPracticeReview() {
     equation.textContent = `${a} ${operatorSymbol(op)} ${b} = ${result}`;
     item.append(equation);
     const metrics = [
-      [formatRate(row.missRate), row.results ? localText(`${formatNumber(row.missed)} wrong`, `答错 ${formatNumber(row.missed)} 题`) : "", row.results,
-        describeMisses(row.missed, row.results, row.appearances)],
+      [formatRate(row.wrongRate), row.answerCount ? localText(`${formatNumber(row.wrongAnswerCount)} wrong`, `答错 ${formatNumber(row.wrongAnswerCount)} 次`) : "", row.answerCount,
+        describeWrongAnswers(row.wrongAnswerCount, row.answerCount, row.incompleteQuestions)],
       [formatRate(row.helpRate), row.helpResults ? localText(`${formatNumber(row.helped)} with help`, `提示或看答案 ${formatNumber(row.helped)} 题`) : "", row.helpResults,
         describeHelp(row.helped, row.helpResults, row.appearances)],
       [row.medianMs === null ? "—" : localText(`${formatSeconds(row.medianMs / 1000)} s`, `${formatSeconds(row.medianMs / 1000)} 秒`), "", row.timed, ""],
@@ -3281,14 +3280,14 @@ function renderPracticeReview() {
     `${formatNumber(voiceFallbacks)} of ${formatNumber(voiceQuestions)} voice ${voiceQuestions === 1 ? "question" : "questions"} switched to typing.`,
     `${formatNumber(voiceQuestions)} 道语音题中有 ${formatNumber(voiceFallbacks)} 道改用键盘作答。`,
   ));
-  $("review-status").title = count ? describeMisses(missedFirstAnswers, firstAnswers, count) : "";
+  $("review-status").title = count ? describeWrongAnswers(wrongAnswerCount, answerCount, incompleteQuestions) : "";
   let message = "";
   if (!data) message = localText("This practice history was saved by a different version.", "这份练习记录由其他版本保存。");
   else {
-    const summary = firstAnswers ? localText(
-      `${formatNumber(missedFirstAnswers)} missed ${missedFirstAnswers === 1 ? "question" : "questions"} (${formatPercent(missedFirstAnswers / firstAnswers)}).`,
-      `答错 ${formatNumber(missedFirstAnswers)} 题（${formatPercent(missedFirstAnswers / firstAnswers)}）。`,
-    ) : count ? localText("No first answers recorded.", "暂无首次作答记录。") : "";
+    const summary = answerCount ? localText(
+      `${formatNumber(wrongAnswerCount)} wrong ${wrongAnswerCount === 1 ? "answer" : "answers"} (${formatPercent(wrongAnswerCount / answerCount)}).`,
+      `答错 ${formatNumber(wrongAnswerCount)} 次（${formatPercent(wrongAnswerCount / answerCount)}）。`,
+    ) : count ? localText("No answers recorded.", "暂无作答记录。") : "";
     const empty = rows.length ? "" : localText("No questions to review here yet.", "这里还没有需要复习的题目。");
     message = [summary, empty].filter(Boolean).join(" ");
   }

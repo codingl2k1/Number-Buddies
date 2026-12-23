@@ -9,7 +9,10 @@ function answer(store, question, {number = 12, correct = true, activeMs = 6500, 
 test("recent questions rotate independently per language while lifetime counts stay accurate", () => {
   const deltas = [];
   const store = new PracticeStore({onChange: (playerId, delta) => deltas.push({playerId, delta})});
-  answer(store, store.begin("default", "+:6:6", {language: "zh", pace: "normal", roundId: "zh", question: 1}, 0), {at: 0});
+  const chineseQuestion = store.begin("default", "+:6:6", {language: "zh", pace: "normal", roundId: "zh", question: 1}, 0);
+  answer(store, chineseQuestion, {number: 10, correct: false, at: 0});
+  answer(store, chineseQuestion, {number: 11, correct: false, at: 0});
+  answer(store, chineseQuestion, {at: 0});
   const total = RECENT_QUESTION_LIMIT + 7;
   for (let index = 0; index < total; index++) {
     const question = store.begin("default", "+:7:5", {language: "en", pace: "normal", roundId: "en", question: index + 1}, 0);
@@ -28,16 +31,22 @@ test("recent questions rotate independently per language while lifetime counts s
   assert.equal(data.recentQuestions.en[0].question, 8);
   assert.equal(data.recentQuestions.zh.length, 1);
   const english = practiceReview(data, "en");
+  assert.equal(english.answerCount, RECENT_QUESTION_LIMIT);
+  assert.equal(english.wrongAnswerCount, 0);
   assert.equal(english.rows[0].timed, RECENT_QUESTION_LIMIT);
   assert.equal(english.rows[0].medianMs, 6500);
-  assert.equal(practiceReview(data, "zh").rows[0].key, "+:6:6");
-  assert.equal(deltas.length, total + 1);
+  const chinese = practiceReview(data, "zh");
+  assert.equal(chinese.rows[0].key, "+:6:6");
+  assert.equal(chinese.answerCount, 3);
+  assert.equal(chinese.wrongAnswerCount, 2);
+  assert.equal(chinese.rows[0].wrongRate, 2 / 3);
+  assert.equal(deltas.length, total + 3);
   assert.equal(deltas.at(-1).delta.op, "record");
   assert.equal(deltas.at(-1).delta.appendAttempts.length, 1);
   assert.equal(deltas.at(-1).delta.appendQuestions.length, 1);
 });
 
-test("misses count once per appearance and timeout and exit have their own outcomes", () => {
+test("wrong answers count every attempt and unanswered reveals and timeouts have their own outcomes", () => {
   const store = new PracticeStore();
   const begin = () => store.begin("default", "+:7:5", {language: "en", pace: "normal"}, 0);
   const corrected = begin();
@@ -69,10 +78,11 @@ test("misses count once per appearance and timeout and exit have their own outco
   assert.deepEqual(state.recentAttempts.map(attempt => attempt.try), [1, 2, 3, 1]);
   const review = practiceReview(state, "en");
   assert.equal(review.count, 4);
-  assert.equal(review.firstAnswers, 2);
-  assert.equal(review.missedFirstAnswers, 2);
-  assert.equal(review.rows[0].missed, 2);
-  assert.equal(review.rows[0].results, 2);
+  assert.equal(review.answerCount, 4);
+  assert.equal(review.wrongAnswerCount, 3);
+  assert.equal(review.rows[0].wrongAnswerCount, 3);
+  assert.equal(review.rows[0].answerCount, 4);
+  assert.equal(review.rows[0].wrongRate, .75);
   assert.equal(review.rows[0].helped, 4);
   assert.equal(review.rows[0].helpResults, 4);
 });
@@ -125,23 +135,23 @@ test("practice review groups recent rates by equation and filters every metric b
   const saved = store.load("default");
   const review = practiceReview(saved, "en");
   const {rows} = review;
-  assert.equal(review.firstAnswers, 6);
-  assert.equal(review.missedFirstAnswers, 3);
-  assert.deepEqual(rows.map(({key, missed, missRate}) => [key, missed, missRate]), [
+  assert.equal(review.answerCount, 6);
+  assert.equal(review.wrongAnswerCount, 3);
+  assert.deepEqual(rows.map(({key, wrongAnswerCount, wrongRate}) => [key, wrongAnswerCount, wrongRate]), [
     ["+:6:6", 2, 1], ["+:7:5", 1, .5], ["+:5:7", 0, 0],
   ]);
-  assert.equal(rows[1].results, 2);
+  assert.equal(rows[1].answerCount, 2);
   assert.equal(rows[1].medianMs, 6750);
   const keyboard = practiceReview(saved, "en", "keyboard").rows;
-  assert.equal(keyboard[1].missed, 1);
-  assert.equal(keyboard[1].results, 1);
+  assert.equal(keyboard[1].wrongAnswerCount, 1);
+  assert.equal(keyboard[1].answerCount, 1);
   assert.equal(keyboard[1].medianMs, 6500);
   assert.deepEqual(practiceReview(saved, "en", "voice").rows.map(row => row.key), ["+:7:5"]);
   assert.equal(practiceReview(saved, "en", "all", "time").rows[0].key, "+:7:5");
   assert.equal(practiceReview(saved, "zh").count, 0);
 });
 
-test("recognized wrong numbers count immediately and repeated mistakes count once per question", () => {
+test("recognized wrong numbers and repeated mistakes each count as a wrong answer", () => {
   const store = new PracticeStore();
   const begin = () => store.begin("default", "+:7:5", {language: "en", pace: "normal"}, 0);
   const retried = begin();
@@ -166,18 +176,40 @@ test("recognized wrong numbers count immediately and repeated mistakes count onc
   const data = store.load("default");
   const voice = practiceReview(data, "en", "voice");
   assert.equal(voice.count, 4);
-  assert.equal(voice.firstAnswers, 4);
-  assert.equal(voice.missedFirstAnswers, 2);
+  assert.equal(voice.answerCount, 7);
+  assert.equal(voice.wrongAnswerCount, 3);
   assert.equal(voice.voiceQuestions, 4);
   assert.equal(voice.voiceFallbacks, 1);
-  assert.equal(voice.rows[0].missed, 2);
-  assert.equal(voice.rows[0].results, 4);
+  assert.equal(voice.rows[0].wrongAnswerCount, 3);
+  assert.equal(voice.rows[0].answerCount, 7);
+  assert.equal(voice.rows[0].wrongRate, 3 / 7);
   assert.equal(voice.rows[0].helpRate, .25);
   assert.equal(voice.rows[0].medianMs, 1500);
   assert.deepEqual(data.recentAttempts.filter(attempt => !attempt.correct).map(({number, confirmed}) => [number, confirmed]),
     [[11, false], [10, false], [10, true]]);
   assert.equal(practiceReview(data, "en", "keyboard").count, 1);
   assert.equal(data.recentQuestions.en.find(record => record.id === fallback.id).responseMs, null);
+});
+
+test("older summaries recover all recorded answers from the attempt index without counting retries twice", () => {
+  const question = {id: "round:1", factKey: "+:7:5", language: "en", input: "voice", firstCorrect: false,
+    helped: true, outcome: "answered", at: 4};
+  const attempt = {roundId: "round", question: 1, factKey: question.factKey, language: "en", input: "voice"};
+  const last = {...attempt, try: 3, correct: true};
+  const data = {recentQuestions: {en: [question], zh: []}, recentAttempts: [
+    {...attempt, try: 2, correct: false}, last, last,
+  ]};
+  const review = practiceReview(data, "en");
+  assert.equal(review.answerCount, 3);
+  assert.equal(review.wrongAnswerCount, 2);
+  assert.equal(review.incompleteQuestions, 0);
+  assert.equal(review.rows[0].wrongRate, 2 / 3);
+
+  // The summary still proves a wrong answer followed by a correct answer after the log rotates.
+  const partial = practiceReview({...data, recentAttempts: []}, "en");
+  assert.equal(partial.answerCount, 2);
+  assert.equal(partial.wrongAnswerCount, 1);
+  assert.equal(partial.incompleteQuestions, 1);
 });
 
 test("clearing one player bumps revision and rejects stale questions from before the reset", () => {

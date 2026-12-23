@@ -201,6 +201,14 @@ def merge_recent_questions(history: dict, questions: list) -> None:
         history[language] = ordered[-RECENT_QUESTION_LIMIT:]
 
 
+def valid_answer_counts(question: dict) -> bool:
+    return (
+        type(question.get("answerCount")) is int
+        and type(question.get("wrongAnswerCount")) is int
+        and 0 <= question["wrongAnswerCount"] <= question["answerCount"]
+    )
+
+
 def valid_recent_question(question: object) -> bool:
     return (
         isinstance(question, dict)
@@ -212,7 +220,9 @@ def valid_recent_question(question: object) -> bool:
         and question["at"] >= 0
         and question.get("input") in ("voice", "keyboard", None)
         and all(question.get(key) is None or isinstance(question[key], bool)
-                for key in ("firstCorrect", "helped", "voiceFallback"))
+                for key in ("firstCorrect", "helped", "voiceFallback", "answerCountsIncomplete"))
+        and ((question.get("answerCount") is None and question.get("wrongAnswerCount") is None)
+             or valid_answer_counts(question))
         and (question.get("responseMs") is None or (
             isinstance(question["responseMs"], int)
             and not isinstance(question["responseMs"], bool)
@@ -237,11 +247,15 @@ def recover_recent_questions(attempts: list) -> list[dict]:
 
     questions = []
     for (round_id, number, language), group in groups.items():
-        group = [attempt for attempt in group if type(attempt.get("try")) is int and type(attempt.get("at")) is int]
+        group = [attempt for attempt in group if type(attempt.get("try")) is int and attempt["try"] > 0
+                 and type(attempt.get("at")) is int]
         if not group:
             continue
         group.sort(key=lambda attempt: (attempt["try"], attempt["at"]))
         first = group[0]
+        last_answer = next((attempt for attempt in reversed(group)
+                            if isinstance(attempt.get("correct"), bool)
+                            and attempt.get("input") in ("keyboard", "voice")), None)
         answered = any(attempt.get("correct") is True for attempt in group)
         hinted = any(attempt.get("hint") for attempt in group) or (
             answered and any(attempt.get("correct") is False for attempt in group)
@@ -268,29 +282,58 @@ def recover_recent_questions(attempts: list) -> list[dict]:
             "at": max(attempt["at"] for attempt in group),
             "input": "voice" if voice_used else "keyboard" if keyboard_used else None,
             "firstCorrect": first_correct,
+            # The attempt index counts all answers up to this response. Every
+            # preceding answer was wrong because a correct answer ends the question.
+            "answerCount": last_answer["try"] if last_answer is not None else 0,
+            "wrongAnswerCount": last_answer["try"] - int(last_answer["correct"]) if last_answer is not None else 0,
             "helped": True if hinted else False if answered else None,
             "responseMs": response_ms,
             "voiceFallback": None,
             "outcome": "answered" if answered else "unknown",
         })
+        if last_answer is None:
+            question["answerCountsIncomplete"] = True
         if valid_recent_question(question):
             questions.append(question)
     return questions
 
 
-def recover_missing_first_answers(history: dict, attempts: list) -> None:
-    """Restore numeric first-answer results omitted by the earlier confirmation rule."""
+def recover_question_answers(history: dict, attempts: list) -> None:
+    """Recover answer totals from older histories without losing already recorded counts."""
     recovered = {
-        (item["language"], item["id"], item["factKey"]): item["firstCorrect"]
+        (item["language"], item["id"], item["factKey"]): item
         for item in recover_recent_questions(attempts)
-        if item["firstCorrect"] is not None
     }
     for language in PRACTICE_LANGUAGES:
         for question in history[language]:
-            if question.get("firstCorrect") is None:
-                first_correct = recovered.get((language, question["id"], question["factKey"]))
-                if first_correct is not None:
-                    question["firstCorrect"] = first_correct
+            saved = recovered.get((language, question["id"], question["factKey"]))
+            if question.get("firstCorrect") is None and saved is not None and saved["firstCorrect"] is not None:
+                question["firstCorrect"] = saved["firstCorrect"]
+            if valid_answer_counts(question) and not question.get("answerCountsIncomplete"):
+                continue
+
+            # An older summary still proves at least one wrong or correct answer,
+            # even after the detailed attempts have rotated out of the buffer.
+            wrong = int(question.get("firstCorrect") is False)
+            correct = int(question.get("firstCorrect") is True or question.get("outcome") == "answered")
+            if saved is not None:
+                wrong = max(wrong, saved["wrongAnswerCount"])
+                correct = max(correct, saved["answerCount"] - saved["wrongAnswerCount"])
+                incomplete = bool(saved.get("answerCountsIncomplete")) or wrong + correct != saved["answerCount"]
+            else:
+                incomplete = question.get("firstCorrect") is not True and (question.get("input") is not None or wrong + correct > 0)
+            if valid_answer_counts(question):
+                previous_wrong = question["wrongAnswerCount"]
+                previous_correct = question["answerCount"] - previous_wrong
+                incomplete = incomplete or previous_wrong > wrong or previous_correct > correct
+                wrong = max(wrong, previous_wrong)
+                correct = max(correct, previous_correct)
+            question["answerCount"] = wrong + correct
+            question["wrongAnswerCount"] = wrong
+            if incomplete:
+                question["answerCountsIncomplete"] = True
+            else:
+                question.pop("answerCountsIncomplete", None)
 
 
 def normalize_practice(raw: object) -> dict:
@@ -322,7 +365,7 @@ def normalize_practice(raw: object) -> dict:
                 if isinstance(items, list):
                     valid = [item for item in items if valid_recent_question(item) and item["language"] == language]
                     merge_recent_questions(history, valid)
-        recover_missing_first_answers(history, attempts)
+        recover_question_answers(history, attempts)
     return {
         "version": PRACTICE_VERSION,
         "revision": revision,
@@ -1061,7 +1104,7 @@ class ProfileStore:
                             raise ValidationError("Invalid practice questions patch")
                         merge_recent_questions(cur_practice["recentQuestions"], questions_patch)
                     if attempts_patch or questions_patch:
-                        recover_missing_first_answers(cur_practice["recentQuestions"], cur_practice["recentAttempts"])
+                        recover_question_answers(cur_practice["recentQuestions"], cur_practice["recentAttempts"])
                 elif op == "clear":
                     base_prac_rev = practice_patch.get("basePracticeRevision")
                     if base_prac_rev is not None and base_prac_rev != cur_practice["revision"]:

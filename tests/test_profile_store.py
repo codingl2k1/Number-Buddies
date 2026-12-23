@@ -157,7 +157,7 @@ class ProfileStoreTests(unittest.TestCase):
         questions = [
             {"id": f"en:{i}", "language": "en", "factKey": "+:1:1", "at": i,
              "input": "keyboard", "firstCorrect": True, "helped": False, "responseMs": 4000,
-             "voiceFallback": None, "outcome": "answered"}
+             "voiceFallback": None, "outcome": "answered", "answerCount": 1, "wrongAnswerCount": 0}
             for i in range(RECENT_QUESTION_LIMIT + 15)
         ]
         questions.append({**questions[0], "id": "zh:1", "language": "zh"})
@@ -233,13 +233,19 @@ class ProfileStoreTests(unittest.TestCase):
         chinese = practice["recentQuestions"]["zh"]
         self.assertEqual(len(english), 2)
         self.assertFalse(english[0]["firstCorrect"])
+        self.assertEqual(english[0]["answerCount"], 2)
+        self.assertEqual(english[0]["wrongAnswerCount"], 1)
         self.assertEqual(english[0]["responseMs"], 1200)
         self.assertTrue(english[0]["helped"])
         self.assertIsNone(english[0]["voiceFallback"])
         self.assertFalse(english[1]["firstCorrect"])
+        self.assertEqual(english[1]["answerCount"], 1)
+        self.assertEqual(english[1]["wrongAnswerCount"], 1)
         self.assertIsNone(english[1]["helped"])
         self.assertEqual(len(chinese), 1)
         self.assertTrue(chinese[0]["firstCorrect"])
+        self.assertEqual(chinese[0]["answerCount"], 1)
+        self.assertEqual(chinese[0]["wrongAnswerCount"], 0)
         self.assertFalse(chinese[0]["helped"])
         self.assertEqual(chinese[0]["responseMs"], 1200)
         self.store.flush_all()
@@ -261,14 +267,17 @@ class ProfileStoreTests(unittest.TestCase):
                 "pace": "normal", "at": 1200, "input": "voice", "firstCorrect": None, "helped": True,
                 "responseMs": None, "voiceFallback": False, "outcome": "answered"}
         english = [base, {**base, "id": "round:2", "question": 2, "at": 1400},
-                   {**base, "id": "round:3", "question": 3, "at": 1500, "outcome": "timedOut"}]
+                   {**base, "id": "round:3", "question": 3, "at": 1500, "outcome": "timedOut"},
+                   {**base, "id": "round:5", "question": 5, "at": 1550, "firstCorrect": False}]
         chinese = {**base, "language": "zh"}
         practice["recentQuestions"] = {"en": english, "zh": [chinese]}
         attempt = {"roundId": "round", "question": 1, "language": "en", "factKey": "+:7:5", "at": 1000,
                    "try": 1, "input": "voice", "number": 11, "correct": False, "confirmed": False}
         practice["recentAttempts"] = [
             attempt,
-            {**attempt, "at": 1200, "try": 2, "number": 12, "correct": True},
+            {**attempt, "at": 1100, "try": 2, "number": 10},
+            {**attempt, "at": 1100, "try": 2, "number": 10},
+            {**attempt, "at": 1200, "try": 3, "number": 12, "correct": True},
             {**attempt, "question": 2, "at": 1400, "try": 2},
             {**attempt, "language": "zh", "number": 12, "correct": True},
         ]
@@ -280,8 +289,11 @@ class ProfileStoreTests(unittest.TestCase):
         self.assertEqual(recovered["practice"]["revision"], 4)
         self.assertEqual(recovered["practice"]["recentAttempts"], practice["recentAttempts"])
         self.assertEqual(recovered["practice"]["recentQuestions"], {
-            "en": [{**base, "firstCorrect": False}, *english[1:]],
-            "zh": [{**chinese, "firstCorrect": True}],
+            "en": [{**base, "firstCorrect": False, "answerCount": 3, "wrongAnswerCount": 2},
+                   {**english[1], "answerCount": 3, "wrongAnswerCount": 2, "answerCountsIncomplete": True},
+                   {**english[2], "answerCount": 0, "wrongAnswerCount": 0, "answerCountsIncomplete": True},
+                   {**english[3], "answerCount": 2, "wrongAnswerCount": 1, "answerCountsIncomplete": True}],
+            "zh": [{**chinese, "firstCorrect": True, "answerCount": 1, "wrongAnswerCount": 0}],
         })
         self.store.flush_all()
         self.assertEqual(json.loads(path.read_text(encoding="utf-8")), recovered)
@@ -292,6 +304,7 @@ class ProfileStoreTests(unittest.TestCase):
             "appendAttempts": [{**attempt, "question": 4, "at": 1600}], "appendQuestions": [later]}})
         saved, _, _ = self.store.get_profile(DEFAULT_PLAYER)
         self.assertFalse(saved["practice"]["recentQuestions"]["en"][-1]["firstCorrect"])
+        self.assertEqual(saved["practice"]["recentQuestions"]["en"][-1]["wrongAnswerCount"], 1)
 
         # The recovered result survives later rotation of the attempt buffer.
         self.store.patch_profile(DEFAULT_PLAYER, {"practice": {"op": "record", "basePracticeRevision": 4,
@@ -301,7 +314,10 @@ class ProfileStoreTests(unittest.TestCase):
         try:
             saved = reopened.get_profile(DEFAULT_PLAYER)[0]["practice"]
             self.assertFalse(saved["recentQuestions"]["en"][0]["firstCorrect"])
+            self.assertEqual(saved["recentQuestions"]["en"][0]["answerCount"], 3)
+            self.assertEqual(saved["recentQuestions"]["en"][0]["wrongAnswerCount"], 2)
             self.assertIsNone(saved["recentQuestions"]["en"][1]["firstCorrect"])
+            self.assertEqual(saved["recentQuestions"]["en"][1]["wrongAnswerCount"], 2)
         finally:
             reopened.close()
 
