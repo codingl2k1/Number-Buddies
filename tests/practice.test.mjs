@@ -238,3 +238,24 @@ test("an older app leaves a future practice record intact", () => {
   assert.equal(store.clear("default"), null);
   assert.deepEqual(store.getRaw("default"), future);
 });
+
+test("PracticeStore.answer ignores non-integer values", () => {
+  const store = new PracticeStore();
+  const question = store.begin("default", "+:7:5", {language: "en", pace: "normal"}, 0);
+  for (const invalid of [null, undefined, Number.NaN, "hello", 12.5]) {
+    store.answer(question, {
+      number: invalid,
+      correct: false,
+      input: "voice",
+      sample: question.sample("voice", 1000),
+      confirmed: false,
+      at: 1000,
+    });
+  }
+  const data = store.load("default");
+  assert.deepEqual(data.facts, {});
+  assert.deepEqual(data.recentAttempts, []);
+  assert.deepEqual(data.recentQuestions, {en: [], zh: []});
+  assert.equal(question.attempts, 0);
+  assert.equal(question.wrongAttempts, 0);
+});

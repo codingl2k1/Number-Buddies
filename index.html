@@ -251,6 +251,7 @@
   .stage { position: relative; width: 100%; margin-block-start: clamp(56px, 8svh, 88px); border-radius: 28px; }
   .stage:focus-visible { outline-offset: 5px; }
   .equation { display: grid; grid-template-columns: 1.15fr .45fr 1fr .45fr 1.15fr; align-items: start; justify-items: center; gap: clamp(1px, 1vw, 12px); }
+  .equation:has(#right-buddy .multi-digit) { grid-template-columns: 1.15fr .42fr 1.15fr .42fr 1.15fr; }
   .operand { min-width: 0; width: 100%; display: grid; justify-items: center; }
   .answer-slot { position: relative; min-width: 0; width: 100%; display: grid; justify-items: center; }
   .mascot-slot, .answer-box { position: relative; isolation: isolate; height: var(--mascot-height); width: 100%; display: flex; justify-content: center; align-items: flex-end; }
@@ -346,6 +347,8 @@
   @keyframes bonus-rainbow { 0% { background-position: 0% 50%; } 100% { background-position: 200% 50%; } }
   @keyframes stamp-sheen { from { left: -50%; } to { left: 135%; } }
   .controls { display: grid; justify-items: center; gap: 10px; width: 100%; margin-block: auto; text-align: center; }
+  .helper-trail { margin: 0; padding: 5px 14px; border: 1px solid #f0d78c; border-radius: 999px; background: color-mix(in srgb, #fff9df 88%, var(--scene-paper)); color: #67491e; box-shadow: 0 2px var(--scene-shadow); font-weight: 850; font-size: clamp(.78rem, 2.3vw, .92rem); font-variant-numeric: tabular-nums; letter-spacing: .01em; animation: enter-playfield .28s ease-out both; }
+  .helper-trail[data-kind="pattern"] { border-color: #c7b8f5; background: color-mix(in srgb, #f2edff 88%, var(--scene-paper)); color: #4a357a; }
   .feedback { min-height: 34px; margin: 0; padding: 7px 15px; border: 1px solid transparent; border-radius: 22px; font-weight: 800; font-size: clamp(.79rem, 2.6vw, .97rem); }
   .feedback:not(:empty) { border-color: #fff9; background: var(--scene-paper); box-shadow: 0 2px var(--scene-shadow); }
   .feedback.good { color: #285d37; }
@@ -798,6 +801,7 @@
     }
     .playfield { padding-block: 6px; }
     .controls { gap: 6px; }
+    .helper-trail { padding: 4px 11px; font-size: .76rem; }
     .feedback { min-height: 28px; padding-block: 5px; }
     .dock { row-gap: 0; }
     .dock:has(.assist button:not([hidden])) { row-gap: 6px; }
@@ -963,6 +967,7 @@
     <div id="reward-area" class="reward-area" data-en-label="Celebration balloons" data-zh-label="庆祝气球"></div>
     <div class="playfield">
       <div class="controls">
+        <p id="helper-trail" class="helper-trail" aria-live="polite" hidden></p>
         <p id="feedback" class="feedback" aria-live="polite" aria-atomic="true"></p>
         <div class="dock">
           <div class="assist">
@@ -1255,6 +1260,7 @@ import {
 import {loadSpeechParser} from "./resources/audio/transcripts.js";
 import {evaluateQuickBonus, formatResponseSeconds} from "./resources/bonus.js";
 import {PracticeStore, practiceReview, RECENT_QUESTION_LIMIT} from "./resources/practice.js";
+import {AdaptiveDeck} from "./resources/strategy.js";
 import {
   AVATARS, DEFAULT_PLAYER, DEFAULT_PLAYER_LABEL, PLAYER_LIMIT, canAddPlayer, getPlayer,
   getPlayerAvatar, isNameTaken, nextUnusedAvatar, normalizeRoster, removeRosterProfile, upsertRosterProfile,
@@ -2042,6 +2048,7 @@ function renderLanguage() {
   renderScene();
   renderBookBadges();
   renderBroadcastStatus();
+  renderHelperTrail();
   if (modal?.dialog === $("review-dialog")) renderPracticeReview();
 }
 
@@ -2056,98 +2063,6 @@ function syncSettings() {
   for (const button of soundButtons) button.setAttribute("aria-pressed", settings[button.dataset.audio]);
   renderTitleMusic();
   renderBroadcastStatus();
-}
-
-function shuffled(items) {
-  for (let index = items.length - 1; index > 0; index--) {
-    const other = Math.floor(Math.random() * (index + 1));
-    [items[index], items[other]] = [items[other], items[index]];
-  }
-  return items;
-}
-
-class Deck {
-  constructor(maximum, operation = "add") {
-    this.operation = operation;
-    this.facts = {};
-    this.pools = {};
-    this.reviews = new Map();
-    this.opBag = [];
-    this.last = null;
-    if (operation !== "sub") {
-      const addFacts = [];
-      for (let a = 0; a <= 9; a++) {
-        for (let b = 0; b <= 9 && a + b <= maximum; b++) {
-          addFacts.push({a, b, op: "+", answer: a + b, key: `+:${a}:${b}`});
-        }
-      }
-      this.facts["+"] = addFacts;
-      this.pools["+"] = [];
-    }
-    if (operation !== "add") {
-      const subFacts = [];
-      for (let a = 0; a <= maximum; a++) {
-        for (let b = 0; b <= Math.min(9, a); b++) {
-          subFacts.push({a, b, op: "-", answer: a - b, key: `-:${a}:${b}`});
-        }
-      }
-      this.facts["-"] = subFacts;
-      this.pools["-"] = [];
-    }
-  }
-
-  revisit(pair, questionNumber) {
-    this.reviews.set(pair.key, {pair, due: questionNumber + 4});
-  }
-
-  nextOp() {
-    if (this.operation === "add") return "+";
-    if (this.operation === "sub") return "-";
-    if (!this.opBag.length) this.opBag = shuffled(["+", "+", "-", "-"]);
-    return this.opBag.pop();
-  }
-
-  refill(op) {
-    const pool = this.pools[op];
-    const present = new Set(pool.map(pair => pair.key));
-    const missing = this.facts[op].filter(pair => !present.has(pair.key));
-    const isSmall = pair => pair.op === "-" ? Math.min(pair.b, pair.answer) <= 1 : Math.min(pair.a, pair.b) <= 1;
-    const smallFacts = shuffled(missing.filter(isSmall));
-    const otherFacts = shuffled(missing.filter(pair => !isSmall(pair)));
-    // Distribute the zero and one facts across the deck with a random starting offset.
-    let offset = Math.random();
-    const share = smallFacts.length / missing.length;
-    while (smallFacts.length || otherFacts.length) {
-      offset += share;
-      if (!otherFacts.length || (smallFacts.length && offset >= 1)) {
-        pool.push(smallFacts.pop());
-        offset -= 1;
-      } else {
-        pool.push(otherFacts.pop());
-      }
-    }
-  }
-
-  next(number) {
-    const review = [...this.reviews.values()].find(({pair, due}) => due <= number && pair.key !== this.last);
-    let pair;
-    if (review) {
-      pair = review.pair;
-      this.reviews.delete(pair.key);
-    } else {
-      const op = this.nextOp();
-      const pool = this.pools[op];
-      const available = candidate => candidate.key !== this.last && !this.reviews.has(candidate.key);
-      let index = pool.findIndex(available);
-      if (index < 0) {
-        this.refill(op);
-        index = pool.findIndex(available);
-      }
-      [pair] = pool.splice(index, 1);
-    }
-    this.last = pair.key;
-    return {...pair, source: review ? "retry" : "deck"};
-  }
 }
 
 const speech = await loadSpeechParser();
@@ -2347,7 +2262,13 @@ function startSession() {
   const session = {
     id: newId(), playerId: activePlayerId,
     duration: settings.duration === "unlimited" ? Infinity : Number(settings.duration) * 60000,
-    deck: new Deck(settings.difficulty === "seedling" ? 10 : 18, settings.operation),
+    deck: new AdaptiveDeck({
+      maximum: settings.difficulty === "seedling" ? 10 : 18,
+      operation: settings.operation,
+      language: settings.language,
+      pace: settings.pace,
+      practiceData: practice.load(activePlayerId),
+    }),
     elapsed: 0, anchor: performance.now(), number: 0, stars: 0, displayedStars: 0, streak: 0, best: 0,
     solved: 0, revealed: 0, quickCount: 0, lightningCount: 0, quickBonusStars: 0, quickStreak: 0, bestQuickMs: null,
     stickers: [], tasks: new Map(), wrapping: false, deadline: false,
@@ -2425,10 +2346,21 @@ function newQuestion({waitForAudio = null} = {}) {
   }
   cancelBroadcast();
   game.tasks.clear();
-  const pair = game.deck.next(++game.number);
+  const remainingMs = Number.isFinite(game.duration) ? Math.max(0, game.duration - game.elapsed) : Infinity;
+  const pair = game.deck.next(++game.number, {wrapping: game.wrapping, remainingMs});
+  const strategyContext = {};
+  if (pair.scaffoldMeta?.strategyId) strategyContext.strategyId = pair.scaffoldMeta.strategyId;
+  if (pair.scaffoldMeta?.diagnosisTag) strategyContext.diagnosisTag = pair.scaffoldMeta.diagnosisTag;
+  if (pair.scaffoldMeta?.targetKey) strategyContext.targetKey = pair.scaffoldMeta.targetKey;
+  if (pair.patternMeta?.patternId) strategyContext.patternId = pair.patternMeta.patternId;
+  if (Number.isInteger(pair.reviewStage)) strategyContext.reviewStage = pair.reviewStage;
+  if (pair.reviewReason) strategyContext.reviewReason = pair.reviewReason;
+  if (pair.difficultyBucket) strategyContext.difficultyBucket = pair.difficultyBucket;
   const question = {
     ...pair,
     wrong: 0,
+    wrongAnswers: [],
+    deckRecorded: false,
     pace: pace[settings.pace],
     paceKey: settings.pace,
     hintScheduled: false,
@@ -2437,6 +2369,7 @@ function newQuestion({waitForAudio = null} = {}) {
     practice: practice.begin(game.playerId, pair.key, {
       roundId: game.id, question: game.number, shownAt: Date.now(), source: pair.source, pace: settings.pace,
       difficulty: settings.difficulty, language: settings.language, broadcast: settings.voiceBroadcast,
+      ...strategyContext,
     }),
   };
   question.practice.pause("hidden", document.hidden);
@@ -2470,6 +2403,7 @@ function newQuestion({waitForAudio = null} = {}) {
     : localText(`${pair.a} plus ${pair.b} equals what?`, `${pair.a} 加 ${pair.b} 等于几？`);
   setText("question-announcement", spoken);
   showFeedback(localText(...messages.ready));
+  renderHelperTrail();
   renderAnswer();
   renderControls();
   animateQuestionArrival();
@@ -2487,6 +2421,30 @@ function renderScore() {
   setText("stars", String(game.displayedStars));
   setText("streak-count", String(game.streak));
   $("streak").classList.toggle("aura", game.streak >= 5);
+}
+
+function renderHelperTrail() {
+  const el = $("helper-trail");
+  if (!el) return;
+  const scaffoldSteps = game?.question?.scaffoldMeta?.solvedSteps;
+  if (Array.isArray(scaffoldSteps) && scaffoldSteps.length) {
+    const trail = scaffoldSteps.map(step => `${step.a} ${operatorSymbol(step.op)} ${step.b} = ${step.answer}`).join(" · ");
+    el.dataset.kind = "scaffold";
+    el.textContent = localText(`💡 Remember: ${trail}`, `💡 想想刚才：${trail}`);
+    el.hidden = false;
+    return;
+  }
+  const patternSteps = game?.question?.patternMeta?.solvedSteps;
+  if (Array.isArray(patternSteps) && patternSteps.length) {
+    const trail = patternSteps.map(step => `${step.a} ${operatorSymbol(step.op)} ${step.b} = ${step.answer}`).join(" · ");
+    el.dataset.kind = "pattern";
+    el.textContent = localText(`✨ Pattern: ${trail}`, `✨ 找规律：${trail}`);
+    el.hidden = false;
+    return;
+  }
+  delete el.dataset.kind;
+  el.hidden = true;
+  el.textContent = "";
 }
 
 function showFeedback(text, tone = "") {
@@ -2664,8 +2622,20 @@ function maybeHint() {
   startCounting();
 }
 
-function closeQuestion(needsReview) {
-  if (needsReview) game.deck.revisit(game.question, game.number);
+function closeQuestion({outcome = "answered", firstTry = true, responseMs = null} = {}) {
+  if (!game?.question || game.question.deckRecorded) return;
+  game.question.deckRecorded = true;
+  const remainingMs = Number.isFinite(game.duration) ? Math.max(0, game.duration - game.elapsed) : Infinity;
+  game.deck.recordOutcome(game.question, {
+    outcome,
+    firstTry,
+    wrongAnswers: game.question.wrongAnswers,
+    helped: Boolean(game.question.practice.hint) || outcome === "revealed" || outcome === "timedOut",
+    responseMs,
+    paceKey: game.question.paceKey,
+    wrapping: game.wrapping,
+    remainingMs,
+  });
 }
 
 function addStars(earned, bonusTier = "none") {
@@ -2828,7 +2798,7 @@ function reveal(outcome = "revealed") {
   game.streak = 0;
   game.quickStreak = 0;
   delete $("game").dataset.bonus;
-  closeQuestion(true);
+  closeQuestion({outcome, firstTry: false, responseMs: game.question.practice.responseMs});
   renderScore();
   $("voice-echo").hidden = true;
   $("bonus-pop").hidden = true;
@@ -2847,16 +2817,19 @@ function submit(number, attempt = null, decoder = null, confirmed = false) {
   if (!game || modal || game.phase !== "open" || (game.deadline && !attempt)) return;
   if (attempt && attempt.owner !== game.question) return;
   const question = game.question;
+  const pendingVoice = question.pendingVoiceAnswer;
   question.pendingVoiceAnswer = null;
   const correct = number === question.answer;
   // Lock the question before side effects so only one submission can commit.
   game.phase = correct ? "correct" : "wrong";
-  // Voice responses are recorded at recognition, including a pending confirmation.
-  if (!attempt) {
-    practice.answer(question.practice, {number, correct, input: "keyboard", sample: question.practice.sample("keyboard")});
-  } else if (confirmed) {
-    question.practice.voiceRetry = false;
+  if (attempt && confirmed) {
+    question.practice.voiceRetry = Boolean(pendingVoice?.hadVoiceRetry);
   }
+  const input = attempt ? "voice" : "keyboard";
+  const sample = attempt
+    ? (decoder?.practiceSample ?? {...question.practice.sample("voice"), activeMs: null})
+    : question.practice.sample("keyboard");
+  practice.answer(question.practice, {number, correct, input, sample, confirmed});
   if (!correct) question.practice.pause("feedback", true);
   cancelBroadcast();
   if (correct || !attempt?.automatic) cancelVoice();
@@ -2877,6 +2850,7 @@ function submit(number, attempt = null, decoder = null, confirmed = false) {
 
   if (!correct) {
     question.wrong++;
+    question.wrongAnswers.push({number, input: attempt ? "voice" : "keyboard", confirmed: !attempt || confirmed});
     game.streak = 0;
     game.quickStreak = 0;
     $("bonus-pop").hidden = true;
@@ -2947,7 +2921,7 @@ function submit(number, attempt = null, decoder = null, confirmed = false) {
     $("bonus-pop").hidden = true;
     delete $("game").dataset.bonus;
   }
-  closeQuestion(!firstTry);
+  closeQuestion({outcome: "answered", firstTry, responseMs: question.practice.responseMs});
   const {milestones, unlocked} = addStars(earned, bonus.tier);
   const scale = question.pace.scale;
   renderScore();
@@ -3213,8 +3187,8 @@ function renderPracticeReview() {
     else button.parentElement.removeAttribute("aria-sort");
     button.title = {
       wrong: localText(
-        "Wrong answers divided by all recorded answers. Every wrong number heard or typed counts. For 2 + 3, answering 4, 6, then 5 gives 2 wrong answers (67%).",
-        "答错次数占全部作答次数的比例。每次语音识别或键盘输入的错误答案都计入。例如 2 + 3，依次答 4、6、5，答错 2 次（67%）。",
+        "Wrong answers divided by all recorded answers. Every confirmed wrong number spoken or typed counts. For 2 + 3, answering 4, 6, then 5 gives 2 wrong answers (67%).",
+        "答错次数占全部作答次数的比例。每次确认的语音或键盘错误作答都计入。例如 2 + 3，依次答 4、6、5，答错 2 次（67%）。",
       ),
       helped: localText(
         "Percentage of questions with a counting hint or revealed answer, including timeout reveals. Calculated from questions where it is known whether help was shown.",
@@ -3919,7 +3893,7 @@ function logVoiceFailure(attempt, transcript, parsed, reason) {
 function requestVoiceConfirmation(number, attempt, decoder) {
   const question = game.question;
   const firstMismatch = !question.pendingVoiceAnswer;
-  question.pendingVoiceAnswer = {number, attempt, decoder};
+  question.pendingVoiceAnswer = {number, attempt, decoder, hadVoiceRetry: question.practice.voiceRetry};
   question.practice.noteVoiceRetry();
   const display = speech.numberWord(number, attempt.language);
   setText("voice-echo", localText(`Heard “${display}”`, `听到“${display}”`));
@@ -3996,10 +3970,6 @@ function finishVoice(attempt, transcript = "", decoder = null) {
     if (!game || game.phase !== "open" || (attempt.automatic && game.typed && !game.deadline)) return;
     const question = game.question;
     const submission = voiceAnswerSubmission({question, number, decoder, deadline: game.deadline});
-    const sample = decoder?.practiceSample ?? {...question.practice.sample("voice"), activeMs: null};
-    practice.answer(question.practice, {
-      number, correct: number === question.answer, input: "voice", sample, confirmed: submission?.confirmed ?? false,
-    });
     if (!submission) {
       requestVoiceConfirmation(number, attempt, decoder);
     } else {
@@ -4424,6 +4394,7 @@ function changeSetting(input) {
   saveSettings();
   if (input.type !== "range") playUiTap();
   if (key === "language") {
+    if (game?.deck) game.deck.language = value;
     cancelBroadcast();
     renderLanguage();
     cancelVoice();
@@ -4433,6 +4404,7 @@ function changeSetting(input) {
     if (settings.voiceBroadcast) refreshBroadcastStatus();
   }
   if (key === "scene") renderScene();
+  if (key === "pace" && game?.deck) game.deck.pace = value;
   if (key === "voiceBroadcast") handleBroadcastToggle(value);
   if (key === "handsFree" && game) {
     if (value) micProblem = null;
@@ -4870,6 +4842,10 @@ window.addEventListener("storage", event => {
   const prevLanguage = settings.language;
   const prevScene = settings.scene;
   Object.assign(settings, optionsStore.getEffectiveOptions(activePlayerId));
+  if (game?.deck) {
+    game.deck.pace = settings.pace;
+    game.deck.language = settings.language;
+  }
   syncSettings();
   audio.update();
   if (settings.language !== prevLanguage) renderLanguage();

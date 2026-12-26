@@ -169,6 +169,7 @@ export class PracticeStore {
   }
 
   answer(question, {number, correct, input, sample, confirmed = false, at = Date.now()}) {
+    if (!Number.isInteger(number)) return;
     const data = this.load(question.playerId);
     if (question.closed || !data || question.revision !== data.revision) return;
     const fact = this.factFor(question, data, at);
