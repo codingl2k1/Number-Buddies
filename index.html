@@ -246,6 +246,12 @@
   .round[aria-pressed="false"] { color: #555e61; }
   button[aria-pressed="false"] { --mute-mark: inline; }
   .mute-mark { display: var(--mute-mark, none); }
+  .strategy-badge {
+    position: absolute; top: 72px; right: 0; z-index: 4; display: flex; align-items: center; gap: 5px;
+    padding: 2px 8px 2px 3px; border: 1px solid #ffffffb3;
+    border-radius: 999px; background: var(--scene-mist); font-size: .72rem; font-weight: 750; line-height: 1.2;
+  }
+  .strategy-badge img { display: block; width: 20px; height: 20px; }
   .playfield { position: relative; z-index: 1; flex: 1; display: flex; flex-direction: column; align-items: center; width: min(100%, 880px); margin-inline: auto; animation: enter-playfield .48s ease-out both; }
   @keyframes enter-playfield { from { opacity: .55; transform: translateY(12px) scale(.98); } }
   .stage { position: relative; width: 100%; margin-block-start: clamp(56px, 8svh, 88px); border-radius: 28px; }
@@ -769,6 +775,7 @@
     .stage { margin-block-start: 32px; }
     .reward-area { position: relative; top: auto; justify-content: center; flex-wrap: wrap; margin-top: 7px; }
     .reward-area:empty { display: none; }
+    .strategy-badge { position: relative; top: auto; right: auto; align-self: flex-end; margin-block-start: 7px; }
   }
   @media (orientation: portrait) {
     .game { --mascot-height: clamp(120px, min(33vw, 27svh), 262px); }
@@ -816,6 +823,8 @@
     .equation:not([data-hint]) .tokens { display: none; }
     .reward-area { gap: 2px; }
     .reward-area button { width: 30px; height: 36px; }
+    .strategy-badge { margin-block-start: 4px; font-size: .68rem; }
+    .strategy-badge img { width: 17px; height: 17px; }
   }
   @media (orientation: landscape) and (max-height: 500px) {
     .session-hud { order: 0; flex: 1 1 140px; }
@@ -963,6 +972,10 @@
         <button id="pause-button" class="round" type="button" data-en-label="Pause" data-zh-label="暂停"><svg class="icon" aria-hidden="true"><use href="#i-pause"/></svg></button>
       </div>
     </header>
+    <div id="strategy-badge" class="strategy-badge" hidden>
+      <img id="strategy-badge-logo" alt="" width="20" height="20">
+      <span id="strategy-badge-label"></span>
+    </div>
     <div id="celebration-back" class="celebration celebration-back" aria-hidden="true"></div>
     <div id="reward-area" class="reward-area" data-en-label="Celebration balloons" data-zh-label="庆祝气球"></div>
     <div class="playfield">
@@ -996,7 +1009,7 @@
           <p id="keyboard-help" class="keyboard-copy"><kbd>0–9</kbd> + <kbd data-en="Enter" data-zh="回车"></kbd> <span data-en="to answer on the equation" data-zh="在算式上作答"></span></p>
         </div>
       </div>
-      <div id="question" class="stage" tabindex="0" role="group" aria-labelledby="question-label" aria-describedby="equation-text keyboard-help">
+      <div id="question" class="stage" tabindex="0" role="group" aria-labelledby="question-label" aria-describedby="equation-text keyboard-help strategy-badge-label">
         <div id="equation" class="equation">
           <div class="operand" aria-hidden="true">
             <div id="left-buddy" class="mascot-slot"></div>
@@ -1261,6 +1274,7 @@ import {loadSpeechParser} from "./resources/audio/transcripts.js";
 import {evaluateQuickBonus, formatResponseSeconds} from "./resources/bonus.js";
 import {PracticeStore, practiceReview, RECENT_QUESTION_LIMIT} from "./resources/practice.js";
 import {AdaptiveDeck} from "./resources/strategy.js";
+import {strategyBadgeFor} from "./resources/strategies/badges.js";
 import {
   AVATARS, DEFAULT_PLAYER, DEFAULT_PLAYER_LABEL, PLAYER_LIMIT, canAddPlayer, getPlayer,
   getPlayerAvatar, isNameTaken, nextUnusedAvatar, normalizeRoster, removeRosterProfile, upsertRosterProfile,
@@ -2048,6 +2062,7 @@ function renderLanguage() {
   renderScene();
   renderBookBadges();
   renderBroadcastStatus();
+  renderStrategyBadge();
   renderHelperTrail();
   if (modal?.dialog === $("review-dialog")) renderPracticeReview();
 }
@@ -2162,6 +2177,7 @@ function switchScreen(next) {
   $("setup").hidden = next !== "setup";
   $("game").hidden = next !== "game";
   $("summary-screen").hidden = next !== "summary";
+  renderStrategyBadge();
   audio.playMusic(next === "setup" ? selectedScene().loginMusic ?? next : next);
   syncWakeLock();
 }
@@ -2403,6 +2419,7 @@ function newQuestion({waitForAudio = null} = {}) {
     : localText(`${pair.a} plus ${pair.b} equals what?`, `${pair.a} 加 ${pair.b} 等于几？`);
   setText("question-announcement", spoken);
   showFeedback(localText(...messages.ready));
+  renderStrategyBadge();
   renderHelperTrail();
   renderAnswer();
   renderControls();
@@ -2421,6 +2438,24 @@ function renderScore() {
   setText("stars", String(game.displayedStars));
   setText("streak-count", String(game.streak));
   $("streak").classList.toggle("aura", game.streak >= 5);
+}
+
+function renderStrategyBadge() {
+  const badge = $("strategy-badge");
+  const question = game?.question;
+  const strategy = strategyBadgeFor(question);
+  badge.hidden = !strategy;
+  if (!strategy) {
+    delete badge.dataset.source;
+    delete badge.dataset.strategyId;
+    setText("strategy-badge-label", "");
+    return;
+  }
+  badge.dataset.source = question.source;
+  badge.dataset.strategyId = strategy.id;
+  const logo = $("strategy-badge-logo");
+  if (logo.src !== strategy.logo) logo.src = strategy.logo;
+  setText("strategy-badge-label", localText(...strategy.label));
 }
 
 function renderHelperTrail() {
