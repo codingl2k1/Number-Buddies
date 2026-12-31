@@ -16,21 +16,21 @@ Number Buddies is a bilingual addition and subtraction game for kids. Practice a
 
 ### Main page
 
-| English | Mandarin | Christmas Village |
-| :---: | :---: | :---: |
-| ![Number Buddies title screen with the player card and language switch in English](docs/screenshots/title-en.png) | ![Number Buddies title screen with the player card and language switch in Mandarin](docs/screenshots/title-zh.png) | ![Christmas Village title screen with festive Number Buddies, Santa's sleigh, and the player card](docs/screenshots/title-christmas.png) |
+| English | Mandarin | Christmas Village | Quanzhou |
+| :---: | :---: | :---: | :---: |
+| ![Number Buddies title screen with the player card and language switch in English](docs/screenshots/title-en.png) | ![Number Buddies title screen with the player card and language switch in Mandarin](docs/screenshots/title-zh.png) | ![Christmas Village title screen with festive Number Buddies, Santa's sleigh, and the player card](docs/screenshots/title-christmas.png) | ![Quanzhou title screen with Quanzhou-themed Number Buddies, West Street landmarks, and the player card](docs/screenshots/title-quanzhou.png) |
 
-[Christmas Village title screen in portrait](docs/screenshots/portrait/title-christmas.png)
+Portrait — [Christmas Village](docs/screenshots/portrait/title-christmas.png) · [Quanzhou](docs/screenshots/portrait/title-quanzhou.png)
 
 ### Scenes
 
 Choose a scene in Settings or switch scenes from Pause. The screenshots show hands-free voice play waiting for a spoken answer to the same equation.
 
-| Sunny Meadow | Moonlight Lagoon | Christmas Village |
-| :---: | :---: | :---: |
-| ![Sunny Meadow scene during a question](docs/screenshots/scene-sunny-meadow.png) | ![Moonlight Lagoon scene during the same question](docs/screenshots/scene-moonlight-lagoon.png) | ![Christmas Village scene with falling snow and Santa's sleigh during the same question](docs/screenshots/scene-christmas-village.png) |
+| Sunny Meadow | Moonlight Lagoon | Christmas Village | Quanzhou |
+| :---: | :---: | :---: | :---: |
+| ![Sunny Meadow scene during a question](docs/screenshots/scene-sunny-meadow.png) | ![Moonlight Lagoon scene during the same question](docs/screenshots/scene-moonlight-lagoon.png) | ![Christmas Village scene with falling snow and Santa's sleigh during the same question](docs/screenshots/scene-christmas-village.png) | ![Quanzhou scene with West Street landmarks and Quanzhou-themed Number Buddies during the same question](docs/screenshots/scene-quanzhou.png) |
 
-[Christmas Village in portrait](docs/screenshots/portrait/scene-christmas-village.png)
+Portrait — [Christmas Village](docs/screenshots/portrait/scene-christmas-village.png) · [Quanzhou](docs/screenshots/portrait/scene-quanzhou.png)
 
 ### Correct answer and wrong answer
 
