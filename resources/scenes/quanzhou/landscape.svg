@@ -1,0 +1,1022 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 400" width="1440" height="400">
+  <title>Quanzhou · 泉州</title>
+  <desc>西街的红瓦屋顶和泉州字墙、开元寺山门与双塔、泉州钟楼、洛阳桥、通淮关岳庙与清源山老君岩造像。</desc>
+  <style>
+    .quanzhou-portrait, .quanzhou-compact-sites, .quanzhou-raised-hills { display: none; }
+    .landscape[data-scene="quanzhou"] .quanzhou-atmosphere { top: 0; width: 100%; height: 45%; }
+    .landscape[data-scene="quanzhou"] .quanzhou-street { height: min(84%, 30.56vw); }
+    .quanzhou-inscription { font-family: "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif; font-weight: 700; text-anchor: middle; }
+    .quanzhou-mural-text { font: 900 33px "Songti SC", "Noto Serif CJK SC", "Microsoft YaHei", serif; text-anchor: middle; }
+    .quanzhou-cloud { animation: quanzhou-drift 20s ease-in-out infinite alternate; }
+    .quanzhou-cloud-late { animation-delay: -11s; animation-duration: 29s; }
+    @keyframes quanzhou-drift { from { translate: -8px 0; } to { translate: 12px 1px; } }
+
+    .quanzhou-pedestrian { opacity: .82; }
+    @media (prefers-reduced-motion: no-preference) {
+      .landscape[data-scene="quanzhou"] .quanzhou-pedestrian {
+        animation: quanzhou-walk-route var(--walk-duration) linear var(--walk-delay) infinite;
+        --walk-stride: quanzhou-walk-stride;
+        --walk-bob: quanzhou-walk-bob;
+      }
+      .landscape[data-scene="quanzhou"] .quanzhou-walk-facing {
+        animation: quanzhou-walk-turn var(--walk-duration) steps(1) var(--walk-delay) infinite;
+      }
+    }
+    /* The figure inside each SVG use inherits its route's pause state. */
+    .paused .landscape .quanzhou-pedestrian { --walk-play-state: paused; }
+    .quanzhou-walk-limb {
+      animation: var(--walk-stride, none) .64s ease-in-out var(--stride-delay, 0s) infinite alternate;
+      animation-play-state: var(--walk-play-state, running);
+    }
+    .quanzhou-walk-limb-back { animation-direction: alternate-reverse; }
+    .quanzhou-walk-leg { transform-origin: 0 -23px; }
+    .quanzhou-walk-arm { transform-origin: 0 -39px; }
+    .quanzhou-walk-body {
+      animation: var(--walk-bob, none) .64s ease-in-out var(--stride-delay, 0s) infinite;
+      animation-play-state: var(--walk-play-state, running);
+    }
+    @keyframes quanzhou-walk-route {
+      0%, 100% { translate: 0 0; }
+      50% { translate: var(--walk-to); }
+    }
+    @keyframes quanzhou-walk-turn {
+      0% { scale: 1 1; }
+      50%, 100% { scale: -1 1; }
+    }
+    @keyframes quanzhou-walk-stride {
+      from { rotate: -15deg; }
+      to { rotate: 15deg; }
+    }
+    @keyframes quanzhou-walk-bob { 50% { translate: 0 -1px; } }
+
+    @media (min-aspect-ratio: 14/5) {
+      .landscape[data-scene="quanzhou"] .quanzhou-street { height: min(100%, 30.56vw); }
+    }
+    @media (orientation: landscape) and (max-height: 500px) and (max-width: 1000px) {
+      .landscape[data-scene="quanzhou"] .quanzhou-wide-sites { display: none; }
+      .landscape[data-scene="quanzhou"] .quanzhou-compact-sites { display: inline; }
+      .landscape[data-scene="quanzhou"] .quanzhou-panorama-mural { translate: -18px -18px; }
+    }
+    @media (orientation: landscape) and (min-height: 501px) and (max-width: 1200px) {
+      .landscape[data-scene="quanzhou"] .quanzhou-panorama-laojun { translate: 0 -130px; }
+      .landscape[data-scene="quanzhou"] .quanzhou-raised-hills { display: inline; }
+      .landscape[data-scene="quanzhou"] .quanzhou-panorama-mural { translate: 109px -42px; }
+    }
+    @media (orientation: portrait) {
+      .quanzhou-panorama { display: none; }
+      .quanzhou-portrait { display: inline; }
+      .landscape[data-scene="quanzhou"] .quanzhou-street { height: 100%; }
+    }
+    @media (orientation: portrait) and (min-width: 600px) {
+      .quanzhou-portrait-temple { translate: 0 17px; }
+      .quanzhou-portrait-clock { translate: -17px 17px; }
+    }
+    @media (orientation: portrait) and (max-height: 680px) {
+      .quanzhou-portrait-clock { translate: -19px 16px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .quanzhou-cloud { animation: none; }
+    }
+  </style>
+  <defs>
+    <linearGradient id="quanzhou-preview-sky" x2="0" y2="1">
+      <stop stop-color="#a5ddec"/><stop offset=".63" stop-color="#d8efe9"/><stop offset="1" stop-color="#f7f3df"/>
+    </linearGradient>
+  </defs>
+  <rect width="1440" height="400" fill="url(#quanzhou-preview-sky)"/>
+
+  <svg class="scene-backdrop quanzhou-atmosphere" width="1440" height="140" overflow="visible">
+    <defs>
+      <radialGradient id="quanzhou-sunlight">
+        <stop offset=".4" stop-color="#fff3bc" stop-opacity=".87"/><stop offset="1" stop-color="#fff3bc" stop-opacity="0"/>
+      </radialGradient>
+      <path id="quanzhou-cloud" d="M16 61C2 61 1 46 14 42 16 30 31 24 43 29 50 6 85 6 95 31c12-5 28-1 32 10 15-1 23 5 21 13-1 5-7 7-16 7Z"/>
+    </defs>
+    <svg x="7%" y="18%" width="19%" height="65%" viewBox="0 0 190 148" preserveAspectRatio="xMinYMin meet">
+      <circle cx="78" cy="69" r="67" fill="url(#quanzhou-sunlight)"/>
+      <circle cx="78" cy="69" r="33" fill="#ffe5a0" stroke="#fff1be" stroke-width="3"/>
+      <g class="quanzhou-cloud" fill="#fffdf3" opacity=".86">
+        <use href="#quanzhou-cloud" transform="translate(67 66) scale(.71)"/>
+      </g>
+    </svg>
+    <svg x="38%" y="9%" width="23%" height="58%" viewBox="0 0 250 106" preserveAspectRatio="xMidYMin meet">
+      <g class="quanzhou-cloud quanzhou-cloud-late" fill="#fffdf6" opacity=".75">
+        <use href="#quanzhou-cloud" transform="translate(38 10) scale(.95)"/>
+        <path d="M163 67h37m-161 8h77" fill="none" stroke="#fffdf6" stroke-width="3" stroke-linecap="round"/>
+      </g>
+    </svg>
+    <svg x="72%" y="26%" width="24%" height="54%" viewBox="0 0 240 109" preserveAspectRatio="xMaxYMin meet">
+      <g class="quanzhou-cloud" fill="#fffdf6" opacity=".78">
+        <use href="#quanzhou-cloud" transform="translate(67 9) scale(.9)"/>
+      </g>
+      <path d="M18 72q8-6 15 1 7-7 15-3m10 14q6-4 11 1 5-6 11-4" fill="none" stroke="#7d9e9f" stroke-width="2.4" stroke-linecap="round" opacity=".72"/>
+    </svg>
+  </svg>
+
+  <svg class="scene-foreground quanzhou-street" width="1440" height="400" overflow="visible">
+    <defs>
+      <linearGradient id="quanzhou-paving" x2="0" y2="1">
+        <stop stop-color="#adb7b4"/><stop offset=".52" stop-color="#c5c7bd"/><stop offset="1" stop-color="#aeb7b4"/>
+      </linearGradient>
+      <linearGradient id="quanzhou-sidewalk" x2="0" y2="1">
+        <stop stop-color="#a2aaa5"/><stop offset="1" stop-color="#919d9c"/>
+      </linearGradient>
+      <linearGradient id="quanzhou-brick" x2=".23" y2="1">
+        <stop stop-color="#e5a28a"/><stop offset="1" stop-color="#bc6e5d"/>
+      </linearGradient>
+      <linearGradient id="quanzhou-tile" x2="0" y2="1">
+        <stop stop-color="#c76a54"/><stop offset="1" stop-color="#9f4e45"/>
+      </linearGradient>
+      <linearGradient id="quanzhou-stone" x2="1" y2=".12">
+        <stop stop-color="#f0d9ba"/><stop offset=".56" stop-color="#dbc2a9"/><stop offset=".57" stop-color="#b8a193"/><stop offset="1" stop-color="#a38d81"/>
+      </linearGradient>
+      <pattern id="quanzhou-bricks" width="29" height="12" patternUnits="userSpaceOnUse">
+        <path d="M0 0h29M0 6h29M7 0v6m15 0v6" fill="none" stroke="#ffe2b7" stroke-opacity=".39" stroke-width=".85"/>
+      </pattern>
+      <pattern id="quanzhou-tiles" width="11" height="11" patternUnits="userSpaceOnUse" patternTransform="skewX(14)">
+        <path d="M2 0v11" fill="none" stroke="#efac7a" stroke-opacity=".66" stroke-width="1.7"/>
+      </pattern>
+
+      <!-- One stone storey repeated at five scales for each of the octagonal pagodas. -->
+      <g id="quanzhou-pagoda-storey" stroke-linejoin="round">
+        <path d="m-45 5 20-13h50L45 5v39l-21 9h-48l-21-9Z" fill="url(#quanzhou-stone)" stroke="#9b8578" stroke-width="1.4"/>
+        <path d="m-50 41 24 9h51l25-9v7l-24 10h-52l-24-10Z" fill="#a59083"/>
+        <path d="m-50 41 24 9h51l25-9M-25 11v31m49-31v31m-64-16 10 4m-12 4 9 4m63-8 10-4m-7 12 9-4" fill="none" stroke="#f0d9ba" stroke-width="1.5"/>
+        <path d="M-7 42V26a7 7 0 0 1 14 0v16Z" fill="#76665e" stroke="#f2dec4" stroke-width="1.6"/>
+        <path d="M-18 37V24m36 13V24" stroke="#a08777" stroke-width="3" stroke-linecap="round"/>
+        <path d="M-53 8q20-5 29-18h48q13 14 29 18L26 19h-52Z" fill="#b39a85" stroke="#968176" stroke-width="1.6"/>
+        <path d="m-53 8 27 5h52l27-5m-77-17-2 22M24-9l2 22M-16-5l-4 16m10-16-3 16m9-16-1 16m9-16 1 16m9-16 3 16m9-16 5 16" fill="none" stroke="#ebcdae" stroke-width="1.45"/>
+        <path d="m-49 10 23 9h52l23-9" fill="none" stroke="#7a6b64" stroke-opacity=".44" stroke-width="1.5"/>
+      </g>
+      <g id="quanzhou-pagoda">
+        <ellipse cy="2" rx="64" ry="10" fill="#9a7b69" opacity=".22"/>
+        <path d="m-60-8 19-10h82l19 10v9H-60Z" fill="#a38c7d"/>
+        <path d="m-52-19 16-9h72l16 9v11H-52Z" fill="#c8ad93" stroke="#9a8376" stroke-width="1.6"/>
+        <path d="M-42-15h84M-55-5H55" stroke="#f0d5b4" stroke-width="2"/>
+        <use href="#quanzhou-pagoda-storey" transform="translate(0 -66)"/>
+        <use href="#quanzhou-pagoda-storey" transform="translate(0 -112) scale(.91)"/>
+        <use href="#quanzhou-pagoda-storey" transform="translate(0 -154) scale(.82)"/>
+        <use href="#quanzhou-pagoda-storey" transform="translate(0 -192) scale(.73)"/>
+        <use href="#quanzhou-pagoda-storey" transform="translate(0 -226) scale(.64)"/>
+        <path d="M-33-222q12-4 20-13L0-248l13 13q9 9 20 13l-16 6h-34Z" fill="#a18a7b" stroke="#8e776b" stroke-width="1.6" stroke-linejoin="round"/>
+        <path d="m-29-222 13 2h32l13-2m-29-22v24m-2-34h4m-2-2v9" fill="none" stroke="#e8caab" stroke-width="1.8" stroke-linecap="round"/>
+        <circle cy="-255" r="3.4" fill="#9b806e"/>
+      </g>
+
+      <g id="quanzhou-lantern" stroke-linecap="round">
+        <path d="M0 0v6m0 28v12m-3-6v5m6-5v5" stroke="#a9734e" stroke-width="1.5"/>
+        <ellipse cy="20" rx="12" ry="14" fill="#e9795c" stroke="#a9524b" stroke-width="1.4"/>
+        <ellipse cy="20" rx="6" ry="13" fill="none" stroke="#ffc77f" stroke-width="1.45"/>
+        <path d="M-6 7h12M-6 33H6" stroke="#a54e43" stroke-width="2.5"/>
+      </g>
+
+      <linearGradient id="quanzhou-shop-timber" x2=".15" y2="1">
+        <stop stop-color="#d1a477"/><stop offset="1" stop-color="#886349"/>
+      </linearGradient>
+      <linearGradient id="quanzhou-shop-light" x2="0" y2="1">
+        <stop stop-color="#5f4337"/><stop offset="1" stop-color="#9c7453"/>
+      </linearGradient>
+      <linearGradient id="quanzhou-roof-tiles" x2="0" y2="1">
+        <stop stop-color="#d38d66"/><stop offset="1" stop-color="#ac5d4c"/>
+      </linearGradient>
+
+      <g id="quanzhou-shop-awning" stroke-linejoin="round">
+        <path d="M6-9h81l10 11H-5Z" fill="currentColor" stroke="#6d554a" stroke-opacity=".65" stroke-width="1.15"/>
+        <path d="M15-9h10L22 2H10Zm23 0h10V2H36Zm23 0h10l3 11H62Zm23 0h4l9 11h-8Z" fill="#fff0ce" opacity=".79"/>
+        <path d="M-5 2H97v5q-6 5-13 0-6 5-13 0-6 5-13 0-6 5-13 0-6 5-13 0-6 5-13 0-6 5-12 0Q1 12-5 7Z" fill="currentColor" stroke="#68574d" stroke-opacity=".68" stroke-width="1"/>
+        <path d="M-2 2h97" stroke="#f5ddb6" stroke-width="1.4" opacity=".81"/>
+      </g>
+
+      <!-- Front elevations stay level. Depth comes from the roof and the short return walls. -->
+      <g id="quanzhou-timber-shop" stroke-linejoin="round">
+        <path d="M-7-2h125l7 6H-12Z" fill="#666657" opacity=".24"/>
+        <path d="M1-112h99v112H1Z" fill="#bc9974" stroke="#8c6a54" stroke-width="1.2"/>
+        <path d="m100-112 14-7v111l-14 8Z" fill="#9a795e" stroke="#876753" stroke-width="1.1"/>
+        <path d="M4-110h94v56H4Z" fill="url(#quanzhou-shop-timber)"/>
+        <path d="M15-101h31v37H15Zm44 0h30v37H59Z" fill="#66564a" stroke="#e0b990" stroke-width="2.65"/>
+        <path d="M19-98h12v31H19Zm44 0h12v31H63Z" fill="#957258"/>
+        <path d="M24-99v31m4-31v31m7-31v31m4-31v31m25-31v31m7-31v31m7-31v31m6-31v31" stroke="#c79b70" stroke-width="1.1" opacity=".85"/>
+        <path d="M3-78h96m-92 0v19m9-19v19m10-19v19m9-19v19m9-19v19m10-19v19m9-19v19m10-19v19m9-19v19m10-19v19" fill="none" stroke="#694f40" stroke-width="1.7"/>
+        <path d="M0-61h100v5H0Z" fill="#d0a479" stroke="#89664f" stroke-width="1.45"/>
+        <path d="M-8-110 12-134h105l-14 24Z" fill="url(#quanzhou-roof-tiles)" stroke="#986451" stroke-width="1.6"/>
+        <path d="M-5-110 14-132m-8 22 18-22m-7 22 18-22m-7 22 17-22m-6 22 17-22m-6 22 16-22m-5 22 16-22m-5 22 16-22m-5 22 16-22m-5 22 15-22M3-123h107" fill="none" stroke="#deb18b" stroke-width="1.3"/>
+        <path d="M-7-111h110l15-23m-112 1h111" fill="none" stroke="#f0c69a" stroke-width="2.2" stroke-linecap="round"/>
+        <path d="M-6-108h109v5H-6Z" fill="#815547"/>
+        <path d="M6-46h88v43H6Z" fill="url(#quanzhou-shop-light)" stroke="#81614d" stroke-width="1.4"/>
+        <path d="M12-37h49v11H12Zm52 0h24v34H64Z" fill="#594b40"/>
+        <path d="M65-33h20v10H65Z" fill="#8f9780"/>
+        <path d="M10-15h50v13H10Z" fill="#9d7157" stroke="#6b5144" stroke-width="1.25"/>
+        <path d="M11-16h48m8 11h16" stroke="#d4ad83" stroke-width="1.35"/>
+        <path d="M17-16v-7h10v7m7 0v-9h9v9m6 0v-6h6v6" fill="#dbb479" stroke="#8e6d4b" stroke-width="1.05"/>
+        <path d="M5-49v46m58-42v43m30-44v43" stroke="#d1aa84" stroke-width="2.5"/>
+        <use href="#quanzhou-shop-awning" transform="translate(4 -46)" color="#b9614f"/>
+      </g>
+
+      <g id="quanzhou-brick-shop" stroke-linejoin="round">
+        <path d="M-6-1h133l8 5H-11Z" fill="#625d50" opacity=".21"/>
+        <path d="m109-87 20-10v87l-20 10Z" fill="#ac6853" stroke="#9b6253" stroke-width="1.3"/>
+        <path d="M3 0v-87l53-31 53 31V0Z" fill="#c98567" stroke="#a16755" stroke-width="1.45"/>
+        <path d="M3 0v-87l53-31 53 31V0Z" fill="url(#quanzhou-bricks)"/>
+        <path d="M53-122 76-134l58 34-20 13Z" fill="url(#quanzhou-roof-tiles)" stroke="#a35c4f" stroke-width="1.6"/>
+        <path d="m66-115 21-12m-12 17 21-12m-12 17 20-12m-11 18 20-13m-11 18 19-12m-10 18 19-13M62-126l58 34" fill="none" stroke="#efae7e" stroke-width="1.45"/>
+        <path d="M-4-87 56-123l59 36-2 5-57-34L0-82Z" fill="#f0d6b4" stroke="#b47659" stroke-width="1.25"/>
+        <path d="m55-122 21-12 58 34M1-89l54-32 58 34m1 3 19-13" fill="none" stroke="#f8dbb6" stroke-width="1.65" stroke-linecap="round"/>
+        <path d="M6-84h100m-100 33h100" fill="none" stroke="#deb796" stroke-width="1.55"/>
+        <circle cx="56" cy="-95" r="5.6" fill="#aa6f5b" stroke="#e3ba92" stroke-width="1.5"/>
+        <path d="M15-77h26v22H15Zm56 0h26v22H71Z" fill="#68665a" stroke="#efccaa" stroke-width="2.65"/>
+        <path d="M28-77v22m56-22v22m-68-11h24m31 0h24" stroke="#c49f7c" stroke-width="1.55"/>
+        <path d="M8-46h96v42H8Z" fill="#744e41"/>
+        <path d="M15-39h23v32H15Zm58 0h23v32H73Z" fill="#ad775e" stroke="#d8ae88" stroke-width="1.8"/>
+        <path d="M45-43h22v38H45Z" fill="#54443a"/>
+        <path d="M3-7h39v7H3Zm66 0h40v7H69Z" fill="#c6b098"/>
+        <path d="M44-2h24" stroke="#dfc3a3" stroke-width="3"/>
+        <use href="#quanzhou-shop-awning" transform="translate(10 -45) scale(.92)" color="#689084"/>
+        <use href="#quanzhou-lantern" transform="translate(101 -66) scale(.45)"/>
+      </g>
+
+      <g id="quanzhou-arcade" stroke-linejoin="round">
+        <path d="M-6-3h145l8 8H-10Z" fill="#655e55" opacity=".22"/>
+        <path d="m130-128 15-9v127l-15 10Z" fill="#a86f61" stroke="#9b6d5f" stroke-width="1.4"/>
+        <path d="M0-130h130V0H0Z" fill="url(#quanzhou-brick)" stroke="#ad7a68" stroke-width="1.4"/>
+        <path d="M0-130h130V0H0Z" fill="url(#quanzhou-bricks)"/>
+        <path d="M-4-132 12-142h138l-16 10Z" fill="#c68c72" stroke="#a67864" stroke-width="1.45"/>
+        <path d="M-4-132h138v8H-4Zm4 63h130v7H0Z" fill="#f0d4ad" stroke="#b78871" stroke-width="1.3"/>
+        <path d="m134-132 16-10v8l-16 10Z" fill="#d0a384"/>
+        <path d="M10-82v-20q12-20 24 0v20Zm43 0v-20q12-20 24 0v20Zm43 0v-20q12-20 24 0v20Z" fill="#758777" stroke="#f0d0a5" stroke-width="2.5"/>
+        <path d="M22-108v26m43-26v26m43-26v26M11-96h22m21 0h22m21 0h22" stroke="#beaf93" stroke-width="1.2"/>
+        <path d="M9 0v-33q13-27 26 0V0Zm43 0v-33q13-27 26 0V0Zm43 0v-33q13-27 26 0V0Z" fill="#705548" stroke="#ecd0ac" stroke-width="3.8"/>
+        <path d="M14-4v-22h17v22Zm43 0v-22h17v22Zm43 0v-22h17v22Z" fill="#a47a5e"/>
+        <path d="M4-6h122m-120-56h117M6-73h118" stroke="#f4d7ac" stroke-width="1.6" opacity=".86"/>
+        <path d="M13-20h18m25-1h18m26 1h17" stroke="#d1a67c" stroke-width="1.65"/>
+        <use href="#quanzhou-lantern" transform="translate(44 -61) scale(.58)"/>
+        <use href="#quanzhou-lantern" transform="translate(86 -61) scale(.58)"/>
+      </g>
+
+      <g id="quanzhou-mural-wall" stroke-linejoin="round">
+        <path d="M-7-1h109l7 6H-11Z" fill="#655e53" opacity=".21"/>
+        <path d="m84-132 16-10v133L84 0Z" fill="#a8a99a" stroke="#939785" stroke-width="1.45"/>
+        <path d="m88-109 9-6v17l-9 5Zm0 40 9-6v17l-9 5Z" fill="#7f9082" stroke="#c9c4ae" stroke-width="1.25"/>
+        <path d="M91-111v16m0 24v16m-5 43 14-8" stroke="#c8c5b3" stroke-width="1.05"/>
+        <path d="M1-132h83V0H1Z" fill="#e0d6c3" stroke="#a79b87" stroke-width="1.55"/>
+        <path d="M5-124h76v9H5Z" fill="#c6bda9"/>
+        <path d="M12-113h60v94H12Z" fill="#ad5044"/>
+        <path d="M15-110h54v88H15Z" fill="#b95648"/>
+        <path d="M17-107h11m31 1h8m-49 81h12m35-62v8m-2 48v6" fill="none" stroke="#dc8470" stroke-width="1.3" stroke-linecap="round" opacity=".74"/>
+        <text class="quanzhou-mural-text" x="42" y="-76" fill="#fff1d9">泉<tspan x="42" dy="37">州</tspan></text>
+        <path d="M1-15h83V0H1Z" fill="#aaa89a" stroke="#95998a" stroke-width="1.3"/>
+        <path d="M5-10h75m-58-4v13m35-13v13" fill="none" stroke="#c6c2af" stroke-width="1.15"/>
+        <path d="M-3-132 13-142h89l-16 10Z" fill="#e8e0cf" stroke="#9e9989" stroke-width="1.45"/>
+        <path d="M17-142v-6h77v6Z" fill="#c5c0af" stroke="#a6a18f" stroke-width="1.2"/>
+        <path d="M-3-132h89v6H-3Z" fill="#d4cbb9" stroke="#a69a86" stroke-width="1.3"/>
+        <path d="m86-132 16-10v6l-16 10Z" fill="#b4b09f"/>
+      </g>
+
+      <g id="quanzhou-kaiyuan-gate" stroke-linejoin="round">
+        <path d="M-122 3h245l-8 7h-228Z" fill="#63716a" opacity=".22"/>
+        <path d="M-112-60h224V-4h-224Z" fill="#b96755" stroke="#8f5649" stroke-width="1.5"/>
+        <path d="M-112-60h224V-4h-224Z" fill="url(#quanzhou-bricks)"/>
+        <path d="M-91-48H91v40H-91Z" fill="#955244"/>
+        <path d="M-27-47h54v40h-54Z" fill="#524138"/>
+        <path d="M-23-43h46v30H-23Z" fill="#62564a"/>
+        <path d="M-13-37h26v16h-26Z" fill="#758371"/>
+        <path d="M-13-32h26m-16-4v14m6-14v14m6-14v14m-18-14v14" stroke="#c59e70" stroke-width="1.1"/>
+        <path d="M-14-20h28l12 12h-52Z" fill="#a29d87"/>
+        <path d="M-19-15h38m-22-3v8m9-8 3 8" fill="none" stroke="#c4baa0" stroke-width="1.15"/>
+        <path d="M-89-49v41m30-41v41m31-43v43m56-43v43m31-41v41m30-41v41" stroke="#e6cf9f" stroke-width="4.6"/>
+        <path d="M-111-11h81v8h-81Zm141 0h81v8H30Z" fill="#a8ab9a" stroke="#879384" stroke-width="1.3"/>
+        <path d="M-28-8h56l7 11h-70Z" fill="#c1c1ac" stroke="#959b8c" stroke-width="1.3"/>
+        <path d="M-31-4h62m-65 4h68" stroke="#e5e1c7" stroke-width="1.3"/>
+        <path d="M-112-47h224v-9h-224Z" fill="#754b42"/>
+        <path d="M-115-55q15-13 24-29 23 5 50 3h82q26 2 50-3 9 16 24 29-46 8-115 8-69 0-115-8Z" fill="url(#quanzhou-tile)" stroke="#8d534a" stroke-width="1.9"/>
+        <path d="M-115-55q15-13 24-29 23 5 50 3h82q26 2 50-3 9 16 24 29-46 8-115 8-69 0-115-8Z" fill="url(#quanzhou-tiles)"/>
+        <path d="M-100-96q19 18 48 13h104q29 5 48-13-10 18-34 18l-29-2h-74l-29 2q-24 0-34-18Z" fill="#9b5746" stroke="#865141" stroke-width="1.45"/>
+        <path d="M-98-93q18 15 46 11h104q28 4 46-11M-110-56q49 7 110 7 63 0 110-7" fill="none" stroke="#f0b47e" stroke-width="1.7" stroke-linecap="round"/>
+        <path d="M-17-53h34v13h-34Z" fill="#f0dbac" stroke="#754f43" stroke-width="1.4"/>
+        <text class="quanzhou-inscription" y="-43" font-size="9.5" fill="#61413b">雲 紫</text>
+        <path d="M-27-43h5v35h-5Zm49 0h5v35h-5Z" fill="#5c4940"/>
+        <path d="M-26-41v25m50-25v25" stroke="#d9a46c" stroke-width="1.35" stroke-dasharray="2 1.1"/>
+        <path d="M-81-25v10h13v-10Zm149 0v10h13v-10Z" fill="#d0a878" stroke="#74554a" stroke-width="1.35"/>
+        <path d="M-106-29h11v18h-11Zm201 0h11v18H95Z" fill="#bd8762" stroke="#e4bf90" stroke-width="1.2"/>
+      </g>
+      <g id="quanzhou-kaiyuan">
+        <use href="#quanzhou-pagoda" transform="translate(-66 -15) scale(.80 .86)"/>
+        <use href="#quanzhou-pagoda" transform="translate(66 -12) scale(.88 .95)"/>
+        <use href="#quanzhou-banyan" transform="translate(-96 -2) scale(.50)"/>
+        <use href="#quanzhou-banyan" transform="translate(107 0) scale(.51)"/>
+        <use href="#quanzhou-kaiyuan-gate"/>
+      </g>
+
+      <g id="quanzhou-distant-gable" stroke-linejoin="round">
+        <path d="M3 0v-22l29-17 29 17V0Z" fill="#c9a38a"/>
+        <path d="m60-23 12-7v24L60 0Z" fill="#b28c77"/>
+        <path d="m31-41 12-7 32 18-12 7Z" fill="#c58265"/>
+        <path d="m1-22 31-18 31 18M6-19h51" fill="none" stroke="#e7c5a3" stroke-width="2.4"/>
+        <path d="M14-15h11v10H14Zm25 0h11v10H39Z" fill="#968779" stroke="#e2c7a9" stroke-width="1.9"/>
+      </g>
+      <g id="quanzhou-roofline">
+        <path d="M0 72V38h49V24h59v19h32V25h61v19h43V32h60v7h30V27h71v17h33V28h62v6h42v38Z" fill="#c2a88f"/>
+        <path d="M6 38h45m-3-14h61m29 1h64m43 7h60m29-5h70m32 1h65m2 6h38" fill="none" stroke="#e0bd9e" stroke-width="3"/>
+        <use href="#quanzhou-distant-gable" transform="translate(-5 68) scale(.89)"/>
+        <use href="#quanzhou-distant-gable" transform="translate(48 67) scale(1.1)"/>
+        <use href="#quanzhou-distant-gable" transform="translate(150 67) scale(.97)"/>
+        <use href="#quanzhou-distant-gable" transform="translate(219 69) scale(.78)"/>
+        <use href="#quanzhou-distant-gable" transform="translate(283 68) scale(1.12)"/>
+        <use href="#quanzhou-distant-gable" transform="translate(374 68) scale(.83)"/>
+        <use href="#quanzhou-distant-gable" transform="translate(470 69) scale(1.08)"/>
+      </g>
+
+      <g id="quanzhou-street-lanterns">
+        <path d="M0 0q89 34 187 5" fill="none" stroke="#775e4e" stroke-width="1.45" stroke-linecap="round"/>
+        <use href="#quanzhou-lantern" transform="translate(21 7) scale(.51)"/>
+        <use href="#quanzhou-lantern" transform="translate(55 13) scale(.54)"/>
+        <use href="#quanzhou-lantern" transform="translate(93 16) scale(.56)"/>
+        <use href="#quanzhou-lantern" transform="translate(131 15) scale(.54)"/>
+        <use href="#quanzhou-lantern" transform="translate(166 10) scale(.51)"/>
+      </g>
+      <g id="quanzhou-walker-coat">
+        <path d="M-8-42q6-3 13 0l6 21q-11 4-20-1Z" fill="currentColor" stroke="#666257" stroke-width="1.05"/>
+        <path d="M-5-41v13m11 3-2 2" fill="none" stroke="#fff3e2" stroke-opacity=".58" stroke-width="1.45"/>
+      </g>
+      <g id="quanzhou-walker-head" stroke-linecap="round">
+        <circle cy="-48" r="8" fill="#e9b997" stroke="#a4765f" stroke-width=".85"/>
+        <path d="M-8-47q-3-8 3-10 9-4 13 5l-3 1-5-4q-4 4-8 8Z" fill="#584842"/>
+        <path d="M4-48h.1m-3 5 3-1" stroke="#8d6651" stroke-width="1.1"/>
+      </g>
+      <ellipse id="quanzhou-walker-shadow" cx="1" cy="1" rx="14" ry="4" fill="#576c63" opacity=".20"/>
+      <g id="quanzhou-walker" stroke-linejoin="round" stroke-linecap="round">
+        <use href="#quanzhou-walker-shadow"/>
+        <path d="m-6-20-3 10-4 9m17-19 6 9 1 10" fill="none" stroke="#5b574f" stroke-width="4.3"/>
+        <path d="m-17-1 4 0m24 0h4" stroke="#55554c" stroke-width="3.1"/>
+        <use href="#quanzhou-walker-coat"/>
+        <path d="M-7-40q-6 4-8 13m20-12 5 8 5 4" fill="none" stroke="currentColor" stroke-width="4.2"/>
+        <path d="M-15-27l-1 2m31-2 2 2" stroke="#d9a47d" stroke-width="2.5"/>
+        <use href="#quanzhou-walker-head"/>
+      </g>
+      <g id="quanzhou-walker-leg">
+        <path d="M0-23q-1 11 1 22" fill="none" stroke="#5b574f" stroke-width="4.3"/>
+        <path d="M1-1h4" fill="none" stroke="#55554c" stroke-width="3.1"/>
+      </g>
+      <g id="quanzhou-walker-arm">
+        <path d="M0-39q-3 8-1 13" fill="none" stroke="#666257" stroke-width="5.5"/>
+        <path d="M0-39q-3 8-1 13" fill="none" stroke="currentColor" stroke-width="4"/>
+        <path d="m-1-26 1 2" fill="none" stroke="#d9a47d" stroke-width="2.9"/>
+      </g>
+      <g id="quanzhou-walking-figure" stroke-linejoin="round" stroke-linecap="round">
+        <use href="#quanzhou-walker-shadow"/>
+        <use class="quanzhou-walk-limb quanzhou-walk-leg quanzhou-walk-limb-back" x="3" href="#quanzhou-walker-leg" opacity=".75"/>
+        <use class="quanzhou-walk-limb quanzhou-walk-leg" x="-4" href="#quanzhou-walker-leg"/>
+        <g class="quanzhou-walk-body">
+          <use class="quanzhou-walk-limb quanzhou-walk-arm" x="6" href="#quanzhou-walker-arm" opacity=".8"/>
+          <use href="#quanzhou-walker-coat"/>
+          <use class="quanzhou-walk-limb quanzhou-walk-arm quanzhou-walk-limb-back" x="-6" href="#quanzhou-walker-arm"/>
+          <use href="#quanzhou-walker-head"/>
+        </g>
+      </g>
+      <g id="quanzhou-shopper" stroke-linejoin="round" stroke-linecap="round">
+        <ellipse cx="1" cy="1" rx="17" ry="4" fill="#576c63" opacity=".21"/>
+        <path d="m-6-16-3 15-4 1m18-16 3 15h5" fill="none" stroke="#5b5750" stroke-width="3.7"/>
+        <path d="M-7-39q8-4 14 1l5 21q-11 5-24 1Z" fill="currentColor" stroke="#68594e" stroke-width="1.05"/>
+        <path d="M-7-36q-4 7-9 10m22-10 4 8 6-1" fill="none" stroke="currentColor" stroke-width="4"/>
+        <path d="M-17-26l-1 2m34-5 2-1" stroke="#bb896f" stroke-width="2.6"/>
+        <circle cy="-47" r="8.4" fill="#dda783" stroke="#9e705d" stroke-width=".85"/>
+        <path d="M-9-45q-5-8 2-12 9-4 15 4l-4 3-9-1Z" fill="#5d4947"/>
+        <path d="M-6-46q0 9-3 11l-4-1q4-4 4-11" fill="#5d4947"/>
+        <path d="M-3-46h.1M1-42h3" stroke="#8c5f54" stroke-width="1"/>
+        <path d="M13-24q0-6 4-6 5 0 5 6m-10 0h11l2 12-14 1Z" fill="#e4c48a" stroke="#8c7559" stroke-width="1.15"/>
+      </g>
+      <g id="quanzhou-child" stroke-linejoin="round" stroke-linecap="round">
+        <ellipse cx="1" cy="1" rx="13" ry="3" fill="#576c63" opacity=".20"/>
+        <path d="m-5-14-3 13-3 1m16-14 3 12 3 1" fill="none" stroke="#676456" stroke-width="3.2"/>
+        <path d="M-7-29q5-4 12-1l5 15q-11 4-21 0Z" fill="currentColor" stroke="#6c6253" stroke-width="1"/>
+        <path d="m-6-28-8 5m19-6 9-6" fill="none" stroke="currentColor" stroke-width="3.6"/>
+        <circle cx="-1" cy="-36.5" r="7" fill="#f0bc94" stroke="#aa785e" stroke-width=".8"/>
+        <path d="M-8-36q-3-10 6-10 7-1 9 8l-5-4q-5 3-10 6Z" fill="#665044"/>
+        <path d="M3-36h.1m-5 4 4-1" stroke="#9a6b55" stroke-width="1"/>
+      </g>
+      <g id="quanzhou-market-baskets" stroke-linejoin="round">
+        <ellipse cy="1" rx="34" ry="6" fill="#687466" opacity=".23"/>
+        <path d="M-30-16h30l-4 16h-22Zm32 3h27l-5 13H6Z" fill="#ab7954" stroke="#805e49" stroke-width="1.25"/>
+        <ellipse cx="-15" cy="-15" rx="15" ry="5" fill="#dcb473" stroke="#9a714b" stroke-width="1.35"/>
+        <ellipse cx="15.5" cy="-13" rx="13.5" ry="4" fill="#9eb581" stroke="#9a714b" stroke-width="1.3"/>
+        <path d="M-26-15q-2-6 4-7 4 1 4 6 1-5 5-6 5 0 6 6Zm34 3q2-8 5-7l2 6q3-8 7-6l-1 7" fill="#db925f" stroke="#9f714f" stroke-width="1.05"/>
+        <path d="M-27-9h24m-20 4h17m12-3h18M9-4h14" fill="none" stroke="#dbad7a" stroke-width="1.15"/>
+      </g>
+
+      <g id="quanzhou-banyan">
+        <path d="M-22 0q18-12 13-41l-13-19 5-4L0-46l10-32 7 2-8 32Q5-13 23 0Z" fill="#967462"/>
+        <path d="M-22-21q26-9 24 19m18-42q-9 24-6 38m-35-37q2 27-6 37" fill="none" stroke="#967462" stroke-width="2.1" stroke-linecap="round"/>
+        <path d="M-48-48q-17-9-9-22-4-14 13-20 4-11 24-9 13-18 32-9 17-6 34 10 14 0 17 13 15 10 5 27-8 10-30 7-12 11-30 7-17 5-33-3-15 4-23-1Z" fill="#6f9e7e" stroke="#648d75" stroke-width="1.6"/>
+        <path d="M-52-70q12-5 24 0-5-13 12-17 6-10 23-9 13-6 23 7 15-2 20 9 4 7 0 13-16-6-29 2-12-6-27 1-22-7-46-6Z" fill="#8fba8b"/>
+        <path d="M-58-61q19 13 35 5 8 12 29 5 19 10 35-4 16 4 26-4-9 16-28 13-18 10-31 6-17 5-34-4-19 7-32-17Z" fill="#548e76"/>
+        <path d="M-34-79q8-4 15-1m11-11q9-4 15 0m20 8q9-2 14 3" fill="none" stroke="#b4ce9e" stroke-width="2.8" stroke-linecap="round"/>
+      </g>
+
+      <g id="quanzhou-planter">
+        <path d="M-4 0Q-21-10-21-25-7-26-2-10-2-29 11-33q10 13-10 26 14-11 25-8Q23-4 6 0Z" fill="#72a581" stroke="#588770" stroke-width="1.5" stroke-linejoin="round"/>
+        <path d="M-12-22q7 8 10 19m11-24Q1-18 0 0m20-10L5-2" fill="none" stroke="#aad09a" stroke-width="1.6" stroke-linecap="round"/>
+        <path d="M-13-2h26l-4 19H-9Z" fill="#b76a52" stroke="#9e6353" stroke-width="1.4"/>
+        <path d="M-14-4h28v5h-28Z" fill="#e19871" stroke="#9e6353" stroke-width="1.4"/>
+      </g>
+
+      <g id="quanzhou-street-sign" font-family="PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif" text-anchor="middle">
+        <path d="M-23-7v40m46-40v40" stroke="#806251" stroke-width="4" stroke-linecap="round"/>
+        <rect x="-36" y="-24" width="72" height="35" rx="7" fill="#5e9182" stroke="#466d64" stroke-width="1.8"/>
+        <rect x="-32" y="-20" width="64" height="27" rx="4" fill="none" stroke="#f5dfab" stroke-width="1.4"/>
+        <text y=".5" fill="#fff4d6" font-size="18" letter-spacing="2" font-weight="700">西街</text>
+      </g>
+
+      <g id="quanzhou-snack-stand" stroke-linejoin="round">
+        <ellipse cy="3" rx="73" ry="12" fill="#9c6f5c" opacity=".23"/>
+        <path d="M-47-81v76m95-76v76" stroke="#8d6250" stroke-width="5"/>
+        <path d="M-53-40H51v41H-53Z" fill="#c88360" stroke="#a76851" stroke-width="1.65"/>
+        <path d="M-46-31h90v24h-90Z" fill="#eab985" stroke="#a76851" stroke-width="1.4"/>
+        <path d="M-63-49H61v10H-63Z" fill="#8b6551" stroke="#71544a" stroke-width="1.6"/>
+        <path d="M-64-50h126" stroke="#f2c69a" stroke-width="2.4" stroke-linecap="round"/>
+        <ellipse cx="26" cy="-52" rx="23" ry="4.5" fill="#ecdfbd" stroke="#a88f74" stroke-width="1.3"/>
+        <path d="m13-57 18-4q6 1 5 6l-18 4q-4 0-5-6Zm12-5 14-1q5 0 5 4l-15 3Z" fill="#fff0c9" stroke="#bf986c" stroke-width="1.1"/>
+        <path d="M-39-60q2 13 15 13t14-13Z" fill="#91b9a8" stroke="#618678" stroke-width="1.5"/>
+        <ellipse cx="-24.5" cy="-60" rx="14.5" ry="4.2" fill="#f9d99e" stroke="#618678" stroke-width="1.4"/>
+        <path d="m-32-60 4-1m5 2 3-2m-3-4 9-8" stroke="#7e9574" stroke-width="1.5" stroke-linecap="round"/>
+        <path d="M-58-102H55L67-82H-70Z" fill="#f8deaa" stroke="#ad6758" stroke-width="1.7"/>
+        <path d="M-58-102h17l-8 20h-21Zm34 0h17l-2 20h-20Zm35 0h16l5 20H11Zm33 0h11l12 20H48Z" fill="#c5725b"/>
+        <path d="M-70-82H67v5q-9 7-18 0-10 7-20 0-9 7-19 0-10 7-20 0-9 7-19 0-10 7-20 0-12 7-21 0Z" fill="#edc994" stroke="#b7775f" stroke-width="1.3"/>
+        <rect x="-28" y="-91" width="55" height="15" rx="2.4" fill="#648d78" stroke="#4b6c60" stroke-width="1.25"/>
+        <text x="-.5" y="-80" text-anchor="middle" fill="#fff4d3" font-family="PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="10" font-weight="700">面线糊</text>
+        <text y="-13" text-anchor="middle" fill="#7a4a3a" font-family="PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="13" font-weight="700">润饼</text>
+      </g>
+
+      <g id="quanzhou-flower-visitor">
+        <ellipse cy="1" rx="20" ry="4.5" fill="#a47763" opacity=".23"/>
+        <path d="m-9-21-3 21-6 1m25-22 3 21 7 1" fill="none" stroke="#66534f" stroke-width="4" stroke-linecap="round"/>
+        <path d="M-10-45q-7 7-7 27 17 7 34 0l-6-27Z" fill="#79a899" stroke="#587c71" stroke-width="1.4"/>
+        <path d="M2-45q4 11 12 11m-18-5-7 11" fill="none" stroke="#c9dfb2" stroke-width="2.3" stroke-linecap="round"/>
+        <circle cy="-54" r="12.5" fill="#f2bd99" stroke="#aa7c67" stroke-width="1.35"/>
+        <path d="M-12-51q-5-16 9-17 15-2 15 11l-6-6q-9 8-18 12Z" fill="#624c49"/>
+        <path d="M-4-52h.1m10 0h.1m-7 5q3 2 6-1" fill="none" stroke="#725044" stroke-width="1.4" stroke-linecap="round"/>
+        <g stroke="#ae715e" stroke-width="1.15">
+          <circle cx="-12" cy="-62" r="5" fill="#f49694"/><circle cx="-6" cy="-68" r="5.5" fill="#f8d391"/>
+          <circle cx="2" cy="-69" r="5.2" fill="#fff0bd"/><circle cx="10" cy="-66" r="5" fill="#e57d77"/>
+        </g>
+        <path d="M-12-62h.1m6-6h.1m8-1h.1m8 3h.1" stroke="#a86457" stroke-width="1.6" stroke-linecap="round"/>
+      </g>
+
+      <g id="quanzhou-puppet-stage" stroke-linejoin="round">
+        <ellipse cy="6" rx="56" ry="8" fill="#a77763" opacity=".2"/>
+        <path d="M-46-73h92V0h-92Z" fill="#a75f54" stroke="#94584d" stroke-width="1.65"/>
+        <path d="M-37-63h74v46h-74Z" fill="#644f4c" stroke="#d4a47b" stroke-width="2"/>
+        <path d="M-36-63h72v7q-10 6-18 0-10 6-18 0-10 6-18 0-10 6-18 0Z" fill="#e7bb86"/>
+        <path d="M-36-55q8 12 3 36h-4Zm72 0q-8 12-3 36h4Z" fill="#df8a73"/>
+        <path d="M-14-55v18m9-18v18m11-18v17m9-17v18" fill="none" stroke="#dbc4a6" stroke-width=".9"/>
+        <path d="M-10-43l-7 8 5 3-2 9h12l-1-9 5-3-8-8Z" fill="#e2a35f" stroke="#a56a50" stroke-width="1"/>
+        <circle cx="-8" cy="-46" r="4.5" fill="#f6cb94"/><path d="M-13-47q0-5 5-5t5 5Z" fill="#de9975"/>
+        <path d="M8-41l-6 8 4 2-2 10h13l-1-10 5-4-8-6Z" fill="#8ab2a2" stroke="#547b73" stroke-width="1"/>
+        <circle cx="11" cy="-45" r="4.5" fill="#f6cb94"/><path d="M6-46q0-5 5-5t5 5Z" fill="#8fb3a2"/>
+        <path d="M-52-79q6 6 14 3h76q9 3 14-3l-6 13h-92Z" fill="#b17057" stroke="#8c5549" stroke-width="1.8"/>
+        <path d="M-48-72h96M-49-4h98v8h-98Z" fill="#e5b680" stroke="#aa735a" stroke-width="1.45"/>
+        <text y="-6" text-anchor="middle" fill="#ffe4ae" font-family="PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="9" font-weight="700">提线木偶</text>
+      </g>
+
+      <pattern id="quanzhou-granite" width="87" height="46" patternUnits="userSpaceOnUse">
+        <path d="M3 12h2m17 27h1m11-32h2m7 19h2m12-11h1m16 25h3m9-25h1M11 23h1m53 6h2" stroke="#59666a" stroke-width=".85" stroke-linecap="round" opacity=".23"/>
+        <path d="M12 4h2m19 14h2m15 21h2m25-31h2m-8 25h1M5 31h2m50-8h1" stroke="#f4f4e9" stroke-width=".9" stroke-linecap="round" opacity=".43"/>
+      </pattern>
+      <clipPath id="quanzhou-road-bed">
+        <path d="M651 2h138l511 238H140Z"/>
+      </clipPath>
+
+      <!-- Staggered granite slabs widen toward the viewer between the curbs. -->
+      <g id="quanzhou-pavers">
+        <path d="M0 13 651 2h138l651 11v227H0Z" fill="url(#quanzhou-sidewalk)"/>
+        <path d="M651 2h138l511 238H140Z" fill="url(#quanzhou-paving)"/>
+        <g clip-path="url(#quanzhou-road-bed)">
+          <path d="M664.9 24 687.7 24 682.9 32 656.8 32ZM771.9 41 800.3 41 811.6 51 779.2 51ZM583.8 51 622.4 51 609.2 62 565.3 62ZM680.2 74 728 74 729.1 87 675.2 87ZM756.7 87 804.5 87 814.6 101 761.1 101ZM512.9 116 568.8 116 552.2 132 490.2 132ZM940.7 132 1003.4 132 1033.1 149 963.8 149ZM537.7 149 613.1 149 602.3 167 519.4 167ZM728.5 167 824.1 167 834.2 186 729.3 186ZM318.1 186 411.9 186 383.4 206 280.9 206ZM945.1 206 1039.4 206 1067.8 227 965.1 227ZM564.3 227 682.5 227 680.6 240 556.4 240ZM1014.8 227 1114.2 227 1134.1 240 1029.7 240Z" fill="#eff1e6" opacity=".27"/>
+          <path d="M736.5 24 758.6 24 764.3 32 738.9 32ZM645.8 41 678.8 41 673 51 635.3 51ZM664.2 62 706.5 62 704.8 74 656.9 74ZM546.9 74 592.1 74 576.1 87 525.3 87ZM856.3 87 901.6 87 923.3 101 872.6 101ZM726.8 101 790.4 101 798.4 116 727.5 116ZM449.2 132 526.4 132 506.2 149 420.8 149ZM847.7 149 926.9 149 947.7 167 860.5 167ZM563.4 167 646.4 167 639.3 186 548.3 186ZM789.6 186 877.8 186 892.4 206 796 206ZM436.1 206 526.3 206 509.1 227 410.8 227ZM682.5 227 796.2 227 800 240 680.6 240Z" fill="#7a8889" opacity=".14"/>
+          <path d="M651 2 140 240h67L658 2Zm138 0h-6l456 238h61Z" fill="#6f827d" opacity=".13"/>
+          <path d="M0 6h1440M0 11h1440M0 17h1440M0 24h1440M0 32h1440M0 41h1440M0 51h1440M0 62h1440M0 74h1440M0 87h1440M0 101h1440M0 116h1440M0 132h1440M0 149h1440M0 167h1440M0 186h1440M0 206h1440M0 227h1440" transform="translate(0 1.3)" fill="none" stroke="#eff0e5" stroke-width="1.05" opacity=".40"/>
+          <path d="M0 6h1440M0 11h1440M0 17h1440M0 24h1440M0 32h1440M0 41h1440M0 51h1440M0 62h1440M0 74h1440M0 87h1440M0 101h1440M0 116h1440M0 132h1440M0 149h1440M0 167h1440M0 186h1440M0 206h1440M0 227h1440" fill="none" stroke="#758280" stroke-width="1.15" opacity=".54"/>
+          <g fill="none" stroke="#758280" stroke-width="1.1" opacity=".50">
+            <path d="M660 2 652.5 6M673.9 2 668.2 6M687.6 2 683.5 6M701.1 2 698.7 6M714.5 2 713.8 6M730.1 2 731.3 6M743.2 2 746.1 6M757.4 2 762.1 6M769.8 2 776 6"/>
+            <path d="M660.6 6 652.3 11M676.2 6 670.2 11M690.1 6 685.9 11M706.8 6 705 11M721.9 6 722.1 11M739.4 6 742.1 11M754.1 6 758.9 11M768.6 6 775.3 11M784.1 6 793 11"/>
+            <path d="M642.1 11 630.7 17M661.7 11 653.2 17M677.4 11 671.2 17M696.5 11 693.1 17M713.6 11 712.7 17M731.8 11 733.6 17M750.4 11 754.8 17M766.8 11 773.6 17M784.5 11 793.9 17"/>
+            <path d="M641.3 17 629.6 24M663.7 17 655.4 24M681.7 17 676.1 24M701.6 17 698.8 24M723.2 17 723.7 24M744.1 17 747.7 24M765.3 17 772.1 24M784.2 17 793.7 24M802.4 17 814.6 24"/>
+            <path d="M618.4 24 603.4 32M641.9 24 630.3 32M664.9 24 656.8 32M687.7 24 682.9 32M712.6 24 711.5 32M736.5 24 738.9 32M758.6 24 764.3 32M782.5 24 791.8 32M803.5 24 815.8 32"/>
+            <path d="M617.3 32 602.4 41M644.2 32 633.2 41M670.6 32 663.5 41M696.8 32 693.4 41M722.7 32 723.1 41M752.8 32 757.6 41M778.2 32 786.6 41M805.7 32 818.1 41M829.7 32 845.5 41"/>
+            <path d="M587.7 41 569.1 51M618.6 41 604.3 51M645.8 41 635.3 51M678.8 41 673 51M708.4 41 706.8 51M742.9 41 746.1 51M771.9 41 779.2 51M800.3 41 811.6 51M830.9 41 846.5 51"/>
+            <path d="M583.8 51 565.3 62M622.4 51 609.2 62M653.5 51 644.4 62M691.1 51 687.2 62M724.9 51 725.5 62M760.8 51 766.3 62M797.3 51 807.8 62M829.7 51 844.6 62M864.6 51 884.2 62"/>
+            <path d="M546.3 62 523.7 74M590.2 62 573.3 74M625.4 62 613.1 74M664.2 62 656.9 74M706.5 62 704.8 74M747.3 62 750.9 74M788.8 62 797.8 74M825.6 62 839.4 74M861.2 62 879.6 74"/>
+            <path d="M546.9 74 525.3 87M592.1 74 576.1 87M636.4 74 625.9 87M680.2 74 675.2 87M728 74 729.1 87M774.1 74 780.9 87M816.6 74 828.6 87M862.6 74 880.5 87M902.9 74 925.7 87"/>
+            <path d="M501.2 87 475 101M552 87 531.9 101M601.8 87 587.7 101M651.1 87 642.9 101M699.9 87 697.5 101M756.7 87 761.1 101M804.5 87 814.6 101M856.3 87 872.6 101M901.6 87 923.3 101"/>
+            <path d="M504.3 101 479.7 116M561.2 101 543 116M611.3 101 598.9 116M672.1 101 666.7 116M726.8 101 727.5 116M790.4 101 798.4 116M843.9 101 858.1 116M896.3 101 916.4 116M952.6 101 979.2 116"/>
+            <path d="M443.3 116 413 132M512.9 116 490.2 132M568.8 116 552.2 132M636.5 116 627.4 132M697.4 116 694.9 132M762 116 766.6 132M827.9 116 839.8 132M886.3 116 904.5 132M949 116 974.1 132"/>
+            <path d="M449.2 132 420.8 149M526.4 132 506.2 149M588.4 132 574.6 149M656.6 132 650 149M731.1 132 732.3 149M802.9 132 811.5 149M876 132 892.3 149M940.7 132 963.8 149M1003.4 132 1033.1 149"/>
+            <path d="M383.8 149 350.1 167M461.5 149 435.6 167M537.7 149 519.4 167M613.1 149 602.3 167M695.4 149 692.9 167M774.6 149 780.1 167M847.7 149 860.5 167M926.9 149 947.7 167M996.2 149 1023.9 167"/>
+            <path d="M394.1 167 362.7 186M479.6 167 456.4 186M563.4 167 548.3 186M646.4 167 639.3 186M728.5 167 729.3 186M824.1 167 834.2 186M904.5 167 922.3 186M991.7 167 1017.9 186M1067.9 167 1101.5 186"/>
+            <path d="M318.1 186 280.9 206M411.9 186 383.4 206M494.5 186 473.6 206M594.7 186 583.1 206M684.7 186 681.5 206M789.6 186 796 206M877.8 186 892.4 206M964.1 186 986.7 206M1056.9 186 1088.1 206"/>
+            <path d="M323.5 206 288.3 227M436.1 206 410.8 227M526.3 206 509.1 227M635.8 206 628.4 227M734.2 206 735.5 227M838.6 206 849.2 227M945.1 206 965.1 227M1039.4 206 1067.8 227M1140.8 206 1178.2 227"/>
+            <path d="M235.3 227 210.8 240M357.8 227 339.5 240M456.1 227 442.8 240M564.3 227 556.4 240M682.5 227 680.6 240M796.2 227 800 240M912.1 227 921.8 240M1014.8 227 1029.7 240M1114.2 227 1134.1 240"/>
+          </g>
+        </g>
+        <path d="M0 33 609 20m222 0 609 13M0 59l525-3m390 0 525 3M0 86l453 4m534 0 453-4M0 119l382 5m676 0 382-5M0 157l291 8m858 0 291-8M0 199l197 6m1046 0 197-6" fill="none" stroke="#6d7c7b" stroke-width="1.6" opacity=".30"/>
+        <path d="m625 2 9 0L95 240H59ZM806 2h9l566 238h-36Z" fill="#869894" opacity=".49"/>
+        <path d="m644 2 7 0L140 240H113ZM789 2h7l531 238h-27Z" fill="#c8ccc0"/>
+        <path d="M644 4 121 240M796 4l523 236" fill="none" stroke="#eeede2" stroke-width="1.65" opacity=".78"/>
+        <path d="M651 2 140 240M789 2l511 238" fill="none" stroke="#778683" stroke-width="2"/>
+        <path d="M0 13 651 2h138l651 11v227H0Z" fill="url(#quanzhou-granite)"/>
+      </g>
+
+      <radialGradient id="quanzhou-bollard-light" cx=".36" cy=".24" r=".76">
+        <stop stop-color="#ebe9db"/><stop offset=".72" stop-color="#b7bdb6"/><stop offset="1" stop-color="#879892"/>
+      </radialGradient>
+      <g id="quanzhou-bollard">
+        <ellipse cx="5" cy="1" rx="16" ry="4" fill="#596868" opacity=".22"/>
+        <path d="M-9-5 9-5l4 5q-13 4-26 0Z" fill="#879590"/>
+        <circle cy="-12" r="10.5" fill="url(#quanzhou-bollard-light)" stroke="#a0aba5" stroke-width=".9"/>
+      </g>
+
+      <linearGradient id="quanzhou-river" x2="0" y2="1">
+        <stop stop-color="#a3c3b5"/><stop offset=".46" stop-color="#80afb0"/><stop offset="1" stop-color="#6499a2"/>
+      </linearGradient>
+      <linearGradient id="quanzhou-pier-stone" x2=".14" y2="1">
+        <stop stop-color="#a5ad9e"/><stop offset=".66" stop-color="#788b82"/><stop offset="1" stop-color="#536e67"/>
+      </linearGradient>
+      <pattern id="quanzhou-quay-stones" width="36" height="16" patternUnits="userSpaceOnUse">
+        <rect width="36" height="16" fill="#8b9c91"/>
+        <path d="M0 0h36M0 8h36M12 0v8m19 0v8" stroke="#b7beb0" stroke-width="1"/>
+      </pattern>
+      <path id="quanzhou-city-bank" d="M0 350c98 0 177-8 249-19 75-10 136-24 179-45 36-18 52-41 61-65l127 5 101-4 72 5 113-10 127 5 152-9 259 14v213H0Z"/>
+      <clipPath id="quanzhou-city-pavement">
+        <use href="#quanzhou-city-bank"/>
+      </clipPath>
+      <clipPath id="quanzhou-quayside">
+        <rect width="486" height="370"/>
+      </clipPath>
+
+      <g id="quanzhou-oyster" stroke-linejoin="round">
+        <path d="M-3 3q-2-3 0-5l2-1 2 1q3 2 2 4L0 4Z" fill="#e2dcca" stroke="#8c9885" stroke-width=".7"/>
+        <path d="M-2-1-1 2 0 3m0-5 1 4 1 1" fill="none" stroke="#b5a98f" stroke-width=".63" stroke-linecap="round"/>
+      </g>
+      <g id="quanzhou-oyster-bed">
+        <path d="M-12 2q2-6 7-6 4-3 7 1 6-3 8 1l3 5-8 4-16-2Z" fill="#b9b49c" opacity=".65"/>
+        <use href="#quanzhou-oyster" transform="translate(-9 3) rotate(-28)"/>
+        <use href="#quanzhou-oyster" transform="translate(-5 -1) rotate(15) scale(.9)"/>
+        <use href="#quanzhou-oyster" transform="translate(-1 3) rotate(43) scale(1.16)"/>
+        <use href="#quanzhou-oyster" transform="translate(4 0) rotate(-19)"/>
+        <use href="#quanzhou-oyster" transform="translate(9 3) rotate(32) scale(.77)"/>
+      </g>
+      <g id="quanzhou-bridge-pier" stroke-linejoin="round">
+        <!-- The upstream cutwater projects well beyond the pier shaft. -->
+        <path d="M-17-10 16-14v29l-34 9Z" fill="url(#quanzhou-pier-stone)" stroke="#657a70" stroke-width="1.45"/>
+        <path d="m-18 10 34-5 3 27Q-5 47-46 52l2-29Z" fill="url(#quanzhou-pier-stone)" stroke="#526e65" stroke-width="1.5"/>
+        <path d="m-44 23 32-5 28-13v30Q-6 48-46 52Z" fill="url(#quanzhou-pier-stone)" stroke="#596f66" stroke-width="1.45"/>
+        <path d="m-44 23 26-13 34-5q-13 9-27 14Z" fill="#b9bfad" stroke="#758a7d" stroke-width="1.3"/>
+        <path d="m-19 11 8 8m5-11 9 4m-39 7 28-6 19-6m-22-11 26-4m-32 12 33-4" fill="none" stroke="#d7d7c2" stroke-width=".9" opacity=".78"/>
+        <path d="M-44 29q38-3 60-16m-61 23q39-4 61-17m-61 24q38-6 62-18m-41 1v7m15-10v7m14-12v7m-39 8v7m13-8v7m14-11v8m13-14v8" fill="none" stroke="#c8ccba" stroke-width="1.2" opacity=".73"/>
+        <path d="M-46 47q12-4 20-4 9-4 17-5 8-5 13-4 3-5 13-5v6Q-7 48-46 53Z" fill="#596a59"/>
+        <use href="#quanzhou-oyster-bed" transform="translate(-34 45) rotate(-8) scale(.89)"/>
+        <use href="#quanzhou-oyster-bed" transform="translate(-15 40) rotate(-16) scale(.86)"/>
+        <use href="#quanzhou-oyster-bed" transform="translate(4 34) rotate(-24) scale(.83)"/>
+      </g>
+      <g id="quanzhou-bridge-post">
+        <path d="M-2.6 1v-16h5l2.5 2V0L1 2Z" fill="#cbd0bc" stroke="#859383" stroke-width=".9"/>
+        <path d="M-3.7-15 1-17l5 1.5v2L1-12l-4.7-1Z" fill="#e9e5cd" stroke="#8e9a8b" stroke-width=".8"/>
+      </g>
+      <g id="quanzhou-luoyang-bridge">
+        <path d="M459 51 21 99l4 21 54 14q108-23 199-42l156-29Z" fill="#426f74" opacity=".25"/>
+
+        <use href="#quanzhou-bridge-pier" transform="translate(428 56) scale(.57)"/>
+        <use href="#quanzhou-bridge-pier" transform="translate(381 61) scale(.64)"/>
+        <use href="#quanzhou-bridge-pier" transform="translate(331 66) scale(.71)"/>
+        <use href="#quanzhou-bridge-pier" transform="translate(274 73) scale(.80)"/>
+        <use href="#quanzhou-bridge-pier" transform="translate(213 80) scale(.89)"/>
+        <use href="#quanzhou-bridge-pier" transform="translate(145 88) scale(.98)"/>
+        <use href="#quanzhou-bridge-pier" transform="translate(74 96) scale(1.07)"/>
+
+        <!-- Continuous stone beams and landings share the same deck line. -->
+        <path d="m422 33 32-7 49 11-24 19-30 4-16-6Z" fill="#a4ac95" stroke="#87947e" stroke-width="1.2"/>
+        <path d="m443 41 22-5 38 1-23 9-28 4-9 5Z" fill="#c5c8af"/>
+        <path d="m450 51 29-5m-22 9 23-4" stroke="#e0deca" stroke-width="1.25"/>
+        <path d="M4 88 34 74 57 81l6 17-31 17-32 4Z" fill="#909d88" stroke="#758779" stroke-width="1.4"/>
+        <path d="m4 88 29-11 23 9-13 12-43 13Z" fill="#c4c6b8"/>
+        <path d="m1 99 42-13m-43 20 47-16m-46 23 52-17" fill="none" stroke="#e0e0c8" stroke-width="1.4"/>
+        <path d="M34 74 431 34l19 7L54 85Z" fill="#d1d0b9" stroke="#818f81" stroke-width="1.5" stroke-linejoin="round"/>
+        <path d="m54 85 396-44v12L55 99 34 88V74Z" fill="#8f9d8e" stroke="#697f73" stroke-width="1.55" stroke-linejoin="round"/>
+        <path d="m35 75 19 10 396-44M55 92l394-45" fill="none" stroke="#e2e0ca" stroke-width="1.75"/>
+        <path d="m69 70 19 11v14m47-32 19 11v13m50-31 19 11v13m45-30 19 10v12m38-28 18 9v13m31-27 17 9v12m24-26 16 8v11" fill="none" stroke="#657d73" stroke-width="1.05" opacity=".74"/>
+        <path d="M36 59 432 25M55 68l394-34" fill="none" stroke="#839282" stroke-width="3.5" stroke-linecap="round"/>
+        <path d="M36 58 432 24M55 67l394-34" fill="none" stroke="#e2e0c8" stroke-width="1.65" stroke-linecap="round"/>
+        <g>
+          <use href="#quanzhou-bridge-post" transform="translate(37 74) scale(.96)"/>
+          <use href="#quanzhou-bridge-post" transform="translate(90 68) scale(.91)"/>
+          <use href="#quanzhou-bridge-post" transform="translate(143 63) scale(.82)"/>
+          <use href="#quanzhou-bridge-post" transform="translate(195 58) scale(.76)"/>
+          <use href="#quanzhou-bridge-post" transform="translate(243 53) scale(.69)"/>
+          <use href="#quanzhou-bridge-post" transform="translate(291 48) scale(.62)"/>
+          <use href="#quanzhou-bridge-post" transform="translate(339 43) scale(.58)"/>
+          <use href="#quanzhou-bridge-post" transform="translate(386 39) scale(.53)"/>
+          <use href="#quanzhou-bridge-post" transform="translate(432 34) scale(.49)"/>
+        </g>
+        <use href="#quanzhou-walker" transform="translate(104 72) scale(-.26 .26)" color="#a98172"/>
+        <use href="#quanzhou-walker" transform="translate(253 56) scale(.20)" color="#718c85"/>
+        <path d="M50 69 452 33" fill="none" stroke="#d1d4bf" stroke-width="2.9"/>
+        <g>
+          <use href="#quanzhou-bridge-post" transform="translate(55 85)"/>
+          <use href="#quanzhou-bridge-post" transform="translate(93 81) scale(.97)"/>
+          <use href="#quanzhou-bridge-post" transform="translate(132 76) scale(.91)"/>
+          <use href="#quanzhou-bridge-post" transform="translate(170 72) scale(.86)"/>
+          <use href="#quanzhou-bridge-post" transform="translate(207 68) scale(.81)"/>
+          <use href="#quanzhou-bridge-post" transform="translate(244 64) scale(.76)"/>
+          <use href="#quanzhou-bridge-post" transform="translate(281 60) scale(.69)"/>
+          <use href="#quanzhou-bridge-post" transform="translate(317 56) scale(.63)"/>
+          <use href="#quanzhou-bridge-post" transform="translate(353 52) scale(.60)"/>
+          <use href="#quanzhou-bridge-post" transform="translate(386 48) scale(.56)"/>
+          <use href="#quanzhou-bridge-post" transform="translate(418 45) scale(.52)"/>
+          <use href="#quanzhou-bridge-post" transform="translate(449 41) scale(.48)"/>
+        </g>
+      </g>
+      <g id="quanzhou-bridge-marker">
+        <path d="M0 0v-20l8-7 62-1 10 7v21Z" fill="#d6d1b9" stroke="#889488" stroke-width="1.35"/>
+        <text class="quanzhou-inscription" x="40" y="-14" font-size="13" fill="#425f54">洛阳桥</text>
+        <text class="quanzhou-inscription" x="40" y="-4" font-size="8.8" fill="#5e6d5a">养蛎固基</text>
+      </g>
+
+      <linearGradient id="quanzhou-granite-statue" x1=".14" x2=".84" y2=".75">
+        <stop stop-color="#d9dac5"/><stop offset=".47" stop-color="#b4b8a6"/><stop offset="1" stop-color="#7d8b81"/>
+      </linearGradient>
+      <linearGradient id="quanzhou-granite-beard" x2=".65" y2="1">
+        <stop stop-color="#b9b8a3"/><stop offset=".48" stop-color="#cfccb0"/><stop offset="1" stop-color="#a8ad9a"/>
+      </linearGradient>
+      <g id="quanzhou-laojun" stroke-linecap="round" stroke-linejoin="round">
+        <ellipse cx="2" cy="-3" rx="117" ry="13" fill="#3c6554" opacity=".29"/>
+        <path d="M-106-3q16-8 25-32l8-32q7-25 39-34l11-12 27 2 8 11q38-1 57 27 10 14 15 38 5 18 24 29-19 8-44 4-35 8-75 1-19 7-41 2-29 4-54-4Z" fill="url(#quanzhou-granite-statue)" stroke="#697a6d" stroke-width="2"/>
+        <path d="M-88-11q22-24 24-46 11 8 14 16-1 10-17 21l22-3q16 1 28 15l-37 3q-18 6-44-1Z" fill="#c9ccb9"/>
+        <path d="M13-9q8-11 10-29 1-18 12-25 19-10 33 5 10 16 12 41 3 11 16 12-24 4-37-2-19 9-46-2Z" fill="#859488" stroke="#78867a" stroke-width="1.6"/>
+        <path d="M31-10q13 0 20-8 11-12 9-37 7 14 7 28 0 12 12 21-23 6-48-4Z" fill="#727e73" opacity=".55"/>
+        <path d="M-61-69q1 15 13 25m-7-35q4 19 21 29m59-38q-3 14 2 21m15-22q1 14-7 25m20-17q-3 10-9 15m23 10q13 26 21 40M-49-32q11-1 28 6m-2-10q11-3 23-2m-1 6q11-3 18-2M-65-17q13-2 30 9m-22 0q12-3 23 2" fill="none" stroke="#e4e4cf" stroke-opacity=".66" stroke-width="2.1"/>
+        <path d="M-88-45h52v9l-52 3Z" fill="#9ba398" stroke="#798579" stroke-width="1.5"/>
+        <path d="m-88-45 20-7h27l5 7Z" fill="#d3d4bf"/>
+        <path d="M-78-36h25l-3 8-9 8h-21q7-5 8-16Z" fill="#a6af9f" stroke="#7a8a79" stroke-width="1.4"/>
+
+        <!-- The low table, raised knee and long beard distinguish the seated carving. -->
+        <path d="M-64-49q1-13 12-15 9-2 14 5l4 9q-2 4-7 2-2 5-6 2-3 4-7 0-5 4-10-3Zm88-9q9-13 23-12 12 0 15 8l-5 4-7-2-5 5-7-2q-5 4-9 2Z" fill="#c1c5b1" stroke="#7c897b" stroke-width="1.45"/>
+        <path d="m-56-56 2 10m6-12 2 10m-6-11 2 12m87-16-3 8m11-11-4 10m11-10-3 7" fill="none" stroke="#819084" stroke-width="1.4"/>
+        <path d="M-43-115q-13-10-12 4 0 9 9 13l7 11 5-28Zm45 1q8-7 15-3 6 4 0 12l-8 6-2 12-9 3Z" fill="#969e8c" stroke="#748274" stroke-width="1.8"/>
+        <path d="M-43-112q-3-29 15-39 19-9 34 7 10 12 4 39l-6 13-12 7-24-5-10-14Z" fill="url(#quanzhou-granite-statue)" stroke="#758276" stroke-width="1.8"/>
+        <path d="M-42-130q8-13 25-13 14 0 21 9m-45 9q9-10 23-9 14 0 20 6m-42 8q9-7 18-5m10-1q7-2 13 3M-48-113q3 0 5 7m54-6-4 9" fill="none" stroke="#747f70" stroke-width="2.1"/>
+        <path d="M-39-114q7-6 16-2l-3 3q-6 1-13-1Zm23-2q7-5 15-1-6 4-15 1Z" fill="#647168"/>
+        <path d="M-20-119q-2 10-8 15 6 4 13 1" fill="none" stroke="#dce0ca" stroke-width="3.1"/>
+        <path d="M-29-102q7-7 13-3 8-2 14 5-1 9 5 16 9 13 10 21-3 7-14 11-10 4-18 10-18-6-22-21 7-12 7-20 0-12 5-19Z" fill="url(#quanzhou-granite-beard)" stroke="#919989" stroke-width="1.4"/>
+        <path d="M-28-97q9-3 17 1m-20 1q-1 16-11 29m15-25q0 20-6 30m13-27q4 20-1 36m11-37q2 16 9 24" fill="none" stroke="#e3e1c9" stroke-width="1.8"/>
+        <path d="M-28-97q7 3 15 0" fill="none" stroke="#646c61" stroke-width="2.15"/>
+        <path d="M-34-143q12-8 24-3m-67 127 8-4m105-17 4-7m35 27 8 6m-111-57 7 2m-53 25 7-1" fill="none" stroke="#f4efdb" stroke-opacity=".58" stroke-width="1.8"/>
+      </g>
+      <path id="quanzhou-hill-grove" d="M-116-6q0-17 15-20 8-7 21-6 12-17 33-12 5-15 22-18 20-3 32 11 17-8 34 5 12-7 24 4 18-3 28 13 22-2 25 16 5 14-14 16-18 2-34-2-24 8-58 1-44 9-74 2-49 4-54-10Z"/>
+      <g id="quanzhou-hillside">
+        <path d="M-167-15q52-47 93-51 50-11 84-35 36-23 77-11 33 8 72 35l26 63-22 33q-43 7-87-5-47-11-83 1-79 24-160-3Z" fill="#9ab999"/>
+        <use href="#quanzhou-hill-grove" transform="translate(-58 -17) scale(.96 1.43)" fill="#79a082"/>
+        <use href="#quanzhou-hill-grove" transform="translate(60 -21) scale(1.07 1.55)" fill="#739b80"/>
+        <use href="#quanzhou-hill-grove" transform="translate(123 -13) scale(.72 .98)" fill="#659479"/>
+        <use href="#quanzhou-hill-grove" transform="translate(-101 -10) scale(.59 .92)" fill="#63947a"/>
+        <path d="M-162 4q37-24 77-15 39 12 77 2 32-10 66 0 57 11 104-7l13 20q-18 12-51 14-32-5-53-4-49 8-84 5-37 4-71-1-46 8-78-3Z" fill="#719c7e"/>
+        <path d="M-133 9q21-3 52-1m63 10q28-6 46-5m71-2q18 4 40-2" fill="none" stroke="#a1be93" stroke-width="2.4" stroke-linecap="round"/>
+      </g>
+      <g id="quanzhou-laojun-site">
+        <use href="#quanzhou-hillside"/>
+        <use href="#quanzhou-laojun" transform="translate(2 0) scale(.84)"/>
+        <path d="M74 7q3-9 13-11l50 2 8 11-9 5-61-1Z" fill="#c5c8b4" stroke="#869989" stroke-width="1.15"/>
+        <text class="quanzhou-inscription" x="109" y="8" font-size="11.5" fill="#4d6256">老君岩造像</text>
+      </g>
+
+      <g id="quanzhou-ridge-dragon" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M0 3q-8-15 2-16 8 0 8 8 0 7 7 6 5-1 7-8l6 2q-4 13-14 13-8 0-11-11-2-5-5-1Z" fill="#71ad91" stroke="#466a60" stroke-width="1.35"/>
+        <path d="M3-11v-4m8 10 4-4m4 8 3-5m2-2 1-5 5 4 4 1-2 4-5 1M5-8Q3-3 7 2q7 9 16 3" fill="none" stroke="#ffcf83" stroke-width="1.7"/>
+        <path d="M30-9h.1" stroke="#3f6058" stroke-width="2.3"/>
+      </g>
+      <g id="quanzhou-guanyue-hall" stroke-linejoin="round">
+        <path d="M-46-57H46v55h-92Z" fill="#ac5747" stroke="#795047" stroke-width="1.65"/>
+        <path d="M-46-57H46v55h-92Z" fill="url(#quanzhou-bricks)"/>
+        <path d="M-40-46h80v42h-80Z" fill="#593b36"/>
+        <path d="M-35-35h18v29h-18Zm52 0h18v29H17Z" fill="#864d40" stroke="#c8966d" stroke-width="1.55"/>
+        <path d="M-37-48v45M-14-45v42m28-42v42m23-45v45" stroke="#b96750" stroke-width="4.6"/>
+        <path d="M-38-48v45M-15-45v41m28-41v41m23-44v44" stroke="#e7aa77" stroke-width="1.1"/>
+        <path d="M-44-43h88v5h-88Z" fill="#856454" stroke="#c28c60" stroke-width="1.2"/>
+        <path d="m-39-41 5 2 5-2 5 2 5-2 5 2 5-2 5 2 5-2 5 2 5-2 5 2 5-2 5 2 5-2 5 2 5-2" fill="none" stroke="#e7bd86" stroke-width="1.1"/>
+        <path d="M-54-47q13-9 20-29 12 8 34 3 22 5 34-3 7 20 20 29-21 7-54 5-34 2-54-5Z" fill="#b9654d" stroke="#805147" stroke-width="1.65"/>
+        <path d="M-54-47q13-9 20-29 12 8 34 3 22 5 34-3 7 20 20 29-21 7-54 5-34 2-54-5Z" fill="url(#quanzhou-tiles)"/>
+        <path d="M-49-53q20 8 49 6 29 2 49-6M-52-47q10 3 22 3 30 2 60 0 12 0 22-3" fill="none" stroke="#f0ad75" stroke-width="1.55"/>
+        <path d="M-43-87q19 21 43 11 24 10 43-11-7 18-24 20-9 2-19-1-10 3-19 1-17-2-24-20Z" fill="#8e6351" stroke="#72594d" stroke-width="1.2"/>
+        <path d="M-42-84q15 17 42 9 27 8 42-9" fill="none" stroke="#ffc984" stroke-width="1.6" stroke-linecap="round"/>
+        <use href="#quanzhou-ridge-dragon" transform="translate(-33 -78) scale(.84)"/>
+        <use href="#quanzhou-ridge-dragon" transform="translate(33 -78) scale(-.84 .84)"/>
+        <path d="M-6-75q2-6 6-11 4 5 6 11l-6 3Z" fill="#f4c883" stroke="#8e6859" stroke-width="1"/>
+        <use href="#quanzhou-lantern" transform="translate(-22 -42) scale(.39)"/>
+        <use href="#quanzhou-lantern" transform="translate(22 -42) scale(.39)"/>
+        <path d="M-48-4h96l4 6H-52Z" fill="#a7aa9e" stroke="#8c958a" stroke-width="1.4"/>
+      </g>
+      <g id="quanzhou-guanyue">
+        <ellipse cx="152" cy="112" rx="150" ry="12" fill="#6c7471" opacity=".2"/>
+        <use href="#quanzhou-guanyue-hall" transform="translate(150 77) scale(1.22 .78)" opacity=".9"/>
+        <use href="#quanzhou-guanyue-hall" transform="translate(56 102) scale(.94 .96)"/>
+        <use href="#quanzhou-guanyue-hall" transform="translate(247 102) scale(.97 .96)"/>
+        <use href="#quanzhou-guanyue-hall" transform="translate(150 103) scale(1.10 1.11)"/>
+        <path d="M125 62h50v15h-50Z" fill="#434e48" stroke="#d7ad75" stroke-width="1.35"/>
+        <text class="quanzhou-inscription" x="150" y="73" font-size="8.4" fill="#ffe3aa">通淮关岳庙</text>
+        <path d="M12 99h102v13H12Zm175 0h104v13H187Z" fill="#969d90" stroke="#727f76" stroke-width="1.45"/>
+        <path d="M12 98h102m73 0h104M12 106h102m73 0h104" stroke="#c6c7b6" stroke-width="1.5"/>
+        <path d="M18 95v14m28-14v14m34-14v14m28-14v14m85-14v14m28-14v14m34-14v14m29-14v14" stroke="#879588" stroke-width="4" stroke-linecap="square"/>
+        <path d="M124 102h52l12 13h-76Z" fill="#bfc1b4" stroke="#929c91" stroke-width="1.3"/>
+        <path d="M122 106h56m-60 4h65m-69 4h73" fill="none" stroke="#e3e3d3" stroke-width="1.4"/>
+        <path d="M141 104h18m-16-7-2 7m15-7 3 7m-20-14q1 10 11 10t11-10Z" fill="#776758" stroke="#67594f" stroke-width="1.55" stroke-linecap="round"/>
+        <ellipse cx="150" cy="90" rx="12" ry="3.5" fill="#9e8264" stroke="#67594f" stroke-width="1.3"/>
+        <path d="M147 89v-9m3 8V77m3 11 2-9" stroke="#bb6652" stroke-width="1.25" stroke-linecap="round"/>
+      </g>
+
+      <linearGradient id="quanzhou-clock-plaster" x2="0" y2="1">
+        <stop stop-color="#fffdf1"/><stop offset="1" stop-color="#e4e6da"/>
+      </linearGradient>
+      <g id="quanzhou-clock-column" stroke="#99a9a5" stroke-width="1.25" stroke-linejoin="round">
+        <path d="M0-64h11V0H0Z" fill="url(#quanzhou-clock-plaster)"/>
+        <path d="m11-64 5 3V-3l-5 3Z" fill="#adbdb8"/>
+        <path d="M-2-62h15v7H-2Z" fill="#f8f7e9"/>
+      </g>
+      <g id="quanzhou-clock" stroke-linejoin="round">
+        <ellipse cy="2" rx="63" ry="11" fill="#6e8580" opacity=".24"/>
+        <ellipse cy="-2" rx="56" ry="12" fill="#a5b0a9" stroke="#899a93" stroke-width="1.5"/>
+        <ellipse cy="-5" rx="54" ry="10" fill="#d4d7ca" stroke="#a8b5aa" stroke-width="1.2"/>
+        <use href="#quanzhou-clock-column" transform="translate(-22 -9)" opacity=".88"/>
+        <use href="#quanzhou-clock-column" transform="translate(34 -7)"/>
+        <use href="#quanzhou-clock-column" transform="translate(-39 -1)"/>
+        <use href="#quanzhou-clock-column" transform="translate(15 0)"/>
+
+        <!-- The cornice spans the four columns, under the broad body and the narrower clock stage. -->
+        <path d="M-46-62v-10l72 1 26-8v11l-25 9Z" fill="#b0beb9" stroke="#8fa19b" stroke-width="1.6"/>
+        <path d="M-50-74h77l26-8v8l-26 9h-77Z" fill="#f9f9ee" stroke="#a1afaa" stroke-width="1.6"/>
+        <path d="M27-74l26-8v8l-26 9Z" fill="#bdcbc4"/>
+        <path d="M-41-74v-57l29-9h38l21 9v51l-21 8Z" fill="url(#quanzhou-clock-plaster)" stroke="#a0afaa" stroke-width="1.75"/>
+        <path d="M26-139l21 8v51l-21 8Z" fill="#c5d3cc" stroke="#a0afaa" stroke-width="1.15"/>
+        <path d="M-36-127h61v47h-61Z" fill="#dbe4da"/>
+        <path d="M-40-131h6v54h-6Zm58 0h7v58h-7Z" fill="#f8f7ee"/>
+        <path d="M-20-118H4v25h-24Z" fill="#7d9693" stroke="#f6f6eb" stroke-width="2"/>
+        <path d="M-9-118v25m-11-14H4" stroke="#c0d1c9" stroke-width="1.65"/>
+        <path d="M33-117l8-3v21l-8 4Z" fill="#809a97" stroke="#a6bdb4" stroke-width="1.2"/>
+        <path d="M-20-90h5v7h-5Zm9 0h5v7h-5Zm10 0h5v7h-5Z" fill="#a6b8af"/>
+
+        <path d="M-28-180h47l18 6v43l-18 6h-47Z" fill="url(#quanzhou-clock-plaster)" stroke="#99aba6" stroke-width="1.5"/>
+        <path d="M19-180l18 6v43l-18 6Z" fill="#bfd0c9" stroke="#99aba6" stroke-width="1.1"/>
+        <path d="M-31-184h50l21 7v5l-21-6h-50Z" fill="#f9faef" stroke="#9bada8" stroke-width="1.55"/>
+        <circle cx="-5" cy="-153" r="15" fill="#edf3e9" stroke="#72918f" stroke-width="2"/>
+        <ellipse cx="28" cy="-154" rx="6.3" ry="12.1" fill="#d4e6df" stroke="#6d8d8a" stroke-width="1.6"/>
+        <path d="M-5-164v3m0 16v3m-11-11h3m16 0h3m22-9v2m0 14v2" fill="none" stroke="#7d9a94" stroke-width="1.45" stroke-linecap="round"/>
+        <path d="M-10-158l5 5 7-6m23 2 3 3 3-5" fill="none" stroke="#3f6666" stroke-width="1.9" stroke-linecap="round"/>
+        <circle cx="-5" cy="-153" r="1.9" fill="#3f6666"/>
+        <path d="M-16-184v-19H6l10 4v17l-10-3Z" fill="#eef2e7" stroke="#a1b3ac" stroke-width="1.45"/>
+        <path d="M-12-200h6v13h-6Zm10 0h5v13h-5Zm12 4 3 1v10l-3-1Z" fill="#8aaba2"/>
+        <path d="M-20-204-6-212l20 5 5 6-14-3Z" fill="#fffbee" stroke="#9cafaa" stroke-width="1.45"/>
+        <path d="M-5-211v-16m-12 6H9m-21-3-5 3 5 3m17-3 3 2m-12 1 5-6" fill="none" stroke="#63827e" stroke-width="1.55" stroke-linecap="round"/>
+      </g>
+    </defs>
+
+    <svg class="quanzhou-panorama" width="100%" height="100%" viewBox="0 0 1440 440" preserveAspectRatio="xMidYMax slice">
+      <path d="M0 240V67q86-57 173-29 71 22 148 66 81 53 167 39 111-11 199 10 82 18 166-7 82-14 147-52 68-40 123-39 41 0 78 15 65-17 123 4 35 12 116 12v154Z" fill="#b1cfc0"/>
+      <path d="M0 240V137q77-35 153-24 54 5 125 42 71 24 140 15 87-13 181 13 69 16 154 8 92-12 153-39 81-44 125-28 61-42 124-26 50-21 102-3 61-8 106 21 40 15 77 13v111Z" fill="#a3c3ae"/>
+      <path d="M0 239v-66q75-29 157-15 66 7 131 26 59 15 122 4 80-15 163 7 88 17 189 5 86-3 151-32 73-31 130-17 62-34 113-26 69-19 117 4 87-16 167 18v92Z" fill="#94b6a3" opacity=".78"/>
+      <g class="quanzhou-raised-hills">
+        <path d="M0 240V-52C89-135 181-132 276-44 388 60 477 121 622 120c142-3 258 13 357-75 97-86 221-164 327-106q81 45 134 28v273Z" fill="#b3cfc0"/>
+        <path d="M0 240V2q87-60 151-45 58 9 133 70 128 106 269 127 119 23 252 5 102-14 176-61 100-70 174-83 67-30 157-7 59 17 128 16v216Z" fill="#a8c8b3"/>
+        <path d="M0 239V58q87-49 151-28 63 13 142 63 86 53 193 73 105 28 227 16 128-6 201-31 100-40 183-50 67-23 153-22 114-8 190-17v177Z" fill="#98baa6"/>
+      </g>
+
+      <!-- The channel runs in from the left and passes the same stone quay as the street. -->
+      <path d="M0 164C106 145 177 151 251 170c114 26 205 26 302 9q52-9 109 14c-67 4-122 19-159 51-38 37-64 73-131 91C249 372 108 367 0 385Z" fill="url(#quanzhou-river)"/>
+      <path d="M0 216q38-13 107-18c66-7 88-18 140-13-39 12-80 20-130 26-45 4-79 18-117 27Zm344-24q72 6 126-1l82-11q-76 26-130 24-37 1-78-12Z" fill="#bdc2a8" opacity=".60"/>
+      <path d="M0 212q47-15 97-18m68 31q31-1 58-7m-159 56q51-3 81-10m25 18q35-2 67-11m-224 29q36 3 71-4m197 6q44-9 76-21M0 335q31-4 63-2m43-8q37-3 66-11m184-109q23 0 57-3" fill="none" stroke="#d5e9dd" stroke-width="2.2" stroke-linecap="round" opacity=".68"/>
+      <path d="M0 130q31-11 66 0c42 11 58 33 44 48-15 16-61 21-110 33Z" fill="#98ad93"/>
+      <path d="M0 169q44-9 68-10 29 1 42 19-20 16-66 23L0 213Z" fill="#a8ad94"/>
+      <path d="M0 175q39-3 76 2l-15 11L0 193Z" fill="#c1c4b1" stroke="#9ba994" stroke-width="1.4"/>
+      <path d="M0 185l51-5m-28-2 9 10m18-11 8 8" fill="none" stroke="#9da99a" stroke-width="1.4"/>
+      <use href="#quanzhou-banyan" transform="translate(78 164) scale(.30)" opacity=".86"/>
+      <use href="#quanzhou-brick-shop" transform="translate(-8 175) scale(.24)" opacity=".92"/>
+      <use href="#quanzhou-timber-shop" transform="translate(24 172) scale(.21)" opacity=".89"/>
+
+      <g class="quanzhou-wide-sites">
+        <use class="quanzhou-panorama-laojun" href="#quanzhou-laojun-site" transform="translate(1285 198) scale(1.04)"/>
+      </g>
+      <use href="#quanzhou-roofline" transform="translate(375 194) scale(.57 .62)" opacity=".67"/>
+      <use href="#quanzhou-roofline" transform="translate(780 181) scale(.69 .77)" opacity=".72"/>
+      <use href="#quanzhou-banyan" transform="translate(514 232) scale(.39)" opacity=".80"/>
+      <use href="#quanzhou-banyan" transform="translate(1092 233) scale(.36)" opacity=".76"/>
+      <g clip-path="url(#quanzhou-quayside)">
+        <use href="#quanzhou-city-bank" fill="none" stroke="#5c8684" stroke-width="27" opacity=".40"/>
+        <use href="#quanzhou-city-bank" fill="none" stroke="url(#quanzhou-quay-stones)" stroke-width="20"/>
+      </g>
+      <use href="#quanzhou-city-bank" fill="url(#quanzhou-sidewalk)"/>
+      <g clip-path="url(#quanzhou-city-pavement)">
+        <use href="#quanzhou-pavers" transform="translate(113 220) scale(.843 .917)"/>
+        <path d="M0 247h112v193H0Zm1327 0h113v193h-113Z" fill="url(#quanzhou-granite)"/>
+        <path d="M0 379q205-36 404-49 91-10 119-30 43-28 83-31l-59 48-145 52L180 424 0 434Zm1440-3q-255-31-381-66-80-24-137-49l44 36 139 58 335 76Z" fill="#687b70" opacity=".17"/>
+      </g>
+      <use href="#quanzhou-city-bank" clip-path="url(#quanzhou-quayside)" fill="none" stroke="#c6c9b7" stroke-width="3.2"/>
+
+      <!-- Both crossings run behind the waterfront buildings in their respective layouts. -->
+      <g class="quanzhou-wide-sites">
+        <use href="#quanzhou-luoyang-bridge" transform="translate(432 148) scale(-.80 .98)"/>
+        <use href="#quanzhou-bridge-marker" transform="translate(5 209) scale(.58)"/>
+      </g>
+      <g class="quanzhou-compact-sites">
+        <path d="M0 222q48 2 79 23 25 18 6 30-24 14-85 16Z" fill="#98ac93"/>
+        <path d="M0 255q36-4 73 8l-15 11-58 3Z" fill="#c2c6b4" stroke="#97a695" stroke-width="1.5"/>
+        <use href="#quanzhou-luoyang-bridge" transform="translate(306 247) scale(-.54 .50)"/>
+        <use href="#quanzhou-bridge-marker" transform="translate(2 286) scale(.47)"/>
+      </g>
+
+      <g opacity=".86">
+        <use href="#quanzhou-timber-shop" transform="translate(625 242) scale(.28)"/>
+        <use href="#quanzhou-brick-shop" transform="translate(576 257) scale(.39)"/>
+        <use href="#quanzhou-brick-shop" transform="translate(773 234) scale(.26)"/>
+        <use href="#quanzhou-timber-shop" transform="translate(804 244) scale(.36)"/>
+        <use href="#quanzhou-arcade" transform="translate(841 258) scale(.43)"/>
+      </g>
+
+      <use href="#quanzhou-kaiyuan" transform="translate(578 289) scale(.83)"/>
+      <g class="quanzhou-wide-sites">
+        <use href="#quanzhou-arcade" transform="translate(366 303) scale(.77)"/>
+        <use href="#quanzhou-brick-shop" transform="translate(330 369) scale(.61)"/>
+        <g transform="translate(251 371) scale(.73)">
+          <use href="#quanzhou-timber-shop"/>
+          <path d="M17-54h65v13H17Z" fill="#85574a" stroke="#d6a77e" stroke-width="1.25"/>
+          <text class="quanzhou-inscription" x="49.5" y="-44.5" font-size="9.8" fill="#ffe0aa">闽南茶铺</text>
+        </g>
+      </g>
+      <use href="#quanzhou-brick-shop" transform="translate(895 277) scale(.62)"/>
+      <use href="#quanzhou-timber-shop" transform="translate(969 299) scale(.76)"/>
+      <use href="#quanzhou-arcade" transform="translate(1050 324) scale(.83)"/>
+      <use href="#quanzhou-brick-shop" transform="translate(1158 350) scale(.86)"/>
+      <use href="#quanzhou-brick-shop" transform="translate(1310 381) scale(.92)"/>
+      <use href="#quanzhou-timber-shop" transform="translate(1412 395) scale(.96)"/>
+      <use class="quanzhou-panorama-mural" href="#quanzhou-mural-wall" transform="translate(1240 372) scale(.82)"/>
+
+      <use href="#quanzhou-street-lanterns" transform="translate(580 218) scale(1.43 .78)" opacity=".93"/>
+      <use href="#quanzhou-bollard" transform="translate(556 301) scale(.49)"/>
+      <use href="#quanzhou-bollard" transform="translate(517 322) scale(.59)"/>
+      <use href="#quanzhou-bollard" transform="translate(467 347) scale(.70)"/>
+      <use href="#quanzhou-bollard" transform="translate(418 367) scale(.81)"/>
+      <use href="#quanzhou-bollard" transform="translate(347 402) scale(.94)"/>
+      <use href="#quanzhou-bollard" transform="translate(1021 334) scale(.65)"/>
+      <use href="#quanzhou-bollard" transform="translate(1080 359) scale(.74)"/>
+      <use href="#quanzhou-bollard" transform="translate(1160 402) scale(.88)"/>
+
+      <g class="quanzhou-wide-sites">
+        <use href="#quanzhou-banyan" transform="translate(10 352) scale(.78)"/>
+        <use href="#quanzhou-guanyue" transform="translate(20 269) scale(.89)"/>
+        <use href="#quanzhou-clock" transform="translate(1180 385) scale(.88)"/>
+        <use href="#quanzhou-puppet-stage" transform="translate(78 410) scale(.67)"/>
+        <use href="#quanzhou-street-sign" transform="translate(194 389) scale(.77)"/>
+        <use href="#quanzhou-planter" transform="translate(22 410) scale(.96)"/>
+        <use href="#quanzhou-snack-stand" transform="translate(1374 398) scale(.88)"/>
+        <use href="#quanzhou-banyan" transform="translate(1451 358) scale(.78)"/>
+        <use href="#quanzhou-market-baskets" transform="translate(1332 410) scale(.85)"/>
+        <use href="#quanzhou-planter" transform="translate(1429 422) scale(.81)"/>
+
+        <use href="#quanzhou-shopper" transform="translate(342 372) scale(-.74 .74)" color="#778e9a"/>
+        <use href="#quanzhou-walker" transform="translate(274 398) scale(-.78 .78)" color="#c28b66"/>
+        <use href="#quanzhou-child" transform="translate(250 405) scale(.78)" color="#d8b074"/>
+        <use href="#quanzhou-flower-visitor" transform="translate(417 413) scale(.68)"/>
+        <use href="#quanzhou-walker" transform="translate(1248 392) scale(-.72 .72)" color="#8084a2"/>
+        <use href="#quanzhou-shopper" transform="translate(1122 406) scale(-.76 .76)" color="#b57764"/>
+        <use href="#quanzhou-shopper" transform="translate(1294 408) scale(.76)" color="#77998e"/>
+        <use href="#quanzhou-child" transform="translate(1270 415) scale(.76)" color="#d9a666"/>
+      </g>
+
+      <g opacity=".86">
+        <use href="#quanzhou-walker" transform="translate(708 275) scale(.38)" color="#7b9a8b"/>
+        <use href="#quanzhou-shopper" transform="translate(748 274) scale(-.39 .39)" color="#bc8369"/>
+        <use href="#quanzhou-walker" transform="translate(816 283) scale(.42)" color="#83819d"/>
+        <use href="#quanzhou-shopper" transform="translate(598 301) scale(.48)" color="#b1776c"/>
+        <use href="#quanzhou-child" transform="translate(620 308) scale(.49)" color="#d4a968"/>
+        <use href="#quanzhou-shopper" transform="translate(928 327) scale(-.56 .56)" color="#7f998c"/>
+        <use href="#quanzhou-walker" transform="translate(1018 360) scale(-.65 .65)" color="#9e7769"/>
+        <use href="#quanzhou-shopper" transform="translate(524 381) scale(.68)" color="#bb8468"/>
+        <use href="#quanzhou-child" transform="translate(550 390) scale(.68)" color="#d8ab67"/>
+      </g>
+
+      <g class="quanzhou-compact-sites">
+        <use href="#quanzhou-timber-shop" transform="translate(262 350) scale(.62)"/>
+        <use href="#quanzhou-guanyue" transform="translate(310 324) scale(.81)"/>
+        <use href="#quanzhou-laojun-site" transform="translate(1330 411) scale(.70)"/>
+        <use href="#quanzhou-clock" transform="translate(1090 414) scale(.65)"/>
+        <use href="#quanzhou-street-sign" transform="translate(590 388) scale(.69)"/>
+        <use href="#quanzhou-shopper" transform="translate(924 396) scale(-.68 .68)" color="#77998e"/>
+        <use href="#quanzhou-child" transform="translate(948 403) scale(-.68 .68)" color="#d9a666"/>
+      </g>
+
+      <g class="quanzhou-pedestrian" transform="translate(690 292) scale(.43)" color="#7c8ea0"
+         style="--walk-to: 110px 4px; --walk-duration: 28s; --walk-delay: -11s; --stride-delay: -.26s">
+        <use class="quanzhou-walk-facing" href="#quanzhou-walking-figure"/>
+      </g>
+      <g class="quanzhou-pedestrian" transform="translate(696 340) scale(.51)" color="#ab7969"
+         style="--walk-to: 136px 10px; --walk-duration: 23s; --walk-delay: -4s; --stride-delay: -.17s">
+        <use class="quanzhou-walk-facing" href="#quanzhou-walking-figure"/>
+      </g>
+      <g class="quanzhou-pedestrian" transform="translate(242 423) scale(.68)" color="#799c8d"
+         style="--walk-to: 98px -3px; --walk-duration: 15s; --walk-delay: -10s; --stride-delay: -.38s">
+        <use class="quanzhou-walk-facing" href="#quanzhou-walking-figure"/>
+      </g>
+      <g class="quanzhou-pedestrian" transform="translate(866 410) scale(.68)" color="#8387a4"
+         style="--walk-to: 166px -4px; --walk-duration: 23s; --walk-delay: -6s">
+        <use class="quanzhou-walk-facing" href="#quanzhou-walking-figure"/>
+      </g>
+    </svg>
+
+    <svg class="quanzhou-portrait" width="100%" height="100%" viewBox="0 0 440 800" preserveAspectRatio="none">
+      <path d="M0 504V155q46-26 92-15 29 8 58 9 41 0 76-27 50-53 95-45 38 6 70 34 24 19 49 20v373Z" fill="#c5dcc9"/>
+      <path d="M0 511V185q41-29 84-20 36 24 66 20 43-11 69-24 39-21 75-20 28-15 73 7 33-14 73 28v335Z" fill="#b4cfbb"/>
+      <path d="M0 506V235q46-48 100-35 47 15 83 12 45-14 81-4 32-15 69-4 51-11 107 14v287Z" fill="#aac7b1"/>
+      <path d="M0 365q63-29 95-13 57 28 104 21 89-34 147-7 46 4 94-16v152H0Z" fill="#bbd0ba"/>
+      <path d="M0 145q64-27 120-14 47 12 93 10 31-3 65-1-22 9-27 30 11 36-11 75-24 42-46 81-18 41-84 60-59 18-110 62Z" fill="url(#quanzhou-river)"/>
+      <path d="M0 180q35-10 63-10 31-1 69-12-28 17-58 22-41 5-74 17Zm0 198q40-27 84-35 30-5 57-20-24 27-62 37-37 12-79 43Z" fill="#b0bca3" opacity=".74"/>
+      <path d="M0 204q27-7 56-9m32 9q32-7 57-14m-125 59q39 2 73-8m38 12q35-9 56-19M0 312q45-7 77-17m50 5q27-5 49-17m-160 66q26-9 55-14" fill="none" stroke="#d7e9dd" stroke-width="1.65" stroke-linecap="round" opacity=".62"/>
+      <path d="M0 123q27-12 56 6 16 11 4 19-16 10-60 19Z" fill="#9bb393"/>
+      <path d="M0 131q27-3 48 1l4 9-25 7L0 147Z" fill="#c0c5b2" stroke="#9da992" stroke-width="1.4"/>
+      <path d="M0 140l36-4" stroke="#e3e3cc" stroke-width="1.5"/>
+      <use href="#quanzhou-timber-shop" transform="translate(-5 134) scale(.17)" opacity=".90"/>
+
+      <!-- The riverbank lane bends into the paved street below. -->
+      <path d="M0 430C45 395 82 390 127 373q57-22 76-70 13-35 33-67 18-29 4-46-12-15 6-27 16-9 30-2c49 16 100 26 164 14v335H0Z" fill="#b4c9b1"/>
+      <path d="M0 430C45 395 82 390 127 373q57-22 76-70 13-35 33-67 18-29 4-46-12-15 6-27" fill="none" stroke="#7e9d92" stroke-width="8"/>
+      <path d="M0 430C45 395 82 390 127 373q57-22 76-70 13-35 33-67 18-29 4-46-12-15 6-27" fill="none" stroke="#bbc6ae" stroke-width="2.2"/>
+      <path d="M250 198q12 18-13 55-19 28-34 67-13 32-33 67-17 31 18 72l-19 10q-36-44-24-80 9-22 32-67 17-44 36-76 15-24 22-48Z" fill="#c3c6b5" stroke="#a1af9e" stroke-width="1.4"/>
+      <path d="m239 208 17 8m-29 10 18 11m-31 10 18 10m-32 17 17 8m-28 10 18 10m-30 13 18 10m-29 14 19 7m-23 20 19-2m-10 24 19-9" fill="none" stroke="#9aab9e" stroke-width="1.05" opacity=".68"/>
+      <path d="M245 202q11 17-12 52-24 36-41 79-13 35-32 66-14 30 22 76" fill="none" stroke="#daddc9" stroke-width="1.3" stroke-linecap="round"/>
+      <use href="#quanzhou-luoyang-bridge" transform="translate(250 110) scale(-.47 .61)"/>
+      <use href="#quanzhou-timber-shop" transform="translate(212 204) scale(.46)"/>
+      <use href="#quanzhou-bridge-marker" transform="translate(5 161) scale(.44)"/>
+    </svg>
+    <svg class="quanzhou-portrait" x="61%" y="14%" width="39%" height="20%" viewBox="-177 -156 351 180" preserveAspectRatio="xMaxYMin meet">
+      <use href="#quanzhou-laojun-site"/>
+    </svg>
+    <svg class="quanzhou-portrait" y="55%" width="100%" height="45%" viewBox="80 0 1280 240" preserveAspectRatio="none">
+      <use href="#quanzhou-pavers"/>
+    </svg>
+    <svg class="quanzhou-portrait" y="35%" width="100%" height="32%" viewBox="0 -20 440 208" preserveAspectRatio="xMidYMax meet">
+      <use href="#quanzhou-roofline" transform="translate(-22 104) scale(.40 .62)" opacity=".69"/>
+      <use href="#quanzhou-roofline" transform="translate(235 101) scale(.39 .64)" opacity=".74"/>
+      <use href="#quanzhou-kaiyuan" transform="translate(94 142) scale(.56)"/>
+      <use href="#quanzhou-timber-shop" transform="translate(-12 158) scale(.49)"/>
+      <use href="#quanzhou-brick-shop" transform="translate(150 139) scale(.33)"/>
+      <use href="#quanzhou-brick-shop" transform="translate(245 136) scale(.35)"/>
+      <use href="#quanzhou-timber-shop" transform="translate(286 147) scale(.48)"/>
+      <use href="#quanzhou-arcade" transform="translate(334 160) scale(.55)"/>
+      <use href="#quanzhou-brick-shop" transform="translate(396 173) scale(.65)"/>
+      <use href="#quanzhou-street-lanterns" transform="translate(160 112) scale(.75 .56)"/>
+      <use href="#quanzhou-bollard" transform="translate(157 153) scale(.56)"/>
+      <use href="#quanzhou-bollard" transform="translate(288 160) scale(.59)"/>
+      <use href="#quanzhou-walker" transform="translate(186 151) scale(.38)" color="#7b9a8b"/>
+      <use href="#quanzhou-shopper" transform="translate(218 154) scale(-.40 .40)" color="#bc8369"/>
+      <use href="#quanzhou-shopper" transform="translate(262 166) scale(.48)" color="#729b8c"/>
+      <use href="#quanzhou-walker" transform="translate(342 169) scale(-.50 .50)" color="#83819d"/>
+    </svg>
+    <svg class="quanzhou-portrait" y="56%" width="100%" height="32%" viewBox="0 0 440 234" preserveAspectRatio="none">
+      <path d="M0 36q44-4 75-13l18 34-23 83-70 37Zm440-15q-29 12-67 4l-19 42 19 84 67 37Z" fill="#697c71" opacity=".21"/>
+      <use href="#quanzhou-arcade" transform="translate(-43 64) scale(.59)"/>
+      <use href="#quanzhou-timber-shop" transform="translate(-28 108) scale(.73)"/>
+      <use href="#quanzhou-brick-shop" transform="translate(-38 164) scale(.79)"/>
+      <use href="#quanzhou-timber-shop" transform="translate(380 65) scale(.73)"/>
+      <use href="#quanzhou-arcade" transform="translate(392 128) scale(.82)"/>
+      <use href="#quanzhou-brick-shop" transform="translate(404 179) scale(.86)"/>
+      <use href="#quanzhou-bollard" transform="translate(60 127) scale(.53)"/>
+      <use href="#quanzhou-planter" transform="translate(45 186) scale(.65)"/>
+      <use href="#quanzhou-market-baskets" transform="translate(409 188) scale(.65)"/>
+      <use href="#quanzhou-walker" transform="translate(72 172) scale(.56)" color="#789b89"/>
+      <use href="#quanzhou-child" transform="translate(96 181) scale(.56)" color="#d8ab70"/>
+      <use href="#quanzhou-shopper" transform="translate(346 182) scale(-.56 .56)" color="#ae7461"/>
+      <use href="#quanzhou-walker" transform="translate(372 189) scale(-.56 .56)" color="#7a8ea0"/>
+      <g class="quanzhou-pedestrian" transform="translate(170 215) scale(.51)" color="#ab7969"
+         style="--walk-to: 106px 3px; --walk-duration: 18s; --walk-delay: -3.5s; --stride-delay: -.17s">
+        <use class="quanzhou-walk-facing" href="#quanzhou-walking-figure"/>
+      </g>
+    </svg>
+    <svg class="quanzhou-portrait" y="68%" width="100%" height="32%" viewBox="0 0 440 176" preserveAspectRatio="xMidYMax meet">
+      <use href="#quanzhou-mural-wall" transform="translate(370 150) scale(.60)"/>
+      <use class="quanzhou-portrait-temple" href="#quanzhou-guanyue" transform="translate(8 60) scale(.63)"/>
+      <use class="quanzhou-portrait-clock" href="#quanzhou-clock" transform="translate(333 143) scale(.58)"/>
+      <use href="#quanzhou-street-sign" transform="translate(203 140) scale(.55)"/>
+      <use href="#quanzhou-bollard" transform="translate(121 154) scale(.59)"/>
+      <use href="#quanzhou-bollard" transform="translate(260 149) scale(.56)"/>
+      <use href="#quanzhou-puppet-stage" transform="translate(33 160) scale(.42)"/>
+      <use href="#quanzhou-planter" transform="translate(64 164) scale(.58)"/>
+      <use href="#quanzhou-snack-stand" transform="translate(419 167) scale(.44)"/>
+      <use href="#quanzhou-market-baskets" transform="translate(389 161) scale(.59)"/>
+      <use href="#quanzhou-shopper" transform="translate(93 155) scale(.58)" color="#719685"/>
+      <use href="#quanzhou-flower-visitor" transform="translate(161 168) scale(.49)"/>
+      <use href="#quanzhou-shopper" transform="translate(356 160) scale(.58)" color="#b98366"/>
+      <use href="#quanzhou-child" transform="translate(376 166) scale(.58)" color="#7e8eaa"/>
+      <g class="quanzhou-pedestrian" transform="translate(109 170) scale(.54)" color="#789b8a"
+         style="--walk-to: 40px -2px; --walk-duration: 8.8s; --walk-delay: -4.9s; --stride-delay: -.38s">
+        <use class="quanzhou-walk-facing" href="#quanzhou-walking-figure"/>
+      </g>
+      <g class="quanzhou-pedestrian" transform="translate(235 165) scale(.58)" color="#8387a4"
+         style="--walk-to: 69px -4px; --walk-duration: 13.5s; --walk-delay: -2.7s">
+        <use class="quanzhou-walk-facing" href="#quanzhou-walking-figure"/>
+      </g>
+    </svg>
+  </svg>
+</svg>

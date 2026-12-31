@@ -1,0 +1,23 @@
+.game[data-scene="quanzhou"] {
+  --scene-ink: #493529;
+  --scene-paper: #fffaf0;
+  --scene-mist: #fff6e7e8;
+  --scene-shadow: #81533b32;
+  --stone-edge: #c29877;
+  --portal-glow: #fff1c4;
+  --voice-accent: #377b69;
+}
+
+.game[data-scene="quanzhou"] .scene-name::before {
+  background: #dc8569;
+  border-color: #fff1ce;
+}
+
+.game[data-scene="quanzhou"] .mascot-slot .buddy,
+.game[data-scene="quanzhou"] .answer-box .buddy {
+  filter: drop-shadow(0 0 2px #fff9eb) drop-shadow(0 2px 2px #4d382d38);
+}
+
+.game[data-scene="quanzhou"] .operator {
+  filter: drop-shadow(0 1px 2px #fff6dd);
+}
