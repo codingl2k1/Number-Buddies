@@ -127,6 +127,7 @@ def default_rewards(year: int | None = None) -> dict:
             "zh": normalize_track(None),
             "en": normalize_track(None),
             "christmas": normalize_track(None, seasonal_year=current_year),
+            "quanzhou": normalize_track(None),
         },
         "stickers": {
             "unlocked": [],
@@ -151,6 +152,7 @@ def normalize_rewards(raw: object, year: int | None = None) -> dict:
         "zh": normalize_track(raw_tracks.get("zh")),
         "en": normalize_track(raw_tracks.get("en")),
         "christmas": normalize_track(raw_tracks.get("christmas"), seasonal_year=current_year),
+        "quanzhou": normalize_track(raw_tracks.get("quanzhou")),
     }
     # Preserve additional future album tracks (e.g., "boys").
     for key, value in raw_tracks.items():
@@ -552,10 +554,11 @@ def format_profile_json(data: dict) -> str:
 def profile_summary(doc: dict, *, file_name: str, exists_on_disk: bool) -> dict:
     rewards = doc.get("rewards") if isinstance(doc.get("rewards"), dict) else {}
     tracks = rewards.get("tracks") if isinstance(rewards.get("tracks"), dict) else {}
+    # Quanzhou stars are already included in the language tracks.
     total_stars = sum(
         safe_non_neg_int(track.get("stars"))
-        for track in tracks.values()
-        if isinstance(track, dict)
+        for album_id, track in tracks.items()
+        if album_id != "quanzhou" and isinstance(track, dict)
     )
     stickers = rewards.get("stickers") if isinstance(rewards.get("stickers"), dict) else {}
     unlocked = stickers.get("unlocked") if isinstance(stickers.get("unlocked"), list) else []

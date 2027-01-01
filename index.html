@@ -1517,6 +1517,15 @@ function renderAlbumBanner(albumId, now) {
     banner.textContent = "💡 Previewing Mandarin Album — switch to Mandarin mode to earn stars for these 8 pages!";
     return;
   }
+  if (albumId === "quanzhou" && settings.scene !== "quanzhou") {
+    banner.hidden = false;
+    banner.dataset.tone = "switch-lang";
+    banner.textContent = localText(
+      "💡 Choose the Quanzhou scene in Settings to start collecting these stickers!",
+      "💡 在设置中选择「泉州」场景解锁贴纸。",
+    );
+    return;
+  }
   banner.hidden = true;
 }
 
@@ -1544,6 +1553,8 @@ function renderStickerBook({stuckId = null, note = null} = {}) {
     setText("book-total", localText(`🎄 ${track.stars} Dec stars`, `🎄 ${track.stars} 颗圣诞星`));
   } else if (activeAlbumId === "en") {
     setText("book-total", localText(`⭐ ${track.stars} EN stars`, `⭐ ${track.stars} 颗英语星`));
+  } else if (activeAlbumId === "quanzhou") {
+    setText("book-total", localText(`⭐ ${track.stars} Quanzhou stars`, `⭐ ${track.stars} 颗泉州星`));
   } else {
     setText("book-total", localText(`⭐ ${track.stars} ZH stars`, `⭐ ${track.stars} 颗中文星`));
   }
@@ -1561,7 +1572,8 @@ function renderStickerBook({stuckId = null, note = null} = {}) {
     const hasReady = unplacedStickerIds(rewards, entry.id).length > 0;
     const selected = entry.id === activeAlbumId;
     return `<button class="album-book-tab" type="button" role="tab" aria-selected="${selected}" data-album="${entry.id}" style="--album-accent:${entry.accent};--album-tab-bg:${entry.tabBg}">
-      <span>${entry.icon} ${localText(...entry.title)}</span>
+      <span class="album-book-tab-title">${entry.icon} ${localText(...entry.title)}</span>
+      <span class="album-book-tab-short-title">${localText(...entry.shortTitle)}</span>
       <span class="album-book-tab-count">${entryPlaced}/${entryItems.length}</span>
       ${hasReady ? '<span class="album-tab-dot" aria-hidden="true"></span>' : ""}
     </button>`;
@@ -2038,6 +2050,7 @@ function renderScene() {
   setText("scene-name", name);
   const landscape = $("landscape");
   if (landscape.dataset.scene === scene.id) return;
+  if (game) game.sceneStreak = 0;
   landscape.dataset.scene = scene.id;
   landscape.style.setProperty("--scene-sky", scene.sky);
   landscape.style.setProperty("--scene-ending-sky", scene.endingSky);
@@ -2287,6 +2300,7 @@ function startSession() {
       practiceData: practice.load(activePlayerId),
     }),
     elapsed: 0, anchor: performance.now(), number: 0, stars: 0, displayedStars: 0, streak: 0, best: 0,
+    sceneStreak: 0, answeredInQuanzhou: false,
     solved: 0, revealed: 0, quickCount: 0, lightningCount: 0, quickBonusStars: 0, quickStreak: 0, bestQuickMs: null,
     stickers: [], tasks: new Map(), wrapping: false, deadline: false,
     microphone: null, micRetryAt: 0,
@@ -2677,6 +2691,7 @@ function closeQuestion({outcome = "answered", firstTry = true, responseMs = null
 function addStars(earned, bonusTier = "none") {
   const before = game.stars;
   game.stars += earned;
+  if (settings.scene === "quanzhou") game.answeredInQuanzhou = true;
   const milestones = Math.floor(game.stars / 5) - Math.floor(before / 5);
   const {newlyEarned} = recordAnswer(rewards, {
     language: settings.language,
@@ -2685,6 +2700,7 @@ function addStars(earned, bonusTier = "none") {
     scene: settings.scene,
     op: game.question?.op ?? "+",
     streak: game.streak,
+    sceneStreak: game.sceneStreak,
   });
   for (const id of newlyEarned) {
     if (!game.stickers.includes(id)) game.stickers.push(id);
@@ -2832,6 +2848,7 @@ function reveal(outcome = "revealed") {
   game.result = game.question.answer;
   game.revealed++;
   game.streak = 0;
+  game.sceneStreak = 0;
   game.quickStreak = 0;
   delete $("game").dataset.bonus;
   closeQuestion({outcome, firstTry: false, responseMs: game.question.practice.responseMs});
@@ -2888,6 +2905,7 @@ function submit(number, attempt = null, decoder = null, confirmed = false) {
     question.wrong++;
     question.wrongAnswers.push({number, input: attempt ? "voice" : "keyboard", confirmed: !attempt || confirmed});
     game.streak = 0;
+    game.sceneStreak = 0;
     game.quickStreak = 0;
     $("bonus-pop").hidden = true;
     delete $("game").dataset.bonus;
@@ -2935,6 +2953,7 @@ function submit(number, attempt = null, decoder = null, confirmed = false) {
   const earned = bonus.totalStars;
   if (firstTry) {
     game.streak++;
+    game.sceneStreak++;
     game.best = Math.max(game.best, game.streak);
   }
   if (bonus.tier !== "none") {
@@ -3024,7 +3043,10 @@ function endSession() {
   audio.cue("finale");
   document.body.classList.remove("round-ending");
   if (summary.solved > 0) {
-    const {newlyEarned: roundUnlocked} = recordRoundCompleted(rewards, {language: settings.language});
+    const {newlyEarned: roundUnlocked} = recordRoundCompleted(rewards, {
+      language: settings.language,
+      answeredInQuanzhou: summary.answeredInQuanzhou,
+    });
     for (const id of roundUnlocked) {
       if (!summary.stickers.includes(id)) summary.stickers.push(id);
     }

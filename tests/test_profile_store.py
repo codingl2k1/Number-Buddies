@@ -42,6 +42,31 @@ class ProfileStoreTests(unittest.TestCase):
         self.store.close()
         self.tmp.cleanup()
 
+    def test_quanzhou_progress_is_persisted_without_counting_stars_twice(self):
+        doc, _, _ = self.store.get_profile(DEFAULT_PLAYER)
+        self.assertEqual(doc["rewards"]["tracks"]["quanzhou"]["stars"], 0)
+        self.store.patch_profile(
+            DEFAULT_PLAYER,
+            {
+                "rewards": {
+                    "version": 5,
+                    "tracks": {
+                        "zh": {"stars": 18},
+                        "en": {"stars": 6},
+                        "quanzhou": {"stars": 12, "stats": {"totalSolved": 6}},
+                    },
+                    "stickers": {"unlocked": ["quanzhou-kaiyuan"], "placed": ["quanzhou-kaiyuan"]},
+                },
+            },
+        )
+        self.store.close()
+        self.store = ProfileStore(self.profiles_dir)
+        reloaded, _, _ = self.store.get_profile(DEFAULT_PLAYER)
+        self.assertEqual(reloaded["rewards"]["tracks"]["quanzhou"]["stars"], 12)
+        self.assertEqual(reloaded["rewards"]["tracks"]["quanzhou"]["stats"]["totalSolved"], 6)
+        self.assertEqual(reloaded["rewards"]["stickers"]["placed"], ["quanzhou-kaiyuan"])
+        self.assertEqual(self.store.list_profiles()[0]["summary"]["totalStars"], 24)
+
     def test_compact_leaf_json_is_human_readable_and_roundtrips(self):
         doc = default_profile_doc("a" * 32, name="小美", avatar="fox")
         doc["rewards"]["stickers"]["unlocked"] = ["rainbow", "wand"]

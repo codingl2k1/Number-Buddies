@@ -3,6 +3,7 @@
 import {ZH_PAGES, ZH_STICKERS} from "./zh-pack.js";
 import {EN_PAGES, EN_STICKERS} from "./en-pack.js";
 import {XMAS_PAGES, XMAS_STICKERS} from "./xmas-pack.js";
+import {QUANZHOU_PAGES, QUANZHOU_STICKERS} from "./quanzhou-pack.js";
 
 export const ALBUMS = [
   {
@@ -44,10 +45,23 @@ export const ALBUMS = [
       "仅限每年 12 月在英语模式下答题累积解锁（未解锁进度跨年不保留，已获得贴纸永久珍藏）。",
     ],
   },
+  {
+    id: "quanzhou",
+    icon: "🏮",
+    title: ["Quanzhou Album", "泉州贴纸册"],
+    shortTitle: ["Quanzhou", "泉州册"],
+    subtitle: ["2 pages · Earned in the Quanzhou scene", "共 2 页 · 泉州场景答题解锁"],
+    accent: "#d78161",
+    tabBg: "#ffeadd",
+    ruleNote: [
+      "Play in the Quanzhou scene in Mandarin or English to earn these stickers!",
+      "选择「泉州」场景，用普通话或英语答题都能解锁本册贴纸！",
+    ],
+  },
 ];
 
-export const STICKER_PAGES = [...ZH_PAGES, ...EN_PAGES, ...XMAS_PAGES];
-export const STICKERS = [...ZH_STICKERS, ...EN_STICKERS, ...XMAS_STICKERS];
+export const STICKER_PAGES = [...ZH_PAGES, ...EN_PAGES, ...XMAS_PAGES, ...QUANZHOU_PAGES];
+export const STICKERS = [...ZH_STICKERS, ...EN_STICKERS, ...XMAS_STICKERS, ...QUANZHOU_STICKERS];
 
 // Preserved legacy boy-edition drafts folded away for future expansion.
 export const PENDING_PACKS = [
@@ -229,6 +243,13 @@ function applyAnswerToTrack(track, {earned, bonusTier, scene, op, streak}) {
   track.stats.bestStreak = Math.max(track.stats.bestStreak, streak);
 }
 
+function earningAlbums(language, answeredInQuanzhou, now) {
+  const albums = [language === "en" ? "en" : "zh"];
+  if (language === "en" && isDecember(now)) albums.push("christmas");
+  if (answeredInQuanzhou) albums.push("quanzhou");
+  return albums;
+}
+
 export function recordAnswer(rewards, {
   language = "zh",
   earned = 0,
@@ -236,40 +257,28 @@ export function recordAnswer(rewards, {
   scene = "meadow",
   op = "+",
   streak = 0,
+  sceneStreak = streak,
   now = new Date(),
 } = {}) {
   const seasonalReset = syncSeasonalProgress(rewards, now);
-  const affectedAlbums = [];
-  if (language === "en") {
-    applyAnswerToTrack(rewards.tracks.en, {earned, bonusTier, scene, op, streak});
-    affectedAlbums.push("en");
-    if (isDecember(now)) {
-      applyAnswerToTrack(rewards.tracks.christmas, {earned, bonusTier, scene, op, streak});
-      affectedAlbums.push("christmas");
-    }
-  } else {
-    applyAnswerToTrack(rewards.tracks.zh, {earned, bonusTier, scene, op, streak});
-    affectedAlbums.push("zh");
+  const albums = earningAlbums(language, scene === "quanzhou", now);
+  for (const albumId of albums) {
+    applyAnswerToTrack(rewards.tracks[albumId], {
+      earned, bonusTier, scene, op,
+      streak: albumId === "quanzhou" ? sceneStreak : streak,
+    });
   }
-  const newlyEarned = evaluateStickers(rewards, {now, albums: affectedAlbums});
+  const newlyEarned = evaluateStickers(rewards, {now, albums});
   return {newlyEarned, seasonalReset};
 }
 
-export function recordRoundCompleted(rewards, {language = "zh", now = new Date()} = {}) {
+export function recordRoundCompleted(rewards, {language = "zh", answeredInQuanzhou = false, now = new Date()} = {}) {
   const seasonalReset = syncSeasonalProgress(rewards, now);
-  const affectedAlbums = [];
-  if (language === "en") {
-    rewards.tracks.en.stats.roundsCompleted++;
-    affectedAlbums.push("en");
-    if (isDecember(now)) {
-      rewards.tracks.christmas.stats.roundsCompleted++;
-      affectedAlbums.push("christmas");
-    }
-  } else {
-    rewards.tracks.zh.stats.roundsCompleted++;
-    affectedAlbums.push("zh");
+  const albums = earningAlbums(language, answeredInQuanzhou, now);
+  for (const albumId of albums) {
+    rewards.tracks[albumId].stats.roundsCompleted++;
   }
-  const newlyEarned = evaluateStickers(rewards, {now, albums: affectedAlbums});
+  const newlyEarned = evaluateStickers(rewards, {now, albums});
   return {newlyEarned, seasonalReset};
 }
 
@@ -282,6 +291,7 @@ export function normalizeRewards(saved, now = new Date()) {
     zh: normalizeTrack(current.tracks?.zh),
     en: normalizeTrack(current.tracks?.en),
     christmas: normalizeTrack(current.tracks?.christmas, {year: now.getFullYear()}),
+    quanzhou: normalizeTrack(current.tracks?.quanzhou),
   };
   if (current.tracks && typeof current.tracks === "object") {
     for (const [key, value] of Object.entries(current.tracks)) {
@@ -299,10 +309,7 @@ export function normalizeRewards(saved, now = new Date()) {
     },
   };
   syncSeasonalProgress(rewards, now);
-  evaluateStickers(rewards, {
-    now,
-    albums: isDecember(now) ? ["zh", "en", "christmas"] : ["zh", "en"],
-  });
+  evaluateStickers(rewards, {now});
   return rewards;
 }
 

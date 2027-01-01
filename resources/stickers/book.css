@@ -53,6 +53,11 @@
   box-shadow: 0 10px 0 #9fc8ae5e, 0 24px 60px #2b233942;
 }
 
+.album-dialog[data-album="quanzhou"] {
+  background: linear-gradient(160deg, #ffede0 0%, #fff8e9 52%, #e4f5ed 100%);
+  box-shadow: 0 10px 0 #c39c865e, 0 24px 60px #2b233942;
+}
+
 .album-dialog::backdrop {
   background: #2b24388c;
   backdrop-filter: blur(3px);
@@ -121,10 +126,10 @@
   box-shadow: 0 2px 8px #f4b74440;
 }
 
-/* ── Top-Level Album Switcher (Mandarin / English / Christmas) ─────── */
+/* ── Top-Level Album Switcher ────────────────────────────────────── */
 .album-switcher {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 8px;
   margin-bottom: 10px;
 }
@@ -156,6 +161,10 @@
   background: var(--album-tab-bg, #ffe7ef);
   color: #362545;
   box-shadow: 0 3px 0 color-mix(in srgb, var(--album-accent, #f48fb1) 42%, transparent);
+}
+
+.album-book-tab-short-title {
+  display: none;
 }
 
 .album-book-tab-count {
@@ -227,6 +236,10 @@
 
 .album-dialog[data-album="christmas"] .album-progress-fill {
   background: linear-gradient(90deg, #52b87c, #ffd26a 52%, #ee7283);
+}
+
+.album-dialog[data-album="quanzhou"] .album-progress-fill {
+  background: linear-gradient(90deg, #d78161, #f4c66c 52%, #50aca0);
 }
 
 /* ── Desktop Two-Page Spread Navigator ─────────────────────────────── */
@@ -352,6 +365,10 @@
 
 .album-dialog[data-album="christmas"] .album-spread {
   background: linear-gradient(90deg, #c2e5ce 0%, #d7f0df 48%, #c7b8bc 50%, #f7d3d9 52%, #f4c6ce 100%);
+}
+
+.album-dialog[data-album="quanzhou"] .album-spread {
+  background: linear-gradient(90deg, #efc8b1 0%, #f9e1cb 48%, #cfbcae 50%, #dcf0e5 52%, #c7e6dc 100%);
 }
 
 /* Center spine rings on desktop */
@@ -842,6 +859,15 @@
     gap: 2px;
     padding: 6px 4px;
     font-size: .72rem;
+    text-align: center;
+  }
+  .album-book-tab-title {
+    display: none;
+  }
+  .album-book-tab-short-title {
+    display: block;
+    max-width: 100%;
+    overflow-wrap: anywhere;
   }
   .album-spread-nav {
     display: none;
@@ -860,6 +886,9 @@
   .album-dialog[data-album="christmas"] .album-spread {
     background: linear-gradient(155deg, #c2e5ce, #f4c6ce);
   }
+  .album-dialog[data-album="quanzhou"] .album-spread {
+    background: linear-gradient(155deg, #efc8b1, #c7e6dc);
+  }
   .album-spread::before {
     display: none;
   }
@@ -877,6 +906,12 @@
 
 @media (max-width: 400px) {
   .album-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 360px) {
+  .album-switcher {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }

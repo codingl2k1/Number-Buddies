@@ -11,6 +11,7 @@ import {
   albumSpreads,
   syncSeasonalProgress,
   stickerProgress,
+  stickerState,
   unplacedStickerIds,
   defaultAlbumForLanguage,
   recordAnswer,
@@ -19,21 +20,24 @@ import {
   stickerSvgMarkup,
 } from "../resources/stickers/catalog.js";
 
-test("Catalog structure has 8 ZH pages, 4 EN pages, and 2 Christmas pages (84 stickers total)", () => {
-  assert.equal(ALBUMS.length, 3);
+test("Catalog structure has 8 ZH, 4 EN, 2 Christmas, and 2 Quanzhou pages (96 stickers total)", () => {
+  assert.equal(ALBUMS.length, 4);
   assert.equal(albumPages("zh").length, 8);
   assert.equal(albumPages("en").length, 4);
   assert.equal(albumPages("christmas").length, 2);
-  assert.equal(STICKER_PAGES.length, 14);
+  assert.equal(albumPages("quanzhou").length, 2);
+  assert.equal(STICKER_PAGES.length, 16);
 
   assert.equal(albumStickers("zh").length, 48);
   assert.equal(albumStickers("en").length, 24);
   assert.equal(albumStickers("christmas").length, 12);
-  assert.equal(STICKERS.length, 84);
+  assert.equal(albumStickers("quanzhou").length, 12);
+  assert.equal(STICKERS.length, 96);
 
   assert.equal(albumSpreads("zh").length, 4);
   assert.equal(albumSpreads("en").length, 2);
   assert.equal(albumSpreads("christmas").length, 1);
+  assert.equal(albumSpreads("quanzhou").length, 1);
 
   // Unique IDs and 6 stickers per page.
   assert.equal(STICKER_BY_ID.size, STICKERS.length);
@@ -100,6 +104,58 @@ test("Earlier reward layouts are not imported directly into v5 normalizer", () =
   assert.deepEqual(normalizeRewards({version: 2, stars: 350, unlocked: ["rainbow"]}, now), fresh);
   assert.deepEqual(normalizeRewards({version: 3, tracks: {zh: {stars: 350}}, unlocked: ["rainbow"]}, now), fresh);
   assert.deepEqual(normalizeRewards({version: 4, tracks: {zh: {stars: 350}}, unlocked: ["rainbow"]}, now), fresh);
+});
+
+test("Quanzhou ignores existing totals and shares scene progress across both languages", () => {
+  const now = new Date(2026, 11, 15);
+  const legacyTrack = {stars: 9000, stats: {totalSolved: 3000, bestStreak: 50, roundsCompleted: 60, subSolved: 1000}};
+  const rewards = normalizeRewards({
+    version: 5,
+    tracks: {zh: legacyTrack, en: legacyTrack, christmas: {...legacyTrack, year: 2026}},
+    stickers: {unlocked: ["rainbow"], placed: ["rainbow"]},
+  }, now);
+  recordAnswer(rewards, {language: "en", scene: "lagoon", earned: 100, op: "-", streak: 15, now});
+  recordRoundCompleted(rewards, {language: "zh", now});
+
+  assert.ok(rewards.stickers.placed.includes("rainbow"));
+  for (const item of albumStickers("quanzhou")) {
+    assert.equal(stickerState(item, rewards), "locked");
+    assert.equal(stickerProgress(item, rewards, now).current, 0);
+  }
+
+  const kaiyuan = STICKER_BY_ID.get("quanzhou-kaiyuan");
+  recordAnswer(rewards, {scene: "quanzhou", earned: 6, streak: 15, sceneStreak: 1, now});
+  assert.equal(stickerState(kaiyuan, rewards), "locked");
+  const {newlyEarned} = recordAnswer(rewards, {language: "en", scene: "quanzhou", earned: 6, streak: 16, sceneStreak: 2, now});
+  assert.deepEqual(newlyEarned, [kaiyuan.id]);
+  assert.equal(rewards.tracks.quanzhou.stats.bestStreak, 2);
+  assert.equal(rewards.tracks.quanzhou.stats.totalSolved, 2);
+  assert.equal(rewards.tracks.zh.stars, 9006);
+  assert.equal(rewards.tracks.en.stars, 9106);
+  assert.equal(rewards.tracks.christmas.stars, 9106);
+});
+
+test("All Quanzhou stickers are earnable and their collection persists across years", () => {
+  const now = new Date(2027, 11, 15);
+  const rewards = normalizeRewards(null, now);
+  const earned = [];
+  for (let round = 0; round < 6; round++) {
+    for (let question = 1; question <= 15; question++) {
+      const result = recordAnswer(rewards, {scene: "quanzhou", earned: 2, op: "-", streak: question, now});
+      earned.push(...result.newlyEarned);
+    }
+    const result = recordRoundCompleted(rewards, {answeredInQuanzhou: true, now});
+    earned.push(...result.newlyEarned);
+  }
+  const ids = albumStickers("quanzhou").map(item => item.id);
+  assert.deepEqual(earned.filter(id => ids.includes(id)).sort(), [...ids].sort());
+  rewards.stickers.placed.push("quanzhou-kaiyuan");
+
+  const reloaded = normalizeRewards(JSON.parse(JSON.stringify(rewards)), new Date(2028, 0, 1));
+  assert.equal(reloaded.tracks.quanzhou.stars, 180);
+  assert.equal(reloaded.tracks.quanzhou.stats.roundsCompleted, 6);
+  assert.equal(stickerState(STICKER_BY_ID.get("quanzhou-kaiyuan"), reloaded), "placed");
+  assert.equal(unplacedStickerIds(reloaded, "quanzhou").length, 11);
 });
 
 test("Mandarin and English scoring are strictly isolated, even during December", () => {
