@@ -25,6 +25,7 @@ from profile_store import (  # noqa: E402
     ProfileStore,
     RECENT_ATTEMPT_LIMIT,
     RECENT_QUESTION_LIMIT,
+    REWARDS_VERSION,
     ValidationError,
     default_profile_doc,
     format_profile_json,
@@ -42,9 +43,9 @@ class ProfileStoreTests(unittest.TestCase):
         self.store.close()
         self.tmp.cleanup()
 
-    def test_quanzhou_progress_is_persisted_without_counting_stars_twice(self):
+    def test_scene_progress_is_persisted_without_counting_stars_twice(self):
         doc, _, _ = self.store.get_profile(DEFAULT_PLAYER)
-        self.assertEqual(doc["rewards"]["tracks"]["quanzhou"]["stars"], 0)
+        self.assertEqual(doc["rewards"]["sceneTracks"], {})
         self.store.patch_profile(
             DEFAULT_PLAYER,
             {
@@ -53,19 +54,51 @@ class ProfileStoreTests(unittest.TestCase):
                     "tracks": {
                         "zh": {"stars": 18},
                         "en": {"stars": 6},
-                        "quanzhou": {"stars": 12, "stats": {"totalSolved": 6}},
+                        "quanzhou": {"stars": 12, "stats": {
+                            "totalSolved": 6, "zeroOperandSolved": 2, "overTenAddSolved": 1,
+                            "teenSubSolved": 3, "crossTenSubSolved": 2,
+                        }},
                     },
-                    "stickers": {"unlocked": ["quanzhou-kaiyuan"], "placed": ["quanzhou-kaiyuan"]},
+                    "sceneTracks": {
+                        "meadow": {"stars": 8, "stats": {"totalSolved": 4, "zeroOperandSolved": 3}},
+                        "lagoon": {"stars": 4, "stats": {"totalSolved": 2, "overTenAddSolved": 2}},
+                    },
+                    "stickers": {
+                        "unlocked": ["quanzhou-kaiyuan", "quanzhou-flower-wreath", "quanzhou-tusun-jelly"],
+                        "placed": ["quanzhou-kaiyuan"],
+                        "quanzhouClaimAnswers": 3,
+                        "goalStarts": {"quanzhou-four-fruit-soup": 10},
+                    },
                 },
             },
         )
         self.store.close()
         self.store = ProfileStore(self.profiles_dir)
         reloaded, _, _ = self.store.get_profile(DEFAULT_PLAYER)
-        self.assertEqual(reloaded["rewards"]["tracks"]["quanzhou"]["stars"], 12)
-        self.assertEqual(reloaded["rewards"]["tracks"]["quanzhou"]["stats"]["totalSolved"], 6)
+        self.assertNotIn("quanzhou", reloaded["rewards"]["tracks"])
+        scene_tracks = reloaded["rewards"]["sceneTracks"]
+        self.assertEqual(scene_tracks["quanzhou"]["stars"], 12)
+        self.assertEqual(scene_tracks["quanzhou"]["stats"]["totalSolved"], 6)
+        self.assertEqual(scene_tracks["quanzhou"]["stats"]["zeroOperandSolved"], 2)
+        self.assertEqual(scene_tracks["quanzhou"]["stats"]["overTenAddSolved"], 1)
+        self.assertEqual(scene_tracks["quanzhou"]["stats"]["teenSubSolved"], 3)
+        self.assertEqual(scene_tracks["quanzhou"]["stats"]["crossTenSubSolved"], 2)
+        self.assertEqual(scene_tracks["meadow"]["stats"]["zeroOperandSolved"], 3)
+        self.assertEqual(scene_tracks["lagoon"]["stats"]["overTenAddSolved"], 2)
         self.assertEqual(reloaded["rewards"]["stickers"]["placed"], ["quanzhou-kaiyuan"])
+        self.assertNotIn("quanzhouClaimAnswers", reloaded["rewards"]["stickers"])
+        self.assertEqual(reloaded["rewards"]["stickers"]["goalStarts"], {"quanzhou-four-fruit-soup": 10})
         self.assertEqual(self.store.list_profiles()[0]["summary"]["totalStars"], 24)
+
+    def test_summary_excludes_legacy_quanzhou_track_from_unrecognized_rewards(self):
+        doc = default_profile_doc(DEFAULT_PLAYER)
+        doc["rewards"] = {
+            "version": REWARDS_VERSION + 1,
+            "tracks": {"en": {"stars": 10}, "quanzhou": {"stars": 6}},
+        }
+        stored, _ = self.store.upsert_profile(DEFAULT_PLAYER, doc)
+        self.assertEqual(stored["rewards"], doc["rewards"])
+        self.assertEqual(self.store.list_profiles()[0]["summary"]["totalStars"], 10)
 
     def test_compact_leaf_json_is_human_readable_and_roundtrips(self):
         doc = default_profile_doc("a" * 32, name="小美", avatar="fox")

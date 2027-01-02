@@ -50,6 +50,8 @@ The Adventure Complete summary shows how many equations you solved or revealed, 
 
 Open the Sticker Book from the title screen or the game’s top bar. Tap a glowing silhouette to place an earned sticker, or tap a locked silhouette to see how to earn it.
 
+**Quanzhou Album.** Progress adds up across rounds in both Mandarin and English. Each sticker unlocks as soon as you meet its goal, and one answer can unlock several stickers. Qingjing Mosque counts both quick voice bonuses, and Laojun Rock Statue counts the faster lightning bonus. Four-Fruit Soup and Quanzhou Marionette start counting their own goals once you earn the two stickers listed on their cards.
+
 ![Sticker Album with the Dreamy Sky and Sweet Tales pages open, showing placed stickers, locked silhouettes, and Sleepy Moon ready to stick](docs/screenshots/sticker-album.png)
 
 Play in English during December to earn stickers in the Christmas Limited album.

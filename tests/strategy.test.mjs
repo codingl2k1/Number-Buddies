@@ -26,6 +26,58 @@ function makeSeededRng(seed = 42) {
 
 const deterministicRng = () => 0.5;
 
+test("only Seedling includes zero operands, with at least six other questions between them", () => {
+  for (const operation of ["add", "sub", "mixed"]) {
+    for (const maximum of [10, 18]) {
+      const deck = new AdaptiveDeck({
+        maximum,
+        operation,
+        rng: makeSeededRng(415),
+        practiceData: {facts: {"+:0:0": weakStats(), "-:0:0": weakStats()}},
+      });
+      for (const op of ["+", "-"]) {
+        if (deck.facts[op]) assert.equal(deck.validKeys.has(`${op}:0:0`), maximum === 10);
+      }
+      let lastZero = 0;
+      for (let number = 1; number <= 300; number++) {
+        const fact = deck.next(number);
+        if (fact.a === 0 || fact.b === 0) {
+          assert.equal(maximum, 10);
+          assert.ok(number - lastZero >= 7);
+          lastZero = number;
+        }
+        deck.recordOutcome(fact, {wrongAnswers: number % 11 === 0 ? [1] : [], responseMs: 2200});
+      }
+      if (maximum === 10) assert.ok(lastZero > 0);
+    }
+  }
+  assert.ok(isValidFact(makeFact("-", 7, 7), {maximum: 18, operation: "sub"}));
+});
+
+test("only a zero review that can be shown next blocks a practice sequence", () => {
+  const zero = makeFact("+", 0, 3);
+  const current = makeFact("+", 2, 3);
+  for (const lastZeroAt of [4, 7]) {
+    const deck = new AdaptiveDeck({maximum: 10, operation: "add", patternChance: 1, rng: () => 0.2});
+    deck.questionNumber = 10;
+    deck.lastZeroAt = lastZeroAt;
+    deck.patternCooldown = 0;
+    deck.spacedReviews.set(zero.key, {fact: zero, due: 11, stage: 1, reason: "retry"});
+    deck.recordOutcome(current, {responseMs: 2000});
+
+    if (lastZeroAt === 4) {
+      assert.equal(deck.next(11).source, "spaced-review");
+      continue;
+    }
+    for (let number = 11; number <= 13; number++) {
+      const question = deck.next(number);
+      assert.equal(question.source, "pattern");
+      deck.recordOutcome(question, {responseMs: 2000});
+    }
+    assert.equal(deck.next(14).key, zero.key);
+  }
+});
+
 function masteredStats(overrides = {}) {
   return {
     results: 6,
@@ -806,7 +858,7 @@ test("pattern catalog includes user examples and satisfies bounds and operator i
         assert.equal(keys.size, 3, `Duplicate step in pattern ${pattern.id}`);
         for (const step of pattern.steps) {
           assert.ok(
-            isValidFact(step, {maximum, operation, allowTenBridge: true, allowTeenAdd: true}),
+            isValidFact(step, {maximum, operation, allowTeenAdd: true, allowZeroOperands: false}),
             `Invalid pattern step ${step.key} in ${pattern.id} (${operation}/${maximum})`,
           );
           if (operation === "sub") assert.equal(step.op, "-");

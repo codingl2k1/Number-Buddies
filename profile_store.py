@@ -40,6 +40,10 @@ TRACK_STAT_KEYS = (
     "roundsCompleted",
     "lagoonSolved",
     "subSolved",
+    "zeroOperandSolved",
+    "overTenAddSolved",
+    "teenSubSolved",
+    "crossTenSubSolved",
     "quickSolved",
     "lightningSolved",
 )
@@ -120,44 +124,39 @@ def normalize_track(raw: object, *, seasonal_year: int | None = None) -> dict:
 
 
 def default_rewards(year: int | None = None) -> dict:
-    current_year = year if year is not None else datetime.now().year
-    return {
-        "version": REWARDS_VERSION,
-        "tracks": {
-            "zh": normalize_track(None),
-            "en": normalize_track(None),
-            "christmas": normalize_track(None, seasonal_year=current_year),
-            "quanzhou": normalize_track(None),
-        },
-        "stickers": {
-            "unlocked": [],
-            "placed": [],
-        },
-    }
+    return normalize_rewards(None, year=year)
 
 
 def normalize_rewards(raw: object, year: int | None = None) -> dict:
     current_year = year if year is not None else datetime.now().year
-    if not isinstance(raw, dict):
-        return default_rewards(current_year)
+    raw = raw if isinstance(raw, dict) else {}
     version = raw.get("version")
     if isinstance(version, int) and not isinstance(version, bool) and version > REWARDS_VERSION:
         # Preserve future reward schema versions untouched.
         return copy.deepcopy(raw)
     if version != REWARDS_VERSION:
-        return default_rewards(current_year)
+        raw = {}
 
     raw_tracks = raw.get("tracks") if isinstance(raw.get("tracks"), dict) else {}
     tracks: dict[str, dict] = {
         "zh": normalize_track(raw_tracks.get("zh")),
         "en": normalize_track(raw_tracks.get("en")),
         "christmas": normalize_track(raw_tracks.get("christmas"), seasonal_year=current_year),
-        "quanzhou": normalize_track(raw_tracks.get("quanzhou")),
     }
     # Preserve additional future album tracks (e.g., "boys").
     for key, value in raw_tracks.items():
-        if key not in tracks and isinstance(key, str) and isinstance(value, dict):
+        if key != "quanzhou" and key not in tracks and isinstance(key, str) and isinstance(value, dict):
             tracks[key] = copy.deepcopy(value)
+
+    raw_scene_tracks = raw.get("sceneTracks") if isinstance(raw.get("sceneTracks"), dict) else {}
+    scene_tracks = {
+        scene: normalize_track(track)
+        for scene, track in raw_scene_tracks.items()
+        if isinstance(scene, str) and isinstance(track, dict)
+    }
+    legacy_quanzhou = raw_tracks.get("quanzhou")
+    if "quanzhou" not in scene_tracks and isinstance(legacy_quanzhou, dict):
+        scene_tracks["quanzhou"] = normalize_track(legacy_quanzhou)
 
     raw_stickers = raw.get("stickers") if isinstance(raw.get("stickers"), dict) else {}
     raw_unlocked = raw_stickers.get("unlocked") if isinstance(raw_stickers.get("unlocked"), list) else []
@@ -168,12 +167,13 @@ def normalize_rewards(raw: object, year: int | None = None) -> dict:
 
     stickers = {"unlocked": unlocked, "placed": placed}
     for key, value in raw_stickers.items():
-        if key not in stickers:
+        if key not in stickers and key != "quanzhouClaimAnswers":
             stickers[key] = copy.deepcopy(value)
 
     result: dict = {
         "version": REWARDS_VERSION,
         "tracks": tracks,
+        "sceneTracks": scene_tracks,
         "stickers": stickers,
     }
     for key, value in raw.items():
@@ -554,11 +554,11 @@ def format_profile_json(data: dict) -> str:
 def profile_summary(doc: dict, *, file_name: str, exists_on_disk: bool) -> dict:
     rewards = doc.get("rewards") if isinstance(doc.get("rewards"), dict) else {}
     tracks = rewards.get("tracks") if isinstance(rewards.get("tracks"), dict) else {}
-    # Quanzhou stars are already included in the language tracks.
+    # Older reward layouts can still include a copy of Quanzhou stars under tracks.
     total_stars = sum(
         safe_non_neg_int(track.get("stars"))
-        for album_id, track in tracks.items()
-        if album_id != "quanzhou" and isinstance(track, dict)
+        for album, track in tracks.items()
+        if album != "quanzhou" and isinstance(track, dict)
     )
     stickers = rewards.get("stickers") if isinstance(rewards.get("stickers"), dict) else {}
     unlocked = stickers.get("unlocked") if isinstance(stickers.get("unlocked"), list) else []

@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import {evaluateQuickBonus} from "../resources/bonus.js";
 import {
   ALBUMS,
   STICKER_PAGES,
@@ -106,7 +107,7 @@ test("Earlier reward layouts are not imported directly into v5 normalizer", () =
   assert.deepEqual(normalizeRewards({version: 4, tracks: {zh: {stars: 350}}, unlocked: ["rainbow"]}, now), fresh);
 });
 
-test("Quanzhou ignores existing totals and shares scene progress across both languages", () => {
+test("Quanzhou ignores other albums' totals and shares progress across languages", () => {
   const now = new Date(2026, 11, 15);
   const legacyTrack = {stars: 9000, stats: {totalSolved: 3000, bestStreak: 50, roundsCompleted: 60, subSolved: 1000}};
   const rewards = normalizeRewards({
@@ -115,7 +116,7 @@ test("Quanzhou ignores existing totals and shares scene progress across both lan
     stickers: {unlocked: ["rainbow"], placed: ["rainbow"]},
   }, now);
   recordAnswer(rewards, {language: "en", scene: "lagoon", earned: 100, op: "-", streak: 15, now});
-  recordRoundCompleted(rewards, {language: "zh", now});
+  recordRoundCompleted(rewards, {language: "zh", scenes: ["lagoon"], now});
 
   assert.ok(rewards.stickers.placed.includes("rainbow"));
   for (const item of albumStickers("quanzhou")) {
@@ -123,39 +124,272 @@ test("Quanzhou ignores existing totals and shares scene progress across both lan
     assert.equal(stickerProgress(item, rewards, now).current, 0);
   }
 
-  const kaiyuan = STICKER_BY_ID.get("quanzhou-kaiyuan");
-  recordAnswer(rewards, {scene: "quanzhou", earned: 6, streak: 15, sceneStreak: 1, now});
-  assert.equal(stickerState(kaiyuan, rewards), "locked");
-  const {newlyEarned} = recordAnswer(rewards, {language: "en", scene: "quanzhou", earned: 6, streak: 16, sceneStreak: 2, now});
-  assert.deepEqual(newlyEarned, [kaiyuan.id]);
-  assert.equal(rewards.tracks.quanzhou.stats.bestStreak, 2);
-  assert.equal(rewards.tracks.quanzhou.stats.totalSolved, 2);
-  assert.equal(rewards.tracks.zh.stars, 9006);
-  assert.equal(rewards.tracks.en.stars, 9106);
-  assert.equal(rewards.tracks.christmas.stars, 9106);
+  const soup = STICKER_BY_ID.get("quanzhou-mianxianhu");
+  for (let question = 1; question <= 17; question++) {
+    recordAnswer(rewards, {scene: "quanzhou", earned: 2, streak: 30, sceneStreak: question, now});
+  }
+  recordRoundCompleted(rewards, {scenes: ["quanzhou"], now});
+  for (let question = 1; question <= 17; question++) {
+    recordAnswer(rewards, {language: "en", scene: "quanzhou", earned: 2, streak: 30, sceneStreak: question, now});
+  }
+  assert.equal(stickerProgress(soup, rewards, now).remaining, 1);
+  assert.equal(stickerState(soup, rewards), "locked");
+  const {newlyEarned} = recordAnswer(rewards, {
+    language: "en", scene: "quanzhou", earned: 2, streak: 31, sceneStreak: 18, now,
+  });
+  assert.ok(newlyEarned.includes(soup.id));
+  assert.equal(stickerState(soup, rewards), "ready");
+  assert.equal(rewards.sceneTracks.quanzhou.stats.roundsCompleted, 1);
+  assert.equal(rewards.sceneTracks.quanzhou.stats.bestStreak, 18);
+  assert.equal(rewards.sceneTracks.quanzhou.stats.totalSolved, 35);
+  assert.equal(rewards.tracks.zh.stars, 9034);
+  assert.equal(rewards.tracks.en.stars, 9136);
+  assert.equal(rewards.tracks.christmas.stars, 9136);
 });
 
-test("All Quanzhou stickers are earnable and their collection persists across years", () => {
+test("A Quanzhou answer can unlock several goals in a round that already earned a sticker", () => {
+  const now = new Date(2027, 0, 2);
+  const rewards = normalizeRewards(null, now);
+  const bridge = STICKER_BY_ID.get("quanzhou-luoyang-bridge");
+
+  for (let question = 1; question <= 39; question++) {
+    recordAnswer(rewards, {scene: "quanzhou", earned: 2, op: "-", sceneStreak: 2, now});
+  }
+  assert.equal(stickerState(STICKER_BY_ID.get("quanzhou-mianxianhu"), rewards), "ready");
+  assert.equal(stickerState(bridge, rewards), "locked");
+  assert.match(bridge.hint(1, "zh"), /再答对 1 道减法题/);
+
+  const {newlyEarned} = recordAnswer(rewards, {scene: "quanzhou", earned: 2, op: "-", now});
+  assert.deepEqual(newlyEarned.filter(id => id.startsWith("quanzhou-")), ["quanzhou-kaiyuan", bridge.id]);
+  assert.equal(stickerState(bridge, rewards), "ready");
+  assert.equal(rewards.sceneTracks.quanzhou.stats.roundsCompleted, 0);
+});
+
+test("Tusun Jelly unlocks after 15 correct Quanzhou subtractions from a teen to a single digit", () => {
+  const now = new Date(2027, 0, 2);
+  const jelly = STICKER_BY_ID.get("quanzhou-tusun-jelly");
+  const rewards = normalizeRewards({
+    version: 5,
+    sceneTracks: {quanzhou: {stats: {totalSolved: 6, zeroOperandSolved: 6}}},
+  }, now);
+
+  assert.equal(stickerState(jelly, rewards), "locked");
+  assert.match(jelly.hint(15, "zh"), /答对 15 道从十几减到个位数的题/);
+  assert.match(jelly.hint(1, "en"), /1 more time in Quanzhou.*in Explorer/);
+  for (const fact of [
+    {op: "-", a: 10, b: 4},
+    {op: "-", a: 14, b: 4},
+    {op: "-", a: 14, b: 3},
+    {op: "+", a: 4, b: 9},
+    {op: "-", a: 1, b: 0},
+  ]) {
+    recordAnswer(rewards, {scene: "quanzhou", ...fact, now});
+  }
+  recordAnswer(rewards, {scene: "meadow", op: "-", a: 14, b: 6, now});
+  assert.equal(stickerProgress(jelly, rewards, now).current, 0);
+
+  for (let question = 0; question < 14; question++) {
+    recordAnswer(rewards, {scene: "quanzhou", op: "-", a: 14, b: 5, now});
+  }
+  const saved = normalizeRewards(JSON.parse(JSON.stringify(rewards)), now);
+  assert.equal(stickerProgress(jelly, saved, now).remaining, 1);
+  assert.equal(stickerState(jelly, saved), "locked");
+  const next = recordAnswer(saved, {language: "en", scene: "quanzhou", op: "-", a: 14, b: 6, now});
+  assert.ok(next.newlyEarned.includes(jelly.id));
+  assert.equal(stickerState(jelly, saved), "ready");
+});
+
+test("Quanzhou answer rewards coexist with English and Christmas round rewards", () => {
+  const now = new Date(2027, 11, 15);
+  const rewards = normalizeRewards({
+    version: 5,
+    tracks: {
+      en: {stars: 98, stats: {roundsCompleted: 7}},
+      christmas: {year: 2027, stars: 78, stats: {roundsCompleted: 5}},
+      quanzhou: {stars: 68, stats: {totalSolved: 34, subSolved: 12}},
+    },
+  }, now);
+  const answer = recordAnswer(rewards, {language: "en", scene: "quanzhou", earned: 2, now});
+  assert.deepEqual(answer.newlyEarned, ["en-eiffel", "xmas-tree", "quanzhou-mianxianhu"]);
+  const round = recordRoundCompleted(rewards, {language: "en", scenes: ["quanzhou"], now});
+  assert.deepEqual(round.newlyEarned, ["en-canalhouse", "xmas-snowman"]);
+});
+
+test("Arithmetic goals use the same rules and separate totals across scenes", () => {
+  const now = new Date(2027, 0, 2);
+  const temple = STICKER_BY_ID.get("quanzhou-confucius-temple");
+  const duck = STICKER_BY_ID.get("quanzhou-ginger-duck");
+  const rewards = normalizeRewards({
+    version: 5,
+    tracks: {quanzhou: {stats: {overTenAddSolved: 24, teenSubSolved: 34}}},
+  }, now);
+
+  recordAnswer(rewards, {scene: "quanzhou", op: "+", a: 6, b: 4, now});
+  recordAnswer(rewards, {scene: "quanzhou", op: "-", a: 10, b: 4, now});
+  recordAnswer(rewards, {scene: "quanzhou", op: "-", a: 20, b: 4, now});
+  for (const scene of ["meadow", "lagoon"]) {
+    recordAnswer(rewards, {scene, op: "+", a: 8, b: 5, now});
+    recordAnswer(rewards, {scene, op: "-", a: 14, b: 6, now});
+    recordAnswer(rewards, {scene, op: "-", a: 1, b: 0, now});
+  }
+  recordRoundCompleted(rewards, {scenes: ["meadow", "lagoon", "meadow", "quanzhou"], now});
+  assert.equal(stickerProgress(temple, rewards, now).remaining, 1);
+  assert.equal(stickerProgress(duck, rewards, now).remaining, 1);
+
+  const addition = recordAnswer(rewards, {scene: "quanzhou", op: "+", a: 8, b: 3, now});
+  assert.deepEqual(addition.newlyEarned, [temple.id]);
+  const reloaded = normalizeRewards(JSON.parse(JSON.stringify(rewards)), now);
+  for (const scene of ["meadow", "lagoon"]) {
+    const {stats} = reloaded.sceneTracks[scene];
+    assert.equal(stats.zeroOperandSolved, 1);
+    assert.equal(stats.overTenAddSolved, 1);
+    assert.equal(stats.teenSubSolved, 1);
+    assert.equal(stats.roundsCompleted, 1);
+  }
+  assert.equal(reloaded.sceneTracks.quanzhou.stats.zeroOperandSolved, 0);
+  const subtraction = recordAnswer(reloaded, {scene: "quanzhou", op: "-", a: 11, b: 6, now});
+  assert.deepEqual(subtraction.newlyEarned, [duck.id]);
+});
+
+test("Quanzhou keeps unlocked and placed stickers earned under the old goals", () => {
+  const now = new Date(2027, 0, 2);
+  const temple = STICKER_BY_ID.get("quanzhou-confucius-temple");
+  const jelly = STICKER_BY_ID.get("quanzhou-tusun-jelly");
+  const alreadyEarned = ["quanzhou-kaiyuan", temple.id, jelly.id];
+  const alreadyPlaced = ["quanzhou-kaiyuan", jelly.id];
+  const rewards = normalizeRewards({
+    version: 5,
+    tracks: {quanzhou: {stars: 12, stats: {totalSolved: 6, subSolved: 4, roundsCompleted: 6, zeroOperandSolved: 6}}},
+    stickers: {unlocked: alreadyEarned, placed: alreadyPlaced},
+  }, now);
+
+  assert.deepEqual(rewards.stickers.unlocked, alreadyEarned);
+  assert.deepEqual(rewards.stickers.placed, alreadyPlaced);
+  assert.equal(stickerProgress(temple, rewards, now).met, false);
+  assert.equal(stickerProgress(jelly, rewards, now).met, false);
+  assert.equal(stickerState(temple, rewards), "ready");
+  assert.equal(stickerState(jelly, rewards), "placed");
+});
+
+test("A saved profile makes all previously met Quanzhou goals available on load", () => {
+  const now = new Date(2027, 0, 2);
+  const rewards = normalizeRewards({
+    version: 5,
+    sceneTracks: {quanzhou: {stars: 80, stats: {totalSolved: 40, subSolved: 40}}},
+    stickers: {
+      unlocked: ["quanzhou-mianxianhu"],
+      placed: ["quanzhou-mianxianhu"],
+      quanzhouClaimAnswers: 2,
+    },
+  }, now);
+
+  assert.deepEqual(unplacedStickerIds(rewards, "quanzhou"), ["quanzhou-kaiyuan", "quanzhou-luoyang-bridge"]);
+  assert.deepEqual(rewards.stickers.placed, ["quanzhou-mianxianhu"]);
+});
+
+test("The Quanzhou collection can be completed and persists across years", () => {
   const now = new Date(2027, 11, 15);
   const rewards = normalizeRewards(null, now);
-  const earned = [];
-  for (let round = 0; round < 6; round++) {
-    for (let question = 1; question <= 15; question++) {
-      const result = recordAnswer(rewards, {scene: "quanzhou", earned: 2, op: "-", streak: question, now});
-      earned.push(...result.newlyEarned);
-    }
-    const result = recordRoundCompleted(rewards, {answeredInQuanzhou: true, now});
-    earned.push(...result.newlyEarned);
+  const items = albumStickers("quanzhou");
+  for (const languageIndex of [0, 1]) {
+    const goals = items.map(item => item.goalText[languageIndex]);
+    assert.ok(goals.every(Boolean));
+    assert.equal(new Set(goals).size, items.length);
   }
-  const ids = albumStickers("quanzhou").map(item => item.id);
-  assert.deepEqual(earned.filter(id => ids.includes(id)).sort(), [...ids].sort());
-  rewards.stickers.placed.push("quanzhou-kaiyuan");
 
-  const reloaded = normalizeRewards(JSON.parse(JSON.stringify(rewards)), new Date(2028, 0, 1));
-  assert.equal(reloaded.tracks.quanzhou.stars, 180);
-  assert.equal(reloaded.tracks.quanzhou.stats.roundsCompleted, 6);
-  assert.equal(stickerState(STICKER_BY_ID.get("quanzhou-kaiyuan"), reloaded), "placed");
-  assert.equal(unplacedStickerIds(reloaded, "quanzhou").length, 11);
+  for (let question = 1; question <= 64; question++) {
+    recordAnswer(rewards, {
+      scene: "quanzhou", earned: 2, op: question % 2 ? "+" : "-", a: 1, b: question % 8 === 7 ? 0 : 1, now,
+    });
+  }
+  recordRoundCompleted(rewards, {scenes: ["quanzhou"], now});
+  rewards.stickers.placed.push("quanzhou-mianxianhu");
+
+  const nextYear = new Date(2028, 0, 1);
+  const reloaded = normalizeRewards(JSON.parse(JSON.stringify(rewards)), nextYear);
+  assert.equal(reloaded.sceneTracks.quanzhou.stars, 128);
+  assert.equal(stickerState(STICKER_BY_ID.get("quanzhou-mianxianhu"), reloaded), "placed");
+  assert.deepEqual(unplacedStickerIds(reloaded, "quanzhou"), ["quanzhou-kaiyuan"]);
+
+  for (let question = 1; question <= 170; question++) {
+    const fact = question % 2 ? {op: "+", a: 8, b: 5} : {op: "-", a: 14, b: 5};
+    recordAnswer(reloaded, {scene: "quanzhou", earned: 4, bonusTier: "lightning", ...fact, now: nextYear});
+  }
+  assert.deepEqual(
+    unplacedStickerIds(reloaded, "quanzhou").sort(),
+    items.map(item => item.id).filter(id => id !== "quanzhou-mianxianhu").sort(),
+  );
+});
+
+test("Quanzhou speed goals unlock on the matching voice bonuses", () => {
+  const now = new Date(2027, 0, 2);
+  const mosque = STICKER_BY_ID.get("quanzhou-qingjing-mosque");
+  const statue = STICKER_BY_ID.get("quanzhou-laojun-rock");
+  const rewards = normalizeRewards({
+    version: 5,
+    tracks: {quanzhou: {stars: 170, stats: {
+      totalSolved: 49, subSolved: 24, quickSolved: 39, lightningSolved: 39,
+    }}},
+    stickers: {
+      unlocked: ["quanzhou-mianxianhu", "quanzhou-kaiyuan", "quanzhou-tusun-jelly", "quanzhou-flower-wreath"],
+    },
+  }, now);
+  const quanzhouAnswer = ({usedAsr = true, firstTry = true, responseMs, scene = "quanzhou"}) => {
+    const {tier, totalStars} = evaluateQuickBonus({usedAsr, firstTry, responseMs});
+    return recordAnswer(rewards, {scene, earned: totalStars, bonusTier: tier, op: "-", now});
+  };
+
+  quanzhouAnswer({usedAsr: false, responseMs: 1000});
+  quanzhouAnswer({firstTry: false, responseMs: 1000});
+  quanzhouAnswer({scene: "meadow", responseMs: 1000});
+  assert.equal(stickerProgress(mosque, rewards, now).current, 39);
+  assert.equal(stickerProgress(statue, rewards, now).current, 39);
+
+  quanzhouAnswer({responseMs: 2800});
+  assert.equal(stickerState(mosque, rewards), "ready");
+  assert.equal(stickerProgress(statue, rewards, now).current, 39);
+  for (let answer = 0; answer < 5; answer++) quanzhouAnswer({responseMs: 1000});
+  assert.equal(stickerState(statue, rewards), "locked");
+  const {newlyEarned} = quanzhouAnswer({responseMs: 1000});
+  assert.ok(newlyEarned.includes(statue.id));
+  assert.equal(stickerState(statue, rewards), "ready");
+});
+
+test("A dependent Quanzhou goal starts at zero when the second prerequisite is earned", () => {
+  const now = new Date(2027, 0, 2);
+  const soup = STICKER_BY_ID.get("quanzhou-four-fruit-soup");
+  const saved = {
+    version: 5,
+    tracks: {quanzhou: {stars: 500, stats: {totalSolved: 100, subSolved: 76, crossTenSubSolved: 14}}},
+    stickers: {
+      unlocked: ["quanzhou-mianxianhu", "quanzhou-kaiyuan", "quanzhou-flower-wreath"],
+    },
+  };
+  const rewards = normalizeRewards(saved, now);
+  assert.ok(rewards.stickers.unlocked.includes("quanzhou-flower-wreath"));
+  assert.equal(stickerProgress(soup, rewards, now).current, 0);
+  assert.equal(stickerState(soup, rewards), "locked");
+
+  const {newlyEarned} = recordAnswer(rewards, {scene: "quanzhou", op: "-", a: 14, b: 6, earned: 2, now});
+  assert.ok(newlyEarned.includes("quanzhou-tusun-jelly"));
+  assert.equal(stickerProgress(soup, rewards, now).current, 0);
+  assert.equal(rewards.stickers.placed.length, 0);
+
+  recordAnswer(rewards, {scene: "quanzhou", op: "+", earned: 2, now});
+  const reloaded = normalizeRewards(JSON.parse(JSON.stringify(rewards)), now);
+  assert.equal(stickerProgress(soup, reloaded, now).current, 2);
+  recordAnswer(reloaded, {scene: "meadow", earned: 2, now});
+  assert.equal(stickerProgress(soup, reloaded, now).current, 2);
+  for (let question = 1; question <= 98; question++) {
+    recordAnswer(reloaded, {language: "en", scene: "quanzhou", earned: 2, now});
+  }
+  assert.equal(stickerProgress(soup, reloaded, now).remaining, 2);
+  assert.equal(stickerState(soup, reloaded), "locked");
+  const finalAnswer = recordAnswer(reloaded, {language: "en", scene: "quanzhou", earned: 2, now});
+  assert.ok(finalAnswer.newlyEarned.includes(soup.id));
+
+  const existing = normalizeRewards({...saved, stickers: {unlocked: [soup.id], placed: [soup.id]}}, now);
+  assert.equal(stickerState(soup, existing), "placed");
 });
 
 test("Mandarin and English scoring are strictly isolated, even during December", () => {

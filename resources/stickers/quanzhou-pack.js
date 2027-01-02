@@ -23,36 +23,94 @@ export const QUANZHOU_PAGES = [
   },
 ];
 
+function correctAnswers(count, more, enType = "", zhType = "") {
+  const question = count === 1 ? "question" : "questions";
+  return [
+    `Get ${count}${more ? " more" : ""} ${enType ? `${enType} ` : ""}${question} right`,
+    `${more ? "再" : ""}答对 ${count} 道${zhType}题`,
+  ];
+}
+
 const GOALS = {
   stars: {
-    label: ["⭐", "⭐"],
-    hint: remaining => [`earn ${remaining} more ${remaining === 1 ? "star" : "stars"}`, `再获得 ${remaining} 颗星星`],
-    earned: goal => [`Earned ${goal} stars in Quanzhou!`, `在泉州场景获得 ${goal} 颗星星！`],
+    value: track => track.stars,
+    text: (count, more) => [
+      `Get ${count}${more ? " more" : ""} ${count === 1 ? "star" : "stars"}`,
+      `${more ? "再" : ""}拿到 ${count} 颗星星`,
+    ],
   },
   totalSolved: {
-    label: ["✏️ Solved", "✏️ 答对"],
-    hint: remaining => [`solve ${remaining} more ${remaining === 1 ? "problem" : "problems"}`, `再答对 ${remaining} 道题`],
-    earned: goal => [`Solved ${goal} problems in Quanzhou!`, `在泉州场景答对 ${goal} 道题！`],
+    value: track => track.stats.totalSolved,
+    text: correctAnswers,
+  },
+  addSolved: {
+    value: track => track.stats.totalSolved - track.stats.subSolved,
+    text: (count, more) => correctAnswers(count, more, "addition", "加法"),
   },
   subSolved: {
-    label: ["➖ Subtract", "➖ 减法"],
-    hint: remaining => [`solve ${remaining} more subtraction ${remaining === 1 ? "problem" : "problems"}`, `再答对 ${remaining} 道减法题`],
-    earned: goal => [`Solved ${goal} subtraction problems in Quanzhou!`, `在泉州场景答对 ${goal} 道减法题！`],
+    value: track => track.stats.subSolved,
+    text: (count, more) => correctAnswers(count, more, "subtraction", "减法"),
   },
-  bestStreak: {
-    label: ["🔥 Streak", "🔥 连对"],
-    hint: (_remaining, goal) => [`solve ${goal} problems in a row`, `一口气连对 ${goal} 道题`],
-    earned: goal => [`Solved ${goal} problems in a row in Quanzhou!`, `在泉州场景连续答对 ${goal} 道题！`],
+  overTenAddSolved: {
+    value: track => track.stats.overTenAddSolved,
+    text: (count, more) => [
+      `Solve ${count}${more ? " more" : ""} addition ${count === 1 ? "problem" : "problems"} with an answer over 10`,
+      `${more ? "再" : ""}答对 ${count} 道加起来超过 10 的题`,
+    ],
+    tip: [
+      "Try addition in Explorer. A problem like 8 + 5 counts.",
+      "选探索者难度玩加法或混合，比如答对 8 + 5 就算一道。",
+    ],
   },
-  roundsCompleted: {
-    label: ["🏅 Rounds", "🏅 轮次"],
-    hint: remaining => [`finish ${remaining} more ${remaining === 1 ? "round" : "rounds"} with at least one correct answer each`, `再完成 ${remaining} 轮冒险（每轮至少答对一题）`],
-    earned: goal => [`Finished ${goal} rounds in Quanzhou!`, `在泉州场景完成 ${goal} 轮冒险！`],
+  teenSubSolved: {
+    value: track => track.stats.teenSubSolved,
+    text: (count, more) => [
+      `Solve ${count}${more ? " more" : ""} subtraction ${count === 1 ? "problem" : "problems"} starting with a teen number`,
+      `${more ? "再" : ""}答对 ${count} 道从十几开始减的题`,
+    ],
+    tip: [
+      "Try subtraction in Explorer. A problem like 14 − 6 counts.",
+      "选探索者难度玩减法或混合，比如答对 14 − 6 就算一道。",
+    ],
+  },
+  crossTenSubSolved: {
+    value: track => track.stats.crossTenSubSolved,
+    text: (count, more) => [
+      `Subtract from a teen number to a single digit ${count}${more ? " more" : ""} ${count === 1 ? "time" : "times"}`,
+      `${more ? "再" : ""}答对 ${count} 道从十几减到个位数的题`,
+    ],
+    tip: [
+      "Choose subtraction or mixed practice in Explorer. A problem like 14 − 6 counts.",
+      "选探索者难度玩减法或混合，比如答对 14 − 6 就算一道。",
+    ],
+  },
+  quickSolved: {
+    value: track => track.stats.quickSolved,
+    text: (count, more) => [
+      `Get ${count}${more ? " more" : ""} quick voice ${count === 1 ? "bonus" : "bonuses"}`,
+      `${more ? "再" : ""}拿到 ${count} 次语音快答奖励`,
+    ],
+    tip: [
+      "Say the right answer quickly. SUPER! and YEAH! both count.",
+      "用语音快速答对，看到「超快」或「闪电秒答」都算一次。",
+    ],
+  },
+  lightningSolved: {
+    value: track => track.stats.lightningSolved,
+    text: (count, more) => [
+      `Get ${count}${more ? " more" : ""} lightning voice ${count === 1 ? "bonus" : "bonuses"}`,
+      `${more ? "再" : ""}拿到 ${count} 次闪电秒答奖励`,
+    ],
+    tip: [
+      "Say the right answer extra quickly. Look for the golden YEAH!",
+      "用语音飞快答对，看到金色的「闪电秒答」就算一次。",
+    ],
   },
 };
 
-function quanzhouSticker({id, page, name, target, tilt, metric, art}) {
+function quanzhouSticker({id, page, name, target, tilt, metric, prerequisites, art}) {
   const goal = GOALS[metric];
+  const goalText = goal.text(target);
   return {
     id: `quanzhou-${id}`,
     album: "quanzhou",
@@ -60,16 +118,19 @@ function quanzhouSticker({id, page, name, target, tilt, metric, art}) {
     name,
     kind: metric === "stars" ? "stars" : "special",
     target,
+    prerequisites,
     tilt,
-    value: metric === "stars" ? track => track.stars : track => track.stats[metric],
-    progressText: (current, target, lang) => `${goal.label[lang === "zh" ? 1 : 0]} ${current}/${target}`,
+    value: goal.value,
+    goalText,
     hint: (remaining, lang) => {
-      const [en, zh] = goal.hint(remaining, target);
-      return lang === "zh"
-        ? `在「泉州」场景${zh}，就能解锁「${name[1]}」贴纸！`
-        : `In the Quanzhou scene, ${en} to earn the ${name[0]} sticker!`;
+      const showRemaining = remaining > 0 && remaining < target;
+      const [en, zh] = showRemaining ? goal.text(remaining, true) : goalText;
+      const condition = lang === "zh"
+        ? `在「泉州」${zh}，就能拿到这张贴纸！`
+        : `${en} in Quanzhou to get this sticker!`;
+      return goal.tip ? `${condition} ${goal.tip[lang === "zh" ? 1 : 0]}` : condition;
     },
-    unlockedNote: goal.earned(target),
+    unlockedNote: ["You earned this in Quanzhou!", "你在泉州拿到了这张贴纸！"],
     art,
   };
 }
@@ -105,7 +166,7 @@ export const QUANZHOU_STICKERS = [
     id: "kaiyuan",
     page: "heritage",
     name: ["Kaiyuan Twin Pagodas", "开元寺东西塔"],
-    target: 12,
+    target: 80,
     tilt: -2.4,
     metric: "stars",
     art: `
@@ -127,9 +188,9 @@ export const QUANZHOU_STICKERS = [
     id: "qingjing-mosque",
     page: "heritage",
     name: ["Qingjing Mosque", "清净寺"],
-    target: 20,
+    target: 40,
     tilt: 1.7,
-    metric: "totalSolved",
+    metric: "quickSolved",
     art: `
       <g stroke="${INK}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
         <path d="M55 23l12 6v27l5 1v10l-14 3-9-6Z" fill="#8eaaa3"/>
@@ -149,7 +210,7 @@ export const QUANZHOU_STICKERS = [
     id: "luoyang-bridge",
     page: "heritage",
     name: ["Luoyang Bridge", "洛阳桥"],
-    target: 12,
+    target: 40,
     tilt: -1.6,
     metric: "subSolved",
     art: `
@@ -173,9 +234,9 @@ export const QUANZHOU_STICKERS = [
     id: "laojun-rock",
     page: "heritage",
     name: ["Laojun Rock Statue", "老君岩造像"],
-    target: 6,
+    target: 45,
     tilt: 1.8,
-    metric: "bestStreak",
+    metric: "lightningSolved",
     art: `
       <g stroke="${INK}" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
         <path d="M8 63q-1-6 6-8 2-6 8-3l10 7 19-7q7-4 11 1 10-1 11 7 4 6-7 9-29 6-55 0-4-2-3-6Z" fill="#a7c597"/>
@@ -195,9 +256,9 @@ export const QUANZHOU_STICKERS = [
     id: "confucius-temple",
     page: "heritage",
     name: ["Quanzhou Confucius Temple", "泉州府文庙"],
-    target: 6,
+    target: 25,
     tilt: -2,
-    metric: "roundsCompleted",
+    metric: "overTenAddSolved",
     art: `
       <g stroke="${INK}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
         <path d="M12 58h56l5 9-6 4H13l-6-4Z" fill="#cfbdab"/>
@@ -222,7 +283,7 @@ export const QUANZHOU_STICKERS = [
     id: "jiuri-inscriptions",
     page: "heritage",
     name: ["Jiuri Wind Inscriptions", "九日山祈风石刻"],
-    target: 180,
+    target: 600,
     tilt: 2,
     metric: "stars",
     art: `
@@ -245,7 +306,7 @@ export const QUANZHOU_STICKERS = [
     id: "flower-wreath",
     page: "streets",
     name: ["Xunpu Flower Wreath", "蟳埔簪花围"],
-    target: 24,
+    target: 160,
     tilt: 2.1,
     metric: "stars",
     art: `
@@ -281,7 +342,7 @@ export const QUANZHOU_STICKERS = [
     id: "mianxianhu",
     page: "streets",
     name: ["Vermicelli Soup", "面线糊"],
-    target: 8,
+    target: 35,
     tilt: -2.1,
     metric: "totalSolved",
     art: `
@@ -307,9 +368,9 @@ export const QUANZHOU_STICKERS = [
     id: "ginger-duck",
     page: "streets",
     name: ["Ginger Duck", "姜母鸭"],
-    target: 30,
+    target: 35,
     tilt: 1.8,
-    metric: "subSolved",
+    metric: "teenSubSolved",
     art: `
       <g stroke="${INK}" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
         <path d="M19 43q-9-4-13 0-4 5 2 9 4 3 10 1m43-10q9-4 13 0 4 5-2 9-4 3-10 1" fill="none" stroke-width="4"/>
@@ -331,9 +392,9 @@ export const QUANZHOU_STICKERS = [
     id: "tusun-jelly",
     page: "streets",
     name: ["Tusun Jelly", "土笋冻"],
-    target: 3,
+    target: 15,
     tilt: -1.7,
-    metric: "roundsCompleted",
+    metric: "crossTenSubSolved",
     art: `
       <g stroke="${INK}" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
         <path d="M7 52q0 15 29 17 28 1 36-13l1-5Z" fill="#8cbfb4"/>
@@ -356,7 +417,8 @@ export const QUANZHOU_STICKERS = [
     id: "four-fruit-soup",
     page: "streets",
     name: ["Four-Fruit Soup", "四果汤"],
-    target: 70,
+    target: 200,
+    prerequisites: ["quanzhou-flower-wreath", "quanzhou-tusun-jelly"],
     tilt: 2.2,
     metric: "stars",
     art: `
@@ -387,9 +449,10 @@ export const QUANZHOU_STICKERS = [
     id: "marionette",
     page: "streets",
     name: ["Quanzhou Marionette", "泉州提线木偶"],
-    target: 10,
+    target: 20,
+    prerequisites: ["quanzhou-confucius-temple", "quanzhou-luoyang-bridge"],
     tilt: -2.2,
-    metric: "bestStreak",
+    metric: "addSolved",
     art: `
       <g stroke="${INK}" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
         <path d="m19 12-2 39M39 11v18m21-18 5 32M45 11l11 52" fill="none" stroke="#80677a" stroke-width="1.25"/>

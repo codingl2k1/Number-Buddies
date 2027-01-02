@@ -1,4 +1,4 @@
-// Sticker Book catalog, collection records, and language and seasonal rules.
+// Sticker Book catalog, collection records, and earning rules.
 
 import {ZH_PAGES, ZH_STICKERS} from "./zh-pack.js";
 import {EN_PAGES, EN_STICKERS} from "./en-pack.js";
@@ -47,6 +47,7 @@ export const ALBUMS = [
   },
   {
     id: "quanzhou",
+    scene: "quanzhou",
     icon: "🏮",
     title: ["Quanzhou Album", "泉州贴纸册"],
     shortTitle: ["Quanzhou", "泉州册"],
@@ -54,8 +55,8 @@ export const ALBUMS = [
     accent: "#d78161",
     tabBg: "#ffeadd",
     ruleNote: [
-      "Play in the Quanzhou scene in Mandarin or English to earn these stickers!",
-      "选择「泉州」场景，用普通话或英语答题都能解锁本册贴纸！",
+      "Tap a gray sticker to see how to get it.",
+      "点一下灰色贴纸，看看怎么拿到它。",
     ],
   },
 ];
@@ -104,20 +105,18 @@ export const PENDING_PACKS = [
 export const ALBUM_BY_ID = new Map(ALBUMS.map(album => [album.id, album]));
 export const STICKER_BY_ID = new Map(STICKERS.map(item => [item.id, item]));
 
+const QUANZHOU_DEPENDENT_GOALS = QUANZHOU_STICKERS.filter(item => item.prerequisites?.length);
+const TRACK_STAT_KEYS = [
+  "totalSolved", "bestStreak", "roundsCompleted", "lagoonSolved", "subSolved",
+  "zeroOperandSolved", "overTenAddSolved", "teenSubSolved", "crossTenSubSolved", "quickSolved", "lightningSolved",
+];
+
 export function isDecember(now = new Date()) {
   return now.getMonth() === 11;
 }
 
 export function createTrackStats() {
-  return {
-    totalSolved: 0,
-    bestStreak: 0,
-    roundsCompleted: 0,
-    lagoonSolved: 0,
-    subSolved: 0,
-    quickSolved: 0,
-    lightningSolved: 0,
-  };
+  return normalizeTrackStats();
 }
 
 function safeNonNegInt(value) {
@@ -125,16 +124,7 @@ function safeNonNegInt(value) {
 }
 
 function normalizeTrackStats(raw) {
-  const source = raw && typeof raw === "object" ? raw : {};
-  return {
-    totalSolved: safeNonNegInt(source.totalSolved),
-    bestStreak: safeNonNegInt(source.bestStreak),
-    roundsCompleted: safeNonNegInt(source.roundsCompleted),
-    lagoonSolved: safeNonNegInt(source.lagoonSolved),
-    subSolved: safeNonNegInt(source.subSolved),
-    quickSolved: safeNonNegInt(source.quickSolved),
-    lightningSolved: safeNonNegInt(source.lightningSolved),
-  };
+  return Object.fromEntries(TRACK_STAT_KEYS.map(key => [key, safeNonNegInt(raw?.[key])]));
 }
 
 function normalizeTrack(raw, {year = null} = {}) {
@@ -167,7 +157,13 @@ export function albumSpreads(albumId) {
 }
 
 export function albumTrack(rewards, albumId) {
+  const scene = ALBUM_BY_ID.get(albumId)?.scene;
+  if (scene) return rewards.sceneTracks[scene] ?? normalizeTrack();
   return rewards.tracks[albumId] ?? rewards.tracks.zh;
+}
+
+function sceneTrack(rewards, scene) {
+  return rewards.sceneTracks[scene] ??= normalizeTrack();
 }
 
 export function syncSeasonalProgress(rewards, now = new Date()) {
@@ -182,10 +178,21 @@ export function syncSeasonalProgress(rewards, now = new Date()) {
   return false;
 }
 
+export function missingStickerPrerequisites(item, rewards) {
+  return item.prerequisites?.filter(id => !rewards.stickers.unlocked.includes(id)) ?? [];
+}
+
 export function stickerProgress(item, rewards, now = new Date()) {
   const track = albumTrack(rewards, item.album);
   const staleChristmas = item.album === "christmas" && track.year !== now.getFullYear();
-  const raw = staleChristmas ? 0 : Math.max(0, Number(item.value(track)) || 0);
+  const total = staleChristmas ? 0 : Math.max(0, Number(item.value(track)) || 0);
+  let raw = total;
+  if (item.prerequisites?.length) {
+    const start = rewards.stickers.goalStarts?.[item.id];
+    raw = start === undefined || missingStickerPrerequisites(item, rewards).length
+      ? 0
+      : Math.max(0, total - start);
+  }
   const current = Math.min(raw, item.target);
   const remaining = Math.max(0, item.target - raw);
   const seasonOpen = item.album !== "christmas" || isDecember(now);
@@ -223,30 +230,53 @@ export function evaluateStickers(rewards, {now = new Date(), albums = null} = {}
   const allowedAlbums = albums ? new Set(albums) : null;
   for (const item of STICKERS) {
     if (allowedAlbums && !allowedAlbums.has(item.album)) continue;
-    if (item.album === "christmas" && !isDecember(now)) continue;
     if (rewards.stickers.unlocked.includes(item.id)) continue;
     if (stickerProgress(item, rewards, now).met) {
       rewards.stickers.unlocked.push(item.id);
       newlyEarned.push(item.id);
     }
   }
+  if (newlyEarned.length && (!allowedAlbums || allowedAlbums.has("quanzhou"))) {
+    // The answer that earned a prerequisite is already included in the starting total.
+    captureQuanzhouGoalStarts(rewards);
+  }
   return newlyEarned;
 }
 
-function applyAnswerToTrack(track, {earned, bonusTier, scene, op, streak}) {
-  track.stars += earned;
-  track.stats.totalSolved++;
-  if (scene === "lagoon") track.stats.lagoonSolved++;
-  if (op === "-") track.stats.subSolved++;
-  if (bonusTier !== "none") track.stats.quickSolved++;
-  if (bonusTier === "lightning") track.stats.lightningSolved++;
-  track.stats.bestStreak = Math.max(track.stats.bestStreak, streak);
+function captureQuanzhouGoalStarts(rewards, savedStarts = rewards.stickers.goalStarts) {
+  for (const item of QUANZHOU_DEPENDENT_GOALS) {
+    if (missingStickerPrerequisites(item, rewards).length) continue;
+    const total = Math.max(0, item.value(albumTrack(rewards, item.album)));
+    const savedStart = savedStarts?.[item.id];
+    const validStart = Number.isSafeInteger(savedStart) && savedStart >= 0 && savedStart <= total;
+    if (!validStart && rewards.stickers.unlocked.includes(item.id)) continue;
+    (rewards.stickers.goalStarts ??= {})[item.id] = validStart ? savedStart : total;
+  }
 }
 
-function earningAlbums(language, answeredInQuanzhou, now) {
+function applyAnswerToTrack(track, {earned, bonusTier, scene, op, a, b, streak}) {
+  const {stats} = track;
+  track.stars += earned;
+  stats.totalSolved++;
+  if (scene === "lagoon") stats.lagoonSolved++;
+  if (op === "-") stats.subSolved++;
+  if (bonusTier !== "none") stats.quickSolved++;
+  if (bonusTier === "lightning") stats.lightningSolved++;
+  stats.bestStreak = Math.max(stats.bestStreak, streak);
+
+  if (!Number.isInteger(a) || !Number.isInteger(b)) return;
+  if (a === 0 || b === 0) stats.zeroOperandSolved++;
+  if (op === "+" && a + b > 10) stats.overTenAddSolved++;
+  if (op === "-" && a >= 11 && a <= 19) {
+    stats.teenSubSolved++;
+    const difference = a - b;
+    if (difference >= 0 && difference < 10) stats.crossTenSubSolved++;
+  }
+}
+
+function earningAlbums(language, now) {
   const albums = [language === "en" ? "en" : "zh"];
   if (language === "en" && isDecember(now)) albums.push("christmas");
-  if (answeredInQuanzhou) albums.push("quanzhou");
   return albums;
 }
 
@@ -256,27 +286,32 @@ export function recordAnswer(rewards, {
   bonusTier = "none",
   scene = "meadow",
   op = "+",
+  a,
+  b,
   streak = 0,
   sceneStreak = streak,
   now = new Date(),
 } = {}) {
   const seasonalReset = syncSeasonalProgress(rewards, now);
-  const albums = earningAlbums(language, scene === "quanzhou", now);
+  const albums = earningAlbums(language, now);
+  const answer = {earned, bonusTier, scene, op, a, b, streak};
   for (const albumId of albums) {
-    applyAnswerToTrack(rewards.tracks[albumId], {
-      earned, bonusTier, scene, op,
-      streak: albumId === "quanzhou" ? sceneStreak : streak,
-    });
+    applyAnswerToTrack(rewards.tracks[albumId], answer);
   }
+  applyAnswerToTrack(sceneTrack(rewards, scene), {...answer, streak: sceneStreak});
+  if (scene === ALBUM_BY_ID.get("quanzhou").scene) albums.push("quanzhou");
   const newlyEarned = evaluateStickers(rewards, {now, albums});
   return {newlyEarned, seasonalReset};
 }
 
-export function recordRoundCompleted(rewards, {language = "zh", answeredInQuanzhou = false, now = new Date()} = {}) {
+export function recordRoundCompleted(rewards, {language = "zh", scenes = [], now = new Date()} = {}) {
   const seasonalReset = syncSeasonalProgress(rewards, now);
-  const albums = earningAlbums(language, answeredInQuanzhou, now);
+  const albums = earningAlbums(language, now);
   for (const albumId of albums) {
     rewards.tracks[albumId].stats.roundsCompleted++;
+  }
+  for (const scene of new Set(scenes)) {
+    sceneTrack(rewards, scene).stats.roundsCompleted++;
   }
   const newlyEarned = evaluateStickers(rewards, {now, albums});
   return {newlyEarned, seasonalReset};
@@ -291,23 +326,38 @@ export function normalizeRewards(saved, now = new Date()) {
     zh: normalizeTrack(current.tracks?.zh),
     en: normalizeTrack(current.tracks?.en),
     christmas: normalizeTrack(current.tracks?.christmas, {year: now.getFullYear()}),
-    quanzhou: normalizeTrack(current.tracks?.quanzhou),
   };
   if (current.tracks && typeof current.tracks === "object") {
     for (const [key, value] of Object.entries(current.tracks)) {
-      if (!(key in tracks) && value && typeof value === "object") {
+      if (key !== "quanzhou" && !(key in tracks) && value && typeof value === "object") {
         tracks[key] = structuredClone(value);
       }
     }
   }
+  const sceneTracks = Object.create(null);
+  const rawSceneTracks = current.sceneTracks;
+  if (rawSceneTracks && typeof rawSceneTracks === "object" && !Array.isArray(rawSceneTracks)) {
+    for (const [scene, track] of Object.entries(rawSceneTracks)) {
+      if (track && typeof track === "object" && !Array.isArray(track)) {
+        sceneTracks[scene] = normalizeTrack(track);
+      }
+    }
+  }
+  // Older profiles stored the Quanzhou scene under album tracks.
+  const legacyQuanzhou = current.tracks?.quanzhou;
+  if (!sceneTracks.quanzhou && legacyQuanzhou && typeof legacyQuanzhou === "object" && !Array.isArray(legacyQuanzhou)) {
+    sceneTracks.quanzhou = normalizeTrack(legacyQuanzhou);
+  }
   const rewards = {
     version: REWARDS_VERSION,
     tracks,
+    sceneTracks,
     stickers: {
       unlocked,
       placed: unlocked.filter(id => rawPlaced.includes(id)),
     },
   };
+  captureQuanzhouGoalStarts(rewards, current.stickers?.goalStarts);
   syncSeasonalProgress(rewards, now);
   evaluateStickers(rewards, {now});
   return rewards;

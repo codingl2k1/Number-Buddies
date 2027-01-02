@@ -1274,7 +1274,7 @@ import {
 import {loadSpeechParser} from "./resources/audio/transcripts.js";
 import {evaluateQuickBonus, formatResponseSeconds} from "./resources/bonus.js";
 import {PracticeStore, practiceReview, RECENT_QUESTION_LIMIT} from "./resources/practice.js";
-import {AdaptiveDeck} from "./resources/strategy.js";
+import {AdaptiveDeck, SEEDLING_MAXIMUM} from "./resources/strategy.js";
 import {strategyBadgeFor} from "./resources/strategies/badges.js";
 import {
   AVATARS, DEFAULT_PLAYER, DEFAULT_PLAYER_LABEL, PLAYER_LIMIT, canAddPlayer, getPlayer,
@@ -1297,6 +1297,7 @@ import {
   albumTrack,
   syncSeasonalProgress,
   stickerProgress,
+  missingStickerPrerequisites,
   stickerState,
   unplacedStickerIds,
   defaultAlbumForLanguage,
@@ -1445,12 +1446,25 @@ function ensureValidAlbumPage() {
   return pages;
 }
 
+function stickerPrerequisiteText(ids) {
+  const names = ids.map(id => localText(...STICKER_BY_ID.get(id).name));
+  return localText(`First get ${names.join(" and ")}`, `先拿${names.map(name => `「${name}」`).join("和")}`);
+}
+
+function lockedStickerNote(item, now) {
+  const {remaining} = stickerProgress(item, rewards, now);
+  const missing = missingStickerPrerequisites(item, rewards);
+  const hint = item.hint(remaining, settings.language, {
+    activeLanguage: settings.language,
+    isDecember: isDecember(now),
+  });
+  return missing.length ? `${stickerPrerequisiteText(missing)}${localText(". ", "。")}${hint}` : hint;
+}
+
 function renderStickerSlot(item, {stuckId = null, now = new Date()} = {}) {
   const state = stickerState(item, rewards);
-  const {current, target} = stickerProgress(item, rewards, now);
   const name = localText(...item.name);
   const isStuckNow = stuckId === item.id;
-  const ctx = {activeLanguage: settings.language, isDecember: isDecember(now)};
   let meta;
   let ariaLabel;
   if (state === "ready") {
@@ -1460,7 +1474,18 @@ function renderStickerSlot(item, {stuckId = null, now = new Date()} = {}) {
     meta = localText("Stuck ✓", "已贴上 ✓");
     ariaLabel = `${name} — ${localText(...item.unlockedNote)}`;
   } else {
-    meta = item.progressText(current, target, settings.language, ctx);
+    const {current, target} = stickerProgress(item, rewards, now);
+    const missing = missingStickerPrerequisites(item, rewards);
+    if (missing.length) {
+      meta = stickerPrerequisiteText(missing);
+    } else {
+      meta = item.goalText
+        ? localText(...item.goalText)
+        : item.progressText(current, target, settings.language, {
+          activeLanguage: settings.language,
+          isDecember: isDecember(now),
+        });
+    }
     ariaLabel = `${name} — ${meta}`;
   }
   const extraClass = isStuckNow ? " just-stuck" : "";
@@ -1517,12 +1542,12 @@ function renderAlbumBanner(albumId, now) {
     banner.textContent = "💡 Previewing Mandarin Album — switch to Mandarin mode to earn stars for these 8 pages!";
     return;
   }
-  if (albumId === "quanzhou" && settings.scene !== "quanzhou") {
+  if (albumId === "quanzhou" && settings.scene !== ALBUM_BY_ID.get(albumId).scene) {
     banner.hidden = false;
     banner.dataset.tone = "switch-lang";
     banner.textContent = localText(
-      "💡 Choose the Quanzhou scene in Settings to start collecting these stickers!",
-      "💡 在设置中选择「泉州」场景解锁贴纸。",
+      "Choose Quanzhou in Settings to collect these stickers.",
+      "在设置里选「泉州」，就能收集这些贴纸。",
     );
     return;
   }
@@ -1697,16 +1722,11 @@ function handleStickerSlotClick(button) {
     return;
   }
 
-  const now = new Date();
-  const {remaining} = stickerProgress(item, rewards, now);
   playAlbumSound("tap");
   button.classList.remove("locked-nudge");
   void button.offsetWidth;
   button.classList.add("locked-nudge");
-  setAlbumNote(item.hint(remaining, settings.language, {
-    activeLanguage: settings.language,
-    isDecember: isDecember(now),
-  }), "");
+  setAlbumNote(lockedStickerNote(item, new Date()));
 }
 
 const pace = {
@@ -2293,14 +2313,14 @@ function startSession() {
     id: newId(), playerId: activePlayerId,
     duration: settings.duration === "unlimited" ? Infinity : Number(settings.duration) * 60000,
     deck: new AdaptiveDeck({
-      maximum: settings.difficulty === "seedling" ? 10 : 18,
+      maximum: settings.difficulty === "seedling" ? SEEDLING_MAXIMUM : 18,
       operation: settings.operation,
       language: settings.language,
       pace: settings.pace,
       practiceData: practice.load(activePlayerId),
     }),
     elapsed: 0, anchor: performance.now(), number: 0, stars: 0, displayedStars: 0, streak: 0, best: 0,
-    sceneStreak: 0, answeredInQuanzhou: false,
+    sceneStreak: 0, answeredScenes: new Set(),
     solved: 0, revealed: 0, quickCount: 0, lightningCount: 0, quickBonusStars: 0, quickStreak: 0, bestQuickMs: null,
     stickers: [], tasks: new Map(), wrapping: false, deadline: false,
     microphone: null, micRetryAt: 0,
@@ -2691,7 +2711,7 @@ function closeQuestion({outcome = "answered", firstTry = true, responseMs = null
 function addStars(earned, bonusTier = "none") {
   const before = game.stars;
   game.stars += earned;
-  if (settings.scene === "quanzhou") game.answeredInQuanzhou = true;
+  game.answeredScenes.add(settings.scene);
   const milestones = Math.floor(game.stars / 5) - Math.floor(before / 5);
   const {newlyEarned} = recordAnswer(rewards, {
     language: settings.language,
@@ -2699,6 +2719,8 @@ function addStars(earned, bonusTier = "none") {
     bonusTier,
     scene: settings.scene,
     op: game.question?.op ?? "+",
+    a: game.question?.a,
+    b: game.question?.b,
     streak: game.streak,
     sceneStreak: game.sceneStreak,
   });
@@ -2988,7 +3010,10 @@ function submit(number, attempt = null, decoder = null, confirmed = false) {
   } else {
     headline = localText("Awesome! ", "太棒了！");
   }
-  const stickerSuffix = unlocked ? localText(" · New sticker ready!", " · 新贴纸可贴上！") : "";
+  const stickerSuffix = unlocked ? localText(
+    unlocked === 1 ? " · New sticker ready!" : ` · ${unlocked} new stickers ready!`,
+    ` · ${unlocked} 张新贴纸可贴上！`,
+  ) : "";
   showFeedback(`${headline}${question.a} ${operatorSymbol(question.op)} ${question.b} = ${number}${stickerSuffix}`, "good");
   if (reducedMotion.matches) {
     game.displayedStars = game.stars;
@@ -3045,7 +3070,7 @@ function endSession() {
   if (summary.solved > 0) {
     const {newlyEarned: roundUnlocked} = recordRoundCompleted(rewards, {
       language: settings.language,
-      answeredInQuanzhou: summary.answeredInQuanzhou,
+      scenes: summary.answeredScenes,
     });
     for (const id of roundUnlocked) {
       if (!summary.stickers.includes(id)) summary.stickers.push(id);

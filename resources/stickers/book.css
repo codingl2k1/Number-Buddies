@@ -550,6 +550,13 @@
   color: #84778c;
 }
 
+.album-dialog[data-album="quanzhou"] .sticker-slot[data-state="locked"] .sticker-slot-meta {
+  max-width: 100%;
+  font-size: .72rem;
+  color: #564263;
+  white-space: normal;
+}
+
 .sticker-slot[data-state="locked"]:hover {
   border-color: #c9b5d1;
   background: #fdf6ee;

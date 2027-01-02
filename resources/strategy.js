@@ -1,5 +1,7 @@
 import {SLOW_ANSWER_MS} from "./practice.js";
 
+export const SEEDLING_MAXIMUM = 10;
+
 function shuffled(items, rng = Math.random) {
   for (let index = items.length - 1; index > 0; index--) {
     const other = Math.floor(rng() * (index + 1));
@@ -152,11 +154,18 @@ export function makeFact(op, a, b) {
   return {a, b, op, answer, key: `${op}:${a}:${b}`};
 }
 
-export function isValidFact(fact, {maximum, operation, allowTenBridge = true, allowTeenAdd = false}) {
+function hasZeroOperand({a, b}) {
+  return a === 0 || b === 0;
+}
+
+export function isValidFact(fact, {
+  maximum, operation, allowTenBridge = true, allowTeenAdd = false, allowZeroOperands = true,
+}) {
   if (!fact || (fact.op !== "+" && fact.op !== "-")) return false;
   const {a, b, op, answer} = fact;
   if (!Number.isInteger(a) || !Number.isInteger(b) || !Number.isInteger(answer)) return false;
   if (answer < 0 || answer > maximum || a < 0 || a > maximum || b < 0 || b > maximum) return false;
+  if (hasZeroOperand(fact) && (!allowZeroOperands || maximum > SEEDLING_MAXIMUM)) return false;
   if (operation === "add" && op !== "+") return false;
   if (operation === "sub" && op !== "-") return false;
   if (operation !== "add" && operation !== "sub" && operation !== "mixed") return false;
@@ -205,7 +214,7 @@ export function factsForPrereqFamily(family, {maximum, operation}) {
       for (let k = 2; k <= 9; k++) facts.push(makeFact("-", 2 * k, k));
     }
   }
-  return facts.filter(fact => isValidFact(fact, {maximum, operation, allowTenBridge}));
+  return facts.filter(fact => isValidFact(fact, {maximum, operation, allowTenBridge, allowZeroOperands: false}));
 }
 
 function structuralPrior(fact) {
@@ -372,7 +381,10 @@ export function diagnoseError(question, wrongNumber, {revealed = false} = {}) {
 export function generateCandidateStrategies(
   question,
   diagnosis,
-  {maximum, operation, language = "en", getMastery = key => computeFactMastery(key, null)} = {},
+  {
+    maximum, operation, language = "en", getMastery = key => computeFactMastery(key, null),
+    allowZeroOperands = true,
+  } = {},
 ) {
   const {op, a, b} = question;
   const ans = Number.isInteger(question.answer) ? question.answer : op === "+" ? a + b : a - b;
@@ -381,12 +393,13 @@ export function generateCandidateStrategies(
   const w = diagnosis?.wrongNumber ?? null;
   const zone = diagnosis?.zone;
   const candidates = [];
+  const bounds = {maximum, operation, allowZeroOperands};
 
   const pushCandidate = (id, bridges, diagnosticFit, curriculumBonus = 0) => {
     if (!Array.isArray(bridges) || bridges.length === 0) return;
     for (let i = 0; i < bridges.length; i++) {
       const bridge = bridges[i];
-      if (!isValidFact(bridge, {maximum, operation, allowTenBridge: true})) return;
+      if (!isValidFact(bridge, bounds)) return;
       if (bridge.key === target.key) return;
       if (i > 0 && bridge.key === bridges[i - 1].key) return;
     }
@@ -785,6 +798,7 @@ export function selectStrategy(
     language = "en",
     getMastery = key => computeFactMastery(key, null),
     triedStrategies = new Set(),
+    allowZeroOperands = true,
     rng = Math.random,
   } = {},
 ) {
@@ -793,6 +807,7 @@ export function selectStrategy(
     operation,
     language,
     getMastery,
+    allowZeroOperands,
   });
   if (!candidates.length) return null;
 
@@ -828,12 +843,13 @@ export function selectStrategy(
 
 export function generatePatternCatalog({maximum = 18, operation = "add"} = {}) {
   const catalog = [];
+  const bounds = {maximum, operation, allowTeenAdd: true, allowZeroOperands: false};
   const pushPattern = (id, steps) => {
     if (!Array.isArray(steps) || steps.length !== 3) return;
     const keys = new Set();
     let diffSum = 0;
     for (const step of steps) {
-      if (!isValidFact(step, {maximum, operation, allowTenBridge: true, allowTeenAdd: true})) return;
+      if (!isValidFact(step, bounds)) return;
       if (keys.has(step.key)) return;
       keys.add(step.key);
       diffSum += structuralDifficulty(step);
@@ -1056,6 +1072,7 @@ export function selectPatternString({
 }
 
 const MAX_SPACED_REVIEWS = 4;
+const ZERO_OPERAND_GAP = 7;
 
 export class AdaptiveDeck {
   constructor({
@@ -1081,11 +1098,13 @@ export class AdaptiveDeck {
     this.last = null;
     this.lastSource = null;
     this.questionNumber = 0;
+    this.lastZeroAt = 0;
+    const minimumOperand = maximum <= SEEDLING_MAXIMUM ? 0 : 1;
 
     if (operation !== "sub") {
       const addFacts = [];
-      for (let a = 0; a <= 9; a++) {
-        for (let b = 0; b <= 9 && a + b <= maximum; b++) {
+      for (let a = minimumOperand; a <= 9; a++) {
+        for (let b = minimumOperand; b <= 9 && a + b <= maximum; b++) {
           const fact = makeFact("+", a, b);
           addFacts.push(fact);
           this.validKeys.add(fact.key);
@@ -1096,8 +1115,8 @@ export class AdaptiveDeck {
     }
     if (operation !== "add") {
       const subFacts = [];
-      for (let a = 0; a <= maximum; a++) {
-        for (let b = 0; b <= Math.min(9, a); b++) {
+      for (let a = minimumOperand; a <= maximum; a++) {
+        for (let b = minimumOperand; b <= Math.min(9, a); b++) {
           const fact = makeFact("-", a, b);
           subFacts.push(fact);
           this.validKeys.add(fact.key);
@@ -1333,7 +1352,7 @@ export class AdaptiveDeck {
     const allFacts = [
       ...(this.facts["+"] ?? []),
       ...(this.facts["-"] ?? []),
-    ];
+    ].filter(fact => !hasZeroOperand(fact));
     const available = allFacts.filter(
       fact => fact.key !== this.last && !this.spacedReviews.has(fact.key),
     );
@@ -1360,7 +1379,7 @@ export class AdaptiveDeck {
   }
 
   #drawRecordAdaptive(op, number) {
-    const allFacts = this.facts[op] ?? [];
+    const allFacts = this.facts[op].filter(fact => this.#canDrawFact(fact, number));
     const buildBuckets = (facts) => {
       const buckets = {error: [], developing: [], unseen: [], mastered: []};
       for (const fact of facts) {
@@ -1461,12 +1480,19 @@ export class AdaptiveDeck {
     return {...chosen.fact, source: "deck", difficultyBucket: chosenBucket, scaffoldMeta: null};
   }
 
+  #canDrawFact(fact, number) {
+    return !hasZeroOperand(fact) || (
+      this.maximum <= SEEDLING_MAXIMUM && number - this.lastZeroAt >= ZERO_OPERAND_GAP
+    );
+  }
+
   next(number, {wrapping = false, remainingMs = Infinity} = {}) {
     this.questionNumber = number;
     const emit = (payload) => {
       this.last = payload.key;
       this.lastSource = payload.source;
       this.lastShownAt.set(payload.key, number);
+      if (hasZeroOperand(payload)) this.lastZeroAt = number;
       return payload;
     };
 
@@ -1525,7 +1551,7 @@ export class AdaptiveDeck {
     let dueReview = null;
     if (this.lastSource !== "spaced-review") {
       for (const entry of this.spacedReviews.values()) {
-        if (entry.due <= number && entry.fact.key !== this.last) {
+        if (entry.due <= number && entry.fact.key !== this.last && this.#canDrawFact(entry.fact, number)) {
           if (!dueReview || entry.due < dueReview.due) dueReview = entry;
         }
       }
@@ -1567,7 +1593,7 @@ export class AdaptiveDeck {
 
     const pool = this.pools[op];
     const available = candidate =>
-      candidate.key !== this.last && !this.spacedReviews.has(candidate.key);
+      candidate.key !== this.last && !this.spacedReviews.has(candidate.key) && this.#canDrawFact(candidate, number);
     let index = pool.findIndex(available);
     if (index < 0) {
       this.refill(op);
@@ -1591,8 +1617,9 @@ export class AdaptiveDeck {
     ) {
       return;
     }
+    const nextNumber = this.questionNumber + 1;
     for (const review of this.spacedReviews.values()) {
-      if (review.due <= this.questionNumber + 1) return;
+      if (review.due <= nextNumber && this.#canDrawFact(review.fact, nextNumber)) return;
     }
     if (this.rng() >= this.patternChance) return;
 
@@ -1782,7 +1809,7 @@ export class AdaptiveDeck {
 
     // Branch B: Non-scaffold question
     if (isRealMiss) {
-      if (!wrapping && remainingMs >= 30000 && this.cooldownRemaining === 0) {
+      if (!wrapping && remainingMs >= 30000 && this.cooldownRemaining === 0 && !hasZeroOperand(question)) {
         const diagnosis = diagnoseError(question, primaryWrong, {revealed});
         const tried = this.triedStrategies.get(question.key) ?? new Set();
         const chosen = selectStrategy(question, diagnosis, {
@@ -1791,6 +1818,7 @@ export class AdaptiveDeck {
           language: this.language,
           getMastery: key => this.getMastery(key),
           triedStrategies: tried,
+          allowZeroOperands: false,
           rng: this.rng,
         });
         if (chosen && chosen.bridges.length > 0) {
